@@ -1,0 +1,13 @@
+[package]
+name = "tf-probe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "drand-quicknet challenge derivation and edge prober (W0 stub)."
+
+[lints]
+workspace = true

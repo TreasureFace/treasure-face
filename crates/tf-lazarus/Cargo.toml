@@ -1,0 +1,13 @@
+[package]
+name = "tf-lazarus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "Cold-storage custody proofs, reconstruction, and re-quorum (W0 stub)."
+
+[lints]
+workspace = true

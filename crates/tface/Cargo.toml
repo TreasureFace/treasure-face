@@ -1,0 +1,17 @@
+[package]
+name = "tface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "TreasureFace CLI entry point (W0 stub)."
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "tface"
+path = "src/main.rs"

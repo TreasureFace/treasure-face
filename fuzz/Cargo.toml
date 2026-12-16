@@ -1,0 +1,21 @@
+[package]
+name = "tf-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.tf-manifest]
+path = "../crates/tf-manifest"
+
+[[bin]]
+name = "canonical_btmh"
+path = "fuzz_targets/canonical_btmh.rs"
+test = false
+doc = false
+bench = false
