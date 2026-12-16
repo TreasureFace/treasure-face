@@ -6,9 +6,11 @@
 //! the strict canonical bencode codec and BEP-52 Merkle/piece-layer proofs.
 
 pub mod bencode;
+pub mod gguf_gate;
 pub mod merkle;
 pub mod packer;
 pub mod parity;
+pub mod path_sanitize;
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");

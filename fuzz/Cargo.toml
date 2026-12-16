@@ -26,3 +26,17 @@ path = "fuzz_targets/bencode_roundtrip.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "gguf_gate"
+path = "fuzz_targets/gguf_gate.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "path_sanitizer"
+path = "fuzz_targets/path_sanitizer.rs"
+test = false
+doc = false
+bench = false
