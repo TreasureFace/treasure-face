@@ -7,7 +7,17 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 publish.workspace = true
-description = "Zero-copy local indexer and Extinction Detector ladder (W0 stub)."
+description = "Zero-copy local indexer and Extinction Detector ladder."
+# Local only. Consumers provide their own network evidence.
 
 [lints]
 workspace = true
+
+[dependencies]
+tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
+redb = "5"
+
+[dev-dependencies]
+proptest = "1"
+serde_json = "1"
+tempfile = "3"
