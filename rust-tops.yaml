@@ -222,7 +222,7 @@ layers:
     scope: "workspace"
     tier: 5
   -
-    enabled: false
+    enabled: true
     id: "laws"
     runner: "bend"
     scope: "workspace"
