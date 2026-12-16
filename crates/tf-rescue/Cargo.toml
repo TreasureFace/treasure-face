@@ -1,0 +1,13 @@
+[package]
+name = "tf-rescue"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "Thin stub for the deferred pull-bounty and restoration swap path (D48)."
+
+[lints]
+workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "tf-manifest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "Standalone canonical bencode and hybrid BEP-52 manifest primitives (W0 stub)."
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest = "1"

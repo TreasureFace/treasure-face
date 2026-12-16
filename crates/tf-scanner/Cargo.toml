@@ -1,0 +1,13 @@
+[package]
+name = "tf-scanner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "Zero-copy local indexer and Extinction Detector ladder (W0 stub)."
+
+[lints]
+workspace = true
