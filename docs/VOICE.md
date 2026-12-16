@@ -33,7 +33,7 @@ Never write a sentence claiming or implying that TreasureFace, its operators, or
 | Don't write | Write instead |
 |---|---|
 | "TreasureFace makes open AI models unstoppable / impossible to remove." | "TreasureFace funds verifiable backups for open-weight models: funded redundancy targets are met, or the funding stops." |
-| "This model is now IMMORTAL and preserved forever." | "This archive currently meets the `IMMORTAL` tier threshold (reachable seeders above target plus margin, across multiple hosts)." |
+| "This model is now IMMORTAL and preserved forever." | "This archive currently meets the `IMMORTAL` tier threshold (reachable seeders at or above `R* + margin`, across multiple hosts)." |
 | "Sponsor the most important endangered models on our priority board." | "Browse open quorum gaps sorted by `btmh`, or load an attributed `kind:30004` curation list to pick archives you want to sponsor." |
 | "Donate to the TreasureFace fund / treasury." | "Pay storage operators directly in quarterly arrears—no party holds your money." |
 | "Defeats Hugging Face takedowns." | "Reduces single-hub dependency by funding independent, verifiable copies alongside existing mirrors." |
