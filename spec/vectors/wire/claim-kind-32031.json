@@ -1,0 +1,62 @@
+{
+  "schema": "treasureface.wire.claim.v1",
+  "spec": "treasureface_SPEC.md v3.0.3 \u00a71, \u00a72.5, \u00a76.5 (D43, M19)",
+  "event": {
+    "id": "27fda0b5b1a9aca63c3a870ddbd427a4cd54940457f05e23125ce4b2a4244576",
+    "pubkey": "5a3938bb5d9c0d35a1a7f9948ba54f5dd92d0b04b39107c2ae8d33abe7b2f503",
+    "created_at": 1693103364,
+    "kind": 32031,
+    "tags": [
+      [
+        "d",
+        "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d:0:0"
+      ],
+      [
+        "archive",
+        "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d"
+      ],
+      [
+        "superblock",
+        "0"
+      ],
+      [
+        "shard",
+        "0"
+      ],
+      [
+        "piece_range",
+        "0-22"
+      ],
+      [
+        "commitment_root",
+        "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3"
+      ],
+      [
+        "payout",
+        "monero:8FixtureSubaddressNotARealKey00000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      [
+        "rate_accepted",
+        "2.625"
+      ],
+      [
+        "funded_through_round",
+        "99600"
+      ],
+      [
+        "t",
+        "claim"
+      ]
+    ],
+    "content": "",
+    "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "address": {
+    "kind": 32031,
+    "kind_class": "addressable (30000<=n<40000)",
+    "d_tag": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d:0:0",
+    "d_tag_format": "<btmh>:<superblock_index>:<shard_index>"
+  },
+  "semantics": "Operator-signed offer, not a registration. funded_through_round is an assertion (M19); payout address is read from CLAIM and verified against pubkey by tf-probe.",
+  "fixture_note": "pubkey and sig are deterministic synthetic fixture values; sig is a zero placeholder because no real key signs test vectors."
+}

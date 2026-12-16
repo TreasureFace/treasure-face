@@ -1,0 +1,132 @@
+{
+  "schema": "treasureface.pirateface.torrent-vector.v1",
+  "packing_standard": "PirateFace live torrent (v1.1 piece-length schedule 64 MiB; 6-key hybrid info; indexed spin-off pad paths; root name is legacy short repo name)",
+  "source": {
+    "repo_id": "unsloth/Qwen4-35B-A3B-GGUF",
+    "revision": "3ef64303abd0e81681d257437fc35d1ab0d49519",
+    "torrent_url": "https://api.pirateface.co/api/torrents/235f158a6f230d3447e7b7563e952997c712fccb.torrent",
+    "spec_url": "https://github.com/pirateface/pirateface_cli/blob/main/PACKING_SPEC.md"
+  },
+  "torrent_sha256": "b363bd57612398a1343b1c5ad94e20cd7419fdd3cc5cfaa014891e2f60e17a09",
+  "torrent_bytes": 312316,
+  "info_bencode_bytes": 312031,
+  "infohash_v1": "235f158a6f230d3447e7b7563e952997c712fccb",
+  "infohash_v2": "9c770b7552f2467ec226a9ed9322bb1ef2cd80ca50268a5377634e11ef8bd4b9",
+  "btmh": "12209c770b7552f2467ec226a9ed9322bb1ef2cd80ca50268a5377634e11ef8bd4b9",
+  "root_name": "Qwen4-35B-A3B-GGUF",
+  "piece_length": 67108864,
+  "piece_count_v1_stream": 14811,
+  "meta_version": 2,
+  "info_keys": [
+    "file tree",
+    "files",
+    "meta version",
+    "name",
+    "piece length",
+    "pieces"
+  ],
+  "root_keys": [
+    "announce",
+    "announce-list",
+    "info",
+    "url-list"
+  ],
+  "total_size_bytes": 992164357110,
+  "v1_stream_bytes": 993949384704,
+  "real_file_count": 61,
+  "pad_entry_count": 61,
+  "pad_convention": "indexed: [\".pad\", \"<1-based-index>-<pad_len>\"]",
+  "files_sample_first": [
+    {
+      "path": [
+        ".gitattributes"
+      ],
+      "length": 9239
+    },
+    {
+      "path": [
+        "BF16",
+        "Qwen4-35B-A3B-BF16-00001-of-00003.gguf"
+      ],
+      "length": 36113704416
+    },
+    {
+      "path": [
+        "BF16",
+        "Qwen4-35B-A3B-BF16-00002-of-00003.gguf"
+      ],
+      "length": 35736365888
+    },
+    {
+      "path": [
+        "BF16",
+        "Qwen4-35B-A3B-BF16-00003-of-00003.gguf"
+      ],
+      "length": 40960917696
+    },
+    {
+      "path": [
+        "LICENSE"
+      ],
+      "length": 11544
+    }
+  ],
+  "files_sample_last": [
+    {
+      "path": [
+        "mmproj-F16.gguf"
+      ],
+      "length": 899283200
+    },
+    {
+      "path": [
+        "mmproj-F32.gguf"
+      ],
+      "length": 1786304768
+    }
+  ],
+  "pad_entries_sample_first": [
+    {
+      "path": [
+        ".pad",
+        "1-67099625"
+      ],
+      "length": 67099625,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "2-57973280"
+      ],
+      "length": 57973280,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "3-32658624"
+      ],
+      "length": 32658624,
+      "attr": "p"
+    }
+  ],
+  "pad_entries_sample_last": [
+    {
+      "path": [
+        ".pad",
+        "60-40240896"
+      ],
+      "length": 40240896,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "61-25634560"
+      ],
+      "length": 25634560,
+      "attr": "p"
+    }
+  ]
+}

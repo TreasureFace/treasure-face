@@ -1,0 +1,1380 @@
+{
+  "schema": "treasureface.openface.torrent-vector.v1",
+  "packing_standard": "OpenFace Canonical Packing Standard v1.0 (legacy live torrent)",
+  "source": {
+    "repo_id": "froggeric/Qwen-Fixed-Chat-Templates",
+    "repo_type": "model",
+    "revision": "855bffc49448e299789730ff92c9b8d834d6cc14",
+    "upstream_url": "https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates",
+    "torrent_url": "https://openface.co/api/v1/repos/model/froggeric/Qwen-Fixed-Chat-Templates/torrent",
+    "catalog_entry": "https://openface.co/api/v1/snapshot/catalog.jsonl",
+    "license": "apache-2.0"
+  },
+  "torrent_sha256": "6357597794d508466cc0374b93e3bdea0d3590db0be88e06472171f3fdbfe60c",
+  "torrent_bytes": 20224,
+  "info_bencode_bytes": 19459,
+  "infohash_v1": "cc6ee7ea9752cde7fd77c0f071faf9901fe75486",
+  "infohash_v2": "1f9c0680e2ef72972349a1e324e7123f002954356e3094256f62a3f8978a2453",
+  "btmh": "12201f9c0680e2ef72972349a1e324e7123f002954356e3094256f62a3f8978a2453",
+  "root_name": "froggeric--Qwen-Fixed-Chat-Templates@855bffc49448",
+  "piece_length": 262144,
+  "piece_count_v1_stream": 85,
+  "meta_version": 2,
+  "info_keys": [
+    "file tree",
+    "files",
+    "meta version",
+    "name",
+    "piece length",
+    "pieces"
+  ],
+  "root_keys": [
+    "announce",
+    "announce-list",
+    "comment",
+    "created by",
+    "creation date",
+    "info",
+    "piece layers",
+    "url-list"
+  ],
+  "total_size_bytes": 1293713,
+  "v1_stream_bytes": 22085005,
+  "real_file_count": 85,
+  "pad_entry_count": 84,
+  "pad_convention": "bare: [\".pad\", \"<pad_len>\"] with attr \"p\" (v1.0)",
+  "files": [
+    {
+      "path": [
+        "README.md"
+      ],
+      "length": 34584
+    },
+    {
+      "path": [
+        "archive",
+        "README-v10.md"
+      ],
+      "length": 13660
+    },
+    {
+      "path": [
+        "archive",
+        "README-v11.md"
+      ],
+      "length": 14564
+    },
+    {
+      "path": [
+        "archive",
+        "README-v12.md"
+      ],
+      "length": 15156
+    },
+    {
+      "path": [
+        "archive",
+        "README-v13.md"
+      ],
+      "length": 15059
+    },
+    {
+      "path": [
+        "archive",
+        "README-v14.md"
+      ],
+      "length": 14437
+    },
+    {
+      "path": [
+        "archive",
+        "README-v15.md"
+      ],
+      "length": 17808
+    },
+    {
+      "path": [
+        "archive",
+        "README-v16.md"
+      ],
+      "length": 19455
+    },
+    {
+      "path": [
+        "archive",
+        "README-v17.md"
+      ],
+      "length": 18443
+    },
+    {
+      "path": [
+        "archive",
+        "README-v18.md"
+      ],
+      "length": 19744
+    },
+    {
+      "path": [
+        "archive",
+        "README-v19.md"
+      ],
+      "length": 18262
+    },
+    {
+      "path": [
+        "archive",
+        "README-v20.md"
+      ],
+      "length": 19761
+    },
+    {
+      "path": [
+        "archive",
+        "README-v21.md"
+      ],
+      "length": 20199
+    },
+    {
+      "path": [
+        "archive",
+        "README-v22.1.md"
+      ],
+      "length": 19721
+    },
+    {
+      "path": [
+        "archive",
+        "README-v22.2.md"
+      ],
+      "length": 21136
+    },
+    {
+      "path": [
+        "archive",
+        "README-v22.3.md"
+      ],
+      "length": 26193
+    },
+    {
+      "path": [
+        "archive",
+        "README-v22.4.md"
+      ],
+      "length": 29807
+    },
+    {
+      "path": [
+        "archive",
+        "README-v22.md"
+      ],
+      "length": 17752
+    },
+    {
+      "path": [
+        "archive",
+        "README-v8.md"
+      ],
+      "length": 10701
+    },
+    {
+      "path": [
+        "archive",
+        "README-v9.md"
+      ],
+      "length": 11935
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v10.jinja"
+      ],
+      "length": 11425
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v10_oneline.txt"
+      ],
+      "length": 11098
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v11.jinja"
+      ],
+      "length": 11327
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v11_oneline.txt"
+      ],
+      "length": 11098
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v12.jinja"
+      ],
+      "length": 13459
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v12_oneline.txt"
+      ],
+      "length": 12251
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v13.jinja"
+      ],
+      "length": 9414
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v13_oneline.txt"
+      ],
+      "length": 9210
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v14.jinja"
+      ],
+      "length": 10104
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v14_oneline.txt"
+      ],
+      "length": 9890
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v15.jinja"
+      ],
+      "length": 10734
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v15_oneline.txt"
+      ],
+      "length": 10514
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v16.jinja"
+      ],
+      "length": 12282
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v16_oneline.txt"
+      ],
+      "length": 10890
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v8.jinja"
+      ],
+      "length": 11016
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v8_oneline.txt"
+      ],
+      "length": 11325
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v9.jinja"
+      ],
+      "length": 11922
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.5",
+        "chat_template-v9_oneline.txt"
+      ],
+      "length": 12264
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v10.jinja"
+      ],
+      "length": 11426
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v10_oneline.txt"
+      ],
+      "length": 11098
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v11.jinja"
+      ],
+      "length": 11328
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v11_oneline.txt"
+      ],
+      "length": 11098
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v12.jinja"
+      ],
+      "length": 13460
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v12_oneline.txt"
+      ],
+      "length": 12251
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v13.jinja"
+      ],
+      "length": 9414
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v13_oneline.txt"
+      ],
+      "length": 9210
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v14.jinja"
+      ],
+      "length": 10104
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v14_oneline.txt"
+      ],
+      "length": 9890
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v15.jinja"
+      ],
+      "length": 10734
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v15_oneline.txt"
+      ],
+      "length": 10514
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v16.jinja"
+      ],
+      "length": 12282
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v16_oneline.txt"
+      ],
+      "length": 10890
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v17.jinja"
+      ],
+      "length": 13495
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v17_oneline.txt"
+      ],
+      "length": 13218
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v18.jinja"
+      ],
+      "length": 13439
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v18_oneline.txt"
+      ],
+      "length": 10565
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v19.jinja"
+      ],
+      "length": 13203
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v19_oneline.txt"
+      ],
+      "length": 10501
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v8.jinja"
+      ],
+      "length": 11693
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v8_oneline.txt"
+      ],
+      "length": 12021
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v9.jinja"
+      ],
+      "length": 12501
+    },
+    {
+      "path": [
+        "archive",
+        "qwen3.6",
+        "chat_template-v9_oneline.txt"
+      ],
+      "length": 12858
+    },
+    {
+      "path": [
+        "archive",
+        "v19_chat_template.jinja"
+      ],
+      "length": 13203
+    },
+    {
+      "path": [
+        "archive",
+        "v19_chat_template_oneline.txt"
+      ],
+      "length": 10501
+    },
+    {
+      "path": [
+        "archive",
+        "v20_chat_template.jinja"
+      ],
+      "length": 14106
+    },
+    {
+      "path": [
+        "archive",
+        "v20_chat_template_oneline.txt"
+      ],
+      "length": 11123
+    },
+    {
+      "path": [
+        "archive",
+        "v21_chat_template.jinja"
+      ],
+      "length": 16289
+    },
+    {
+      "path": [
+        "archive",
+        "v21_chat_template_oneline.txt"
+      ],
+      "length": 15961
+    },
+    {
+      "path": [
+        "archive",
+        "v22.1_chat_template.jinja"
+      ],
+      "length": 22156
+    },
+    {
+      "path": [
+        "archive",
+        "v22.1_chat_template_oneline.txt"
+      ],
+      "length": 17726
+    },
+    {
+      "path": [
+        "archive",
+        "v22.2_chat_template.jinja"
+      ],
+      "length": 24094
+    },
+    {
+      "path": [
+        "archive",
+        "v22.2_chat_template_oneline.txt"
+      ],
+      "length": 19531
+    },
+    {
+      "path": [
+        "archive",
+        "v22.3_chat_template.jinja"
+      ],
+      "length": 26681
+    },
+    {
+      "path": [
+        "archive",
+        "v22.3_chat_template_oneline.txt"
+      ],
+      "length": 21313
+    },
+    {
+      "path": [
+        "archive",
+        "v22.4_chat_template.jinja"
+      ],
+      "length": 27167
+    },
+    {
+      "path": [
+        "archive",
+        "v22.4_chat_template_oneline.txt"
+      ],
+      "length": 21617
+    },
+    {
+      "path": [
+        "archive",
+        "v22_chat_template.jinja"
+      ],
+      "length": 19262
+    },
+    {
+      "path": [
+        "archive",
+        "v22_chat_template_oneline.txt"
+      ],
+      "length": 15336
+    },
+    {
+      "path": [
+        "chat_template.jinja"
+      ],
+      "length": 28234
+    },
+    {
+      "path": [
+        "chat_template_oneline.txt"
+      ],
+      "length": 22391
+    },
+    {
+      "path": [
+        "scripts",
+        "check_applied.py"
+      ],
+      "length": 5063
+    },
+    {
+      "path": [
+        "scripts",
+        "fuzz_template.py"
+      ],
+      "length": 12065
+    },
+    {
+      "path": [
+        "scripts",
+        "minify_jinja.py"
+      ],
+      "length": 2861
+    },
+    {
+      "path": [
+        "scripts",
+        "test_v21.py"
+      ],
+      "length": 6331
+    },
+    {
+      "path": [
+        "scripts",
+        "test_v22.py"
+      ],
+      "length": 64909
+    }
+  ],
+  "pad_entries": [
+    {
+      "path": [
+        ".pad",
+        "227560"
+      ],
+      "length": 227560,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248484"
+      ],
+      "length": 248484,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "247580"
+      ],
+      "length": 247580,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "246988"
+      ],
+      "length": 246988,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "247085"
+      ],
+      "length": 247085,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "247707"
+      ],
+      "length": 247707,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "244336"
+      ],
+      "length": 244336,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "242689"
+      ],
+      "length": 242689,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "243701"
+      ],
+      "length": 243701,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "242400"
+      ],
+      "length": 242400,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "243882"
+      ],
+      "length": 243882,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "242383"
+      ],
+      "length": 242383,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "241945"
+      ],
+      "length": 241945,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "242423"
+      ],
+      "length": 242423,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "241008"
+      ],
+      "length": 241008,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "235951"
+      ],
+      "length": 235951,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "232337"
+      ],
+      "length": 232337,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "244392"
+      ],
+      "length": 244392,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251443"
+      ],
+      "length": 251443,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250209"
+      ],
+      "length": 250209,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250719"
+      ],
+      "length": 250719,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251046"
+      ],
+      "length": 251046,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250817"
+      ],
+      "length": 250817,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251046"
+      ],
+      "length": 251046,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248685"
+      ],
+      "length": 248685,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249893"
+      ],
+      "length": 249893,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252730"
+      ],
+      "length": 252730,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252934"
+      ],
+      "length": 252934,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252040"
+      ],
+      "length": 252040,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252254"
+      ],
+      "length": 252254,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251410"
+      ],
+      "length": 251410,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251630"
+      ],
+      "length": 251630,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249862"
+      ],
+      "length": 249862,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251254"
+      ],
+      "length": 251254,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251128"
+      ],
+      "length": 251128,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250819"
+      ],
+      "length": 250819,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250222"
+      ],
+      "length": 250222,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249880"
+      ],
+      "length": 249880,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250718"
+      ],
+      "length": 250718,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251046"
+      ],
+      "length": 251046,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250816"
+      ],
+      "length": 250816,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251046"
+      ],
+      "length": 251046,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248684"
+      ],
+      "length": 248684,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249893"
+      ],
+      "length": 249893,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252730"
+      ],
+      "length": 252730,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252934"
+      ],
+      "length": 252934,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252040"
+      ],
+      "length": 252040,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "252254"
+      ],
+      "length": 252254,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251410"
+      ],
+      "length": 251410,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251630"
+      ],
+      "length": 251630,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249862"
+      ],
+      "length": 249862,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251254"
+      ],
+      "length": 251254,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248649"
+      ],
+      "length": 248649,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248926"
+      ],
+      "length": 248926,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248705"
+      ],
+      "length": 248705,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251579"
+      ],
+      "length": 251579,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248941"
+      ],
+      "length": 248941,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251643"
+      ],
+      "length": 251643,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250451"
+      ],
+      "length": 250451,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250123"
+      ],
+      "length": 250123,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249643"
+      ],
+      "length": 249643,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "249286"
+      ],
+      "length": 249286,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248941"
+      ],
+      "length": 248941,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251643"
+      ],
+      "length": 251643,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "248038"
+      ],
+      "length": 248038,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "251021"
+      ],
+      "length": 251021,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "245855"
+      ],
+      "length": 245855,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "246183"
+      ],
+      "length": 246183,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "239988"
+      ],
+      "length": 239988,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "244418"
+      ],
+      "length": 244418,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "238050"
+      ],
+      "length": 238050,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "242613"
+      ],
+      "length": 242613,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "235463"
+      ],
+      "length": 235463,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "240831"
+      ],
+      "length": 240831,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "234977"
+      ],
+      "length": 234977,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "240527"
+      ],
+      "length": 240527,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "242882"
+      ],
+      "length": 242882,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "246808"
+      ],
+      "length": 246808,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "233910"
+      ],
+      "length": 233910,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "239753"
+      ],
+      "length": 239753,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "257081"
+      ],
+      "length": 257081,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250079"
+      ],
+      "length": 250079,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "259283"
+      ],
+      "length": 259283,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "255813"
+      ],
+      "length": 255813,
+      "attr": "p"
+    }
+  ],
+  "webseeds": [
+    "https://openface.co/ws/model/froggeric/Qwen-Fixed-Chat-Templates/855bffc49448e299789730ff92c9b8d834d6cc14/",
+    "https://huggingface.co/froggeric/Qwen-Fixed-Chat-Templates/resolve/855bffc49448e299789730ff92c9b8d834d6cc14/"
+  ],
+  "announce_list": [
+    [
+      "udp://tracker.openface.co:6969/announce"
+    ],
+    [
+      "udp://tracker.opentrackr.org:1337/announce"
+    ],
+    [
+      "udp://open.stealth.si:80/announce"
+    ],
+    [
+      "udp://tracker.torrent.eu.org:451/announce"
+    ],
+    [
+      "udp://exodus.desync.com:6969/announce"
+    ]
+  ],
+  "created_by": "openface/1.0 (https://openface.co)",
+  "creation_date": 1797098495,
+  "comment": "OpenFace canonical archive of froggeric/Qwen-Fixed-Chat-Templates@855bffc49448e299789730ff92c9b8d834d6cc14 (https://openface.co)"
+}

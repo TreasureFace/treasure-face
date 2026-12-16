@@ -1,0 +1,166 @@
+{
+  "schema": "treasureface.openface.torrent-vector.v1",
+  "packing_standard": "OpenFace Canonical Packing Standard v1.0 (legacy live torrent)",
+  "source": {
+    "repo_id": "TIGER-Lab/MMLU-Pro",
+    "repo_type": "dataset",
+    "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+    "upstream_url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+    "torrent_url": "https://openface.co/api/v1/repos/dataset/TIGER-Lab/MMLU-Pro/torrent",
+    "catalog_entry": "https://openface.co/api/v1/snapshot/catalog.jsonl",
+    "license": "mit"
+  },
+  "torrent_sha256": "8e865b4a3ec86a36f57cf8a14f99ae29a31e032af0d8c4d0137bd91dd8e799c5",
+  "torrent_bytes": 3078,
+  "info_bencode_bytes": 1803,
+  "infohash_v1": "c796a2c6ae626096aab91bba31ee880922f5bbea",
+  "infohash_v2": "f65069754f0ded3bccd7299ebc91cab595f68dfd8dce99d6b0e886353a4ec8d4",
+  "btmh": "1220f65069754f0ded3bccd7299ebc91cab595f68dfd8dce99d6b0e886353a4ec8d4",
+  "root_name": "TIGER-Lab--MMLU-Pro@b189ec765aa7",
+  "piece_length": 262144,
+  "piece_count_v1_stream": 22,
+  "meta_version": 2,
+  "info_keys": [
+    "file tree",
+    "files",
+    "meta version",
+    "name",
+    "piece length",
+    "pieces"
+  ],
+  "root_keys": [
+    "announce",
+    "announce-list",
+    "comment",
+    "created by",
+    "creation date",
+    "info",
+    "piece layers",
+    "url-list"
+  ],
+  "total_size_bytes": 4207360,
+  "v1_stream_bytes": 5508006,
+  "real_file_count": 7,
+  "pad_entry_count": 6,
+  "pad_convention": "bare: [\".pad\", \"<pad_len>\"] with attr \"p\" (v1.0)",
+  "files": [
+    {
+      "path": [
+        ".gitattributes"
+      ],
+      "length": 2307
+    },
+    {
+      "path": [
+        "README.md"
+      ],
+      "length": 11723
+    },
+    {
+      "path": [
+        "data",
+        "test-00000-of-00001.parquet"
+      ],
+      "length": 4144185
+    },
+    {
+      "path": [
+        "data",
+        "validation-00000-of-00001.parquet"
+      ],
+      "length": 42857
+    },
+    {
+      "path": [
+        "eval.yaml"
+      ],
+      "length": 590
+    },
+    {
+      "path": [
+        "run_claude3.py"
+      ],
+      "length": 2716
+    },
+    {
+      "path": [
+        "run_gpt4o.py"
+      ],
+      "length": 2982
+    }
+  ],
+  "pad_entries": [
+    {
+      "path": [
+        ".pad",
+        "259837"
+      ],
+      "length": 259837,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "250421"
+      ],
+      "length": 250421,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "50119"
+      ],
+      "length": 50119,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "219287"
+      ],
+      "length": 219287,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "261554"
+      ],
+      "length": 261554,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "259428"
+      ],
+      "length": 259428,
+      "attr": "p"
+    }
+  ],
+  "webseeds": [
+    "https://openface.co/ws/dataset/TIGER-Lab/MMLU-Pro/b189ec765aa7ed75c8acfea42df31fdae71f97be/",
+    "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro/resolve/b189ec765aa7ed75c8acfea42df31fdae71f97be/"
+  ],
+  "announce_list": [
+    [
+      "udp://tracker.openface.co:6969/announce"
+    ],
+    [
+      "udp://tracker.opentrackr.org:1337/announce"
+    ],
+    [
+      "udp://open.stealth.si:80/announce"
+    ],
+    [
+      "udp://tracker.torrent.eu.org:451/announce"
+    ],
+    [
+      "udp://exodus.desync.com:6969/announce"
+    ]
+  ],
+  "created_by": "openface/1.0 (https://openface.co)",
+  "creation_date": 1797099575,
+  "comment": "OpenFace canonical archive of TIGER-Lab/MMLU-Pro@b189ec765aa7ed75c8acfea42df31fdae71f97be (https://openface.co)"
+}

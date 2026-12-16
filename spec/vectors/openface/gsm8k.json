@@ -1,0 +1,168 @@
+{
+  "schema": "treasureface.openface.torrent-vector.v1",
+  "packing_standard": "OpenFace Canonical Packing Standard v1.0 (legacy live torrent)",
+  "source": {
+    "repo_id": "openai/gsm8k",
+    "repo_type": "dataset",
+    "revision": "740312add88f781978c0658806c59bc2815b9866",
+    "upstream_url": "https://huggingface.co/datasets/openai/gsm8k",
+    "torrent_url": "https://openface.co/api/v1/repos/dataset/openai/gsm8k/torrent",
+    "catalog_entry": "https://openface.co/api/v1/snapshot/catalog.jsonl",
+    "license": "mit"
+  },
+  "torrent_sha256": "ba41ce72806299d4c8b7fafd29554c33d4f2676f7ff52dde07ba4ce42d2da612",
+  "torrent_bytes": 3612,
+  "info_bencode_bytes": 1985,
+  "infohash_v1": "36df2e8ca00b8c5b29126146e2e474184637a1dc",
+  "infohash_v2": "9b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d",
+  "btmh": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d",
+  "root_name": "openai--gsm8k@740312add88f",
+  "piece_length": 262144,
+  "piece_count_v1_stream": 27,
+  "meta_version": 2,
+  "info_keys": [
+    "file tree",
+    "files",
+    "meta version",
+    "name",
+    "piece length",
+    "pieces"
+  ],
+  "root_keys": [
+    "announce",
+    "announce-list",
+    "comment",
+    "created by",
+    "creation date",
+    "info",
+    "piece layers",
+    "url-list"
+  ],
+  "total_size_bytes": 5900352,
+  "v1_stream_bytes": 6871563,
+  "real_file_count": 7,
+  "pad_entry_count": 6,
+  "pad_convention": "bare: [\".pad\", \"<pad_len>\"] with attr \"p\" (v1.0)",
+  "files": [
+    {
+      "path": [
+        ".gitattributes"
+      ],
+      "length": 1610
+    },
+    {
+      "path": [
+        "README.md"
+      ],
+      "length": 7935
+    },
+    {
+      "path": [
+        "eval.yaml"
+      ],
+      "length": 920
+    },
+    {
+      "path": [
+        "main",
+        "test-00000-of-00001.parquet"
+      ],
+      "length": 419088
+    },
+    {
+      "path": [
+        "main",
+        "train-00000-of-00001.parquet"
+      ],
+      "length": 2306545
+    },
+    {
+      "path": [
+        "socratic",
+        "test-00000-of-00001.parquet"
+      ],
+      "length": 486995
+    },
+    {
+      "path": [
+        "socratic",
+        "train-00000-of-00001.parquet"
+      ],
+      "length": 2677259
+    }
+  ],
+  "pad_entries": [
+    {
+      "path": [
+        ".pad",
+        "260534"
+      ],
+      "length": 260534,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "254209"
+      ],
+      "length": 254209,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "261224"
+      ],
+      "length": 261224,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "105200"
+      ],
+      "length": 105200,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "52751"
+      ],
+      "length": 52751,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "37293"
+      ],
+      "length": 37293,
+      "attr": "p"
+    }
+  ],
+  "webseeds": [
+    "https://openface.co/ws/dataset/openai/gsm8k/740312add88f781978c0658806c59bc2815b9866/",
+    "https://huggingface.co/datasets/openai/gsm8k/resolve/740312add88f781978c0658806c59bc2815b9866/"
+  ],
+  "announce_list": [
+    [
+      "udp://tracker.openface.co:6969/announce"
+    ],
+    [
+      "udp://tracker.opentrackr.org:1337/announce"
+    ],
+    [
+      "udp://open.stealth.si:80/announce"
+    ],
+    [
+      "udp://tracker.torrent.eu.org:451/announce"
+    ],
+    [
+      "udp://exodus.desync.com:6969/announce"
+    ]
+  ],
+  "created_by": "openface/1.0 (https://openface.co)",
+  "creation_date": 1797044533,
+  "comment": "OpenFace canonical archive of openai/gsm8k@740312add88f781978c0658806c59bc2815b9866 (https://openface.co)"
+}
