@@ -29,7 +29,7 @@
 
 ---
 
-#TreasureFace
+# TreasureFace
 
 TreasureFace is a way for people to chip in and pay independent volunteers around the world to keep backup copies of free, open AI models safe. Right now, even though thousands of open AI models are meant to
   be shared freely by the public, most of them still rely on a single big website to stay downloadable, so if that site goes down or stops hosting a file, it can quietly vanish. TreasureFace helps fix that by
