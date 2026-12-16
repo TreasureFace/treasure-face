@@ -14,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2AB5A5?style=flat&colorA=0E1A2B" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Spec-v3.0.4-C9894B?style=flat&colorA=0E1A2B" alt="Specification v3.0.4">
-  <img src="https://img.shields.io/badge/Status-Phase%201%20%E2%80%94%20W2%20Active-3B6BA5?style=flat&colorA=0E1A2B" alt="Phase 1 W2 Active">
+  <img src="https://img.shields.io/badge/Status-Phase%201%20%E2%80%94%20G2%20Complete-2AB5A5?style=flat&colorA=0E1A2B" alt="Phase 1 G2 Complete">
   <img src="https://img.shields.io/badge/Language-Rust-F46623?style=flat&colorA=0E1A2B&logo=rust&logoColor=white" alt="Rust">
 </p>
 
@@ -24,6 +24,8 @@
   <a href="#architecture">Architecture</a> ·
   <a href="#constitution">Constitution</a> ·
   <a href="#workspace">Workspace</a> ·
+  <a href="docs/SPEC.md">Specification</a> ·
+  <a href="docs/ROADMAP.md">Roadmap</a> ·
   <a href="docs/CHARTER.md">Charter</a> ·
   <a href="docs/VOICE.md">Voice Guide</a> ·
   <a href="#status">Status</a>
@@ -43,7 +45,7 @@ Anyone with unused cloud storage they already pay for—whether Google One, Drop
 
 For public downloads and web hosting, TreasureFace plugs straight into **Blossom**—the open Nostr file-hosting standard where anyone can run a storage server on their own terms, free or pay-per-download, with no central foundation. That way, TreasureFace handles verifiable long-term backup storage in arrears while Blossom handles open piece mirrors, optional paid downloads, and decentralized static hosting for the Field Guide and Census.
 
-> **Status:** **G0** (workspace + Rust-TOPS `parser-codec` + CI) and **G1** (`D17` reachability + dated corpus census) are complete; **W2 (`tf-manifest`)** is active (specification **v3.0.4**). No storage funding is live yet, and Nostr wire kinds freeze only at first publish after NIP registration. Nothing in this repository is legal or financial advice.
+> **Status:** **G0** (workspace + Rust-TOPS `parser-codec` + CI), **G1** (`D17` reachability + dated corpus census), and **G2** (`tf-manifest` conformance + `tface` CLI) are complete (specification **v3.0.4**); **W3 (`tf-probe`)** and **W4 (`tf-scanner`)** are unlocked next. No storage funding is live yet, and Nostr wire kinds freeze only at first publish after NIP registration. Nothing in this repository is legal or financial advice.
 
 ## What this is
 
@@ -117,9 +119,9 @@ Gate-based milestones (specification v3.0.4):
 
 - **W0 (`G0` — complete):** Repository spine, branding, MIT license, Rust-TOPS `parser-codec` workspace, 7/7 CI green, Phantom index.
 - **W1 (`G1` — complete):** `D17` CGNAT reachability measured (`39.0%` top-swarm / `30.4%` long-tail inbound TCP — clears `≥30%`), dated public corpus census, `R* = 3` / `IMMORTAL ≥ 6` calibration, conformance vectors (`spec/vectors/`), and normative `tests/quantities.rs`.
-- **W2 (`G2` — active):** `tf-manifest` standalone BEP-52 hybrid packer (`openface pack` + PirateFace byte-identical conformance), `M14′` block-transposed Cauchy + full-dispersion tests across `L ∈ [256 KiB, 256 MiB]`, and `M11` 7-rule GGUF structural gate.
-- **W3 (`G3`):** `tf-probe` first live 40-challenge round and deliberate-deletion failure demonstration.
-- **W4–W6 (`G4`–`G5`):** `tf-scanner`, `tf-lazarus` (`D44` vault) + `tf-rescue` (`BUD-07`), quarterly 15-payee Monero settlement path, NIP kind registration, static + `nsyte` Field Guide / Sponsor Kit, and first funded archive.
+- **W2 (`G2` — complete):** `tf-manifest` standalone canonical bencode + BEP-52 hybrid packer (`openface pack` 3/3 byte-identical live conformance + PirateFace golden), `M14′` block-transposed Cauchy + full-dispersion tests across all 11 admissible `L ∈ [256 KiB, 256 MiB]`, `M11` 7-rule GGUF structural gate (9/9 fixtures + path sanitizer + 4 fuzz targets), and pure-`std` `tface` CLI (`pack`, `verify-gguf`, `parity-check`).
+- **W3 (`G3` — unlocked):** `tf-probe` first live 40-challenge round and deliberate-deletion failure demonstration.
+- **W4–W6 (`G4`–`G5` — W4/W5 unlocked):** `tf-scanner`, `tf-lazarus` (`D44` vault) + `tf-rescue` (`BUD-07`), quarterly 15-payee Monero settlement path, NIP kind registration, static + `nsyte` Field Guide / Sponsor Kit, and first funded archive.
 
 ## License
 

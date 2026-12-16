@@ -1,8 +1,6 @@
 # Contributing to TreasureFace
 
-Thanks for helping. TreasureFace is early (Phase 0 / W0) and governed by the
-constitution and decisions in the TreasureFace specification (v3.0.3). Read
-§7 and §9 of the spec before proposing protocol-facing changes.
+Thanks for helping. TreasureFace is in Phase 1 (`G0`–`G2` complete; `W3` and `W4` unlocked) and governed by the constitution and decisions in [docs/SPEC.md](docs/SPEC.md) (v3.0.4) and [docs/ROADMAP.md](docs/ROADMAP.md). Read §7 and §9 of the spec before proposing protocol-facing changes.
 
 ## Workflow: PR branches only
 
@@ -30,8 +28,7 @@ not a pass. Tool versions are pinned in `rust-tops.lock`; a silent tool
 upgrade is a methodology change.
 
 CI (`.github/workflows/rust-tops.yml`) mirrors the gate and adds the
-`parser-codec` fuzz-smoke job. Heavy builds and gates run on remote build
-hosts (`apiary` first), never on a laptop.
+`parser-codec` fuzz-smoke job.
 
 ## Constitution (§7) and framing rule (`D39`)
 
@@ -67,4 +64,4 @@ maintainer payout path, fee, or override key.
 
 Telemetry and measurements are aggregate-only. Never commit raw peer IP
 ledgers, personal data, tokens, or secrets. Secrets belong in the local
-environment, never in the repository or Atrium notes.
+environment, never in the repository.
