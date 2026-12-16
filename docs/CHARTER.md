@@ -1,6 +1,6 @@
 # TreasureFace Charter
 
-**Version 1.0.0 · Grounded in Spec v3.0.3 §7 & `D32`–`D49`**
+**Version 1.0.0 · Grounded in Spec v3.0.4 §7 & `D32`–`D50`**
 
 TreasureFace is an economic permanence and rescue layer for open-weight AI. It funds **other people's storage** directly—nothing more, and nothing hidden.
 
@@ -56,4 +56,5 @@ Each rule is written so a stranger can test it, not merely admire it.
 - **Will not pay rescue jackpots.** Waking up a `DEAD` archive from cold storage is an included SLA duty (up to 4 wake-ups per slab-year, `M12`), removing the incentive to starve a swarm to trigger a payout.
 - **Will not keep a peer surveillance ledger.** Swarm telemetry is aggregate cardinality only (HyperLogLog), retained for at most one hour and auto-purged (`D11`).
 - **Will not treat consumer cloud accounts as a single point of failure.** Optional encrypted cold vaults (`tf-lazarus`, `D44`) are cloud-agnostic personal insurance; any paid consumer-cloud slot is labeled best-effort (`C3`), never serves live swarms directly, and must satisfy multi-provider diversity (`D10`, `M4`).
+- **Will not run a mint or central payment processor.** Operators who want to charge for on-demand downloads, excess egress (`M12` tail), or commercial hosting may use standard Nostr **Blossom `BUD-07` (`HTTP 402`)** directly on their own servers (`D50`), while verifiable long-term custody stays direct quarterly arrears (`M17`). TreasureFace never holds funds or operates a mint.
 - **Will not claim legal or financial sufficiency.** Nothing in TreasureFace is legal or financial advice.

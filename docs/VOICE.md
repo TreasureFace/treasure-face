@@ -1,6 +1,6 @@
 # TreasureFace Voice & Framing Guide
 
-**Version 1.0.0 · Grounded in Spec v3.0.3 §0.4, §4, §7 & `D39`**
+**Version 1.0.0 · Grounded in Spec v3.0.4 §0.4, §4, §7 & `D39`**
 
 > **The governing rule (`D39`):** *Keep the nouns, police the verbs.*
 
@@ -59,7 +59,7 @@ Whenever the four tiers appear in UI or prose, tie each label to its **operation
 1. **Date every catalog figure.** Catalog sizes and seeder counts shift daily. Never quote an undated snapshot in public copy; re-fetch or stamp the exact ISO date (`measured YYYY-MM-DD`).
 2. **Use decimal TB (`1 TB = 1000 GB`, `M23`).** State the unit and formula when quoting storage economics; if prose disagrees with `tests/quantities.rs`, fix the prose.
 3. **Never hide caveats.** Every public proof asset (Lazarus Run, Census Report, `D17` reachability study) includes an explicit **"What this does not prove"** block.
-4. **Separate personal insurance from paid custody (`D44`).** Describe `tf-lazarus` cloud vaults honestly: personal zero-retainer insurance is clean and cloud-agnostic; any paid consumer-cloud slot is labeled best-effort (`C3`) and never replaces multi-provider diversity.
+4. **Separate personal insurance and Blossom direct hosting from verified custody (`D44`, `D50`).** Describe `tf-lazarus` cloud vaults honestly (personal zero-retainer insurance is clean and cloud-agnostic; paid consumer-cloud slots are labeled best-effort `C3`), and distinguish operator-trusted Blossom `BUD-07` pinning/egress from `tf-probe`-verified quarterly arrears custody.
 5. **No legal or financial advice.** Keep the stance plain, technical, and operational—never pitch the architecture as a legal shield.
 
 ---
