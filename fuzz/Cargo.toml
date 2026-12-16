@@ -19,3 +19,10 @@ path = "fuzz_targets/canonical_btmh.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "bencode_roundtrip"
+path = "fuzz_targets/bencode_roundtrip.rs"
+test = false
+doc = false
+bench = false

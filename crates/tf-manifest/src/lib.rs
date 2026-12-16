@@ -2,7 +2,11 @@
 //!
 //! W0 shipped the crate identity and a wire-invariant helper. W2 adds pure
 //! arithmetic helpers for the normative `tests/quantities.rs` (SPEC v3.0.3
-//! §3.1, §3.2, §3.4, §5.3, §10) and the `M23` decimal-TB convention.
+//! §3.1, §3.2, §3.4, §5.3, §10) and the `M23` decimal-TB convention. G0 adds
+//! the strict canonical bencode codec and BEP-52 Merkle/piece-layer proofs.
+
+pub mod bencode;
+pub mod merkle;
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
