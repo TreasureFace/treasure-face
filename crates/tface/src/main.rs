@@ -47,11 +47,12 @@ mod tests {
     fn help_and_version_are_clean() {
         let none: Vec<String> = Vec::new();
         assert!(dispatch(&none).is_ok());
-        assert!(dispatch(&["--help".to_string()]).unwrap().contains("Usage:"));
-        assert_eq!(
-            dispatch(&["--version".to_string()]).unwrap(),
-            "tface 0.1.0"
+        assert!(
+            dispatch(&["--help".to_string()])
+                .unwrap()
+                .contains("Usage:")
         );
+        assert_eq!(dispatch(&["--version".to_string()]).unwrap(), "tface 0.1.0");
     }
 
     #[test]
