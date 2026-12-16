@@ -114,10 +114,8 @@ pub fn compute_file_hashes(data: &[u8], piece_length: u64) -> Result<FileHashes,
     }
     let mut top = piece_hashes;
     let target = top.len().next_power_of_two();
-    if target > top.len() {
-        let pad = zero_subtree_root(blocks_per_piece);
-        top.resize(target, pad);
-    }
+    let pad = zero_subtree_root(blocks_per_piece);
+    top.resize(target, pad);
     let root = fold_leaves(&mut top);
     Ok(FileHashes {
         pieces_root: Some(root),
@@ -151,10 +149,8 @@ pub fn verify_piece_layer(
     let (hashes, _) = piece_layer.as_chunks::<HASH_BYTES>();
     let mut layer = hashes.to_vec();
     let target = layer.len().next_power_of_two();
-    if target > layer.len() {
-        let pad = zero_subtree_root(blocks_per_piece);
-        layer.resize(target, pad);
-    }
+    let pad = zero_subtree_root(blocks_per_piece);
+    layer.resize(target, pad);
     let computed = fold_leaves(&mut layer);
     if computed == *pieces_root {
         Ok(())
@@ -190,8 +186,9 @@ pub fn prove_block(
     let first_block = (piece_index as usize) * blocks_per_piece;
     let mut layer = collect_leaves(data, first_block, blocks_per_piece, total_blocks);
     let mut index = block_index as usize;
-    let mut branch = Vec::with_capacity(blocks_per_piece.trailing_zeros() as usize);
-    while layer.len() > 1 {
+    let depth = blocks_per_piece.trailing_zeros() as usize;
+    let mut branch = Vec::with_capacity(depth);
+    for _ in 0..depth {
         branch.push(layer[index ^ 1]);
         fold_one_level(&mut layer);
         index >>= 1;
@@ -210,34 +207,50 @@ pub fn verify_block_proof(
     proof: &BlockProof,
     piece_length: u64,
 ) -> Result<(), Error> {
-    let blocks_per_piece = blocks_per_piece(piece_length).ok_or(Error::InvalidPieceLength)?;
-    let depth = blocks_per_piece.trailing_zeros() as usize;
-    if proof.block_index >= blocks_per_piece {
-        return Err(Error::BlockOutOfRange);
-    }
-    if proof.branch.len() != depth {
-        return Err(Error::InvalidProofDepth);
-    }
-    if block.is_empty() {
-        return Err(Error::EmptyBlock);
-    }
-    if block.len() > LEAF {
-        return Err(Error::BlockTooLarge);
-    }
+    validate_proof_shape(block, proof, piece_length)?;
     let mut current = leaf_hash(block);
     let mut index = proof.block_index;
     for sibling in &proof.branch {
-        current = if index & 1 == 0 {
-            hash_pair(&current, sibling)
-        } else {
-            hash_pair(sibling, &current)
-        };
+        current = combine_hash(index, &current, sibling);
         index >>= 1;
     }
     if current == *piece_layer_hash {
         Ok(())
     } else {
         Err(Error::ProofMismatch)
+    }
+}
+
+fn validate_proof_shape(block: &[u8], proof: &BlockProof, piece_length: u64) -> Result<(), Error> {
+    let blocks_per_piece = blocks_per_piece(piece_length).ok_or(Error::InvalidPieceLength)?;
+    if proof.block_index >= blocks_per_piece {
+        return Err(Error::BlockOutOfRange);
+    }
+    if proof.branch.len() != blocks_per_piece.trailing_zeros() as usize {
+        return Err(Error::InvalidProofDepth);
+    }
+    validate_block(block)
+}
+
+fn validate_block(block: &[u8]) -> Result<(), Error> {
+    if block.is_empty() {
+        return Err(Error::EmptyBlock);
+    }
+    if block.len() > LEAF {
+        return Err(Error::BlockTooLarge);
+    }
+    Ok(())
+}
+
+fn combine_hash(
+    index: u64,
+    current: &[u8; HASH_BYTES],
+    sibling: &[u8; HASH_BYTES],
+) -> [u8; HASH_BYTES] {
+    if index & 1 == 0 {
+        hash_pair(current, sibling)
+    } else {
+        hash_pair(sibling, current)
     }
 }
 
@@ -289,7 +302,7 @@ fn fold_one_level(layer: &mut Vec<[u8; HASH_BYTES]>) {
 }
 
 fn fold_leaves(layer: &mut Vec<[u8; HASH_BYTES]>) -> [u8; HASH_BYTES] {
-    while layer.len() > 1 {
+    for _ in 0..layer.len().ilog2() {
         fold_one_level(layer);
     }
     layer[0]

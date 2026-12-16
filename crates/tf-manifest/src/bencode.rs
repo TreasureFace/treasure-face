@@ -140,21 +140,32 @@ fn parse_i64(raw: &[u8]) -> Result<i64, Error> {
         Some(_) => (false, raw),
         None => return Err(Error::InvalidInteger),
     };
-    if digits.is_empty() || (digits[0] == b'0' && (negative || digits.len() > 1)) {
-        return Err(Error::InvalidInteger);
-    }
+    check_integer_digits(digits, negative)?;
     let magnitude = parse_digits(digits)?;
     if negative {
-        if magnitude == (1_u64 << 63) {
-            Ok(i64::MIN)
-        } else if magnitude < (1_u64 << 63) {
-            Ok(-(magnitude as i64))
-        } else {
-            Err(Error::IntegerOverflow)
-        }
-    } else {
-        i64::try_from(magnitude).map_err(|_| Error::IntegerOverflow)
+        return parse_negative_i64(magnitude);
     }
+    i64::try_from(magnitude).map_err(|_| Error::IntegerOverflow)
+}
+
+fn check_integer_digits(digits: &[u8], negative: bool) -> Result<(), Error> {
+    if digits.is_empty() {
+        return Err(Error::InvalidInteger);
+    }
+    if digits[0] == b'0' && (negative || digits.len() > 1) {
+        return Err(Error::InvalidInteger);
+    }
+    Ok(())
+}
+
+fn parse_negative_i64(magnitude: u64) -> Result<i64, Error> {
+    if magnitude > (1_u64 << 63) {
+        return Err(Error::IntegerOverflow);
+    }
+    if magnitude == (1_u64 << 63) {
+        return Ok(i64::MIN);
+    }
+    Ok(-(magnitude as i64))
 }
 
 fn parse_digits(digits: &[u8]) -> Result<u64, Error> {
@@ -219,7 +230,9 @@ fn parse_list<'a>(input: &'a [u8], position: &mut usize, depth: usize) -> Result
             *position += 1;
             return Ok(Value::List(&input[start..*position]));
         }
+        let element_start = *position;
         parse_value(input, position, depth)?;
+        debug_assert!(*position > element_start);
     }
 }
 
@@ -236,16 +249,28 @@ fn parse_dict<'a>(input: &'a [u8], position: &mut usize, depth: usize) -> Result
             *position += 1;
             return Ok(Value::Dict(&input[start..*position]));
         }
-        if !marker.is_ascii_digit() {
-            return Err(Error::NonByteKey);
-        }
-        let key = parse_bytes_at(input, position)?;
+        let key_start = *position;
+        let key = parse_dict_key(input, position, marker)?;
+        debug_assert!(*position > key_start);
         if let Some(previous_key) = previous {
             check_key_order(previous_key, key)?;
         }
         previous = Some(key);
+        let value_start = *position;
         parse_value(input, position, depth)?;
+        debug_assert!(*position > value_start);
     }
+}
+
+fn parse_dict_key<'a>(
+    input: &'a [u8],
+    position: &mut usize,
+    marker: u8,
+) -> Result<&'a [u8], Error> {
+    if !marker.is_ascii_digit() {
+        return Err(Error::NonByteKey);
+    }
+    parse_bytes_at(input, position)
 }
 
 fn check_key_order(previous: &[u8], current: &[u8]) -> Result<(), Error> {
@@ -469,6 +494,25 @@ mod tests {
             decode(b"d1:a1:b1:c1:de"),
             Ok(Value::Dict(b"d1:a1:b1:c1:de"))
         );
+    }
+
+    fn nested_dicts(levels: usize) -> Vec<u8> {
+        let mut out = Vec::new();
+        for _ in 0..levels.saturating_sub(1) {
+            out.extend_from_slice(b"d1:a");
+        }
+        out.extend_from_slice(b"de");
+        out.extend(std::iter::repeat_n(b'e', levels.saturating_sub(1)));
+        out
+    }
+
+    #[test]
+    fn rejects_excessive_dict_nesting_and_accepts_the_boundary() {
+        let accepted = nested_dicts(MAX_DEPTH);
+        let value = unwrap_ok(decode(&accepted), "dict at max depth decodes");
+        assert_eq!(value, Value::Dict(&accepted));
+        let rejected = nested_dicts(MAX_DEPTH + 1);
+        assert_eq!(decode(&rejected), Err(Error::DepthExceeded));
     }
 
     #[test]
