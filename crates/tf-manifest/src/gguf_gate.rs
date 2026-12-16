@@ -1693,8 +1693,6 @@ mod tests {
         let mut bad_sig = vec![0_u8; 22];
         bad_sig[..4].copy_from_slice(b"PK\x05\x07");
         assert!(!is_zip_polyglot(&bad_sig));
-        let fixture = include_bytes!("../../../spec/vectors/gguf/bad_zip_polyglot.gguf");
-        assert!(is_zip_polyglot(fixture));
         let mut eocd_only = Vec::new();
         eocd_only.extend_from_slice(b"PK\x05\x06");
         eocd_only.extend_from_slice(&[0_u8; 18]);
@@ -1803,9 +1801,17 @@ mod tests {
         extra_local[28..30].copy_from_slice(&1_u16.to_le_bytes());
         assert_eq!(validate_zip_local_header(&extra_local, 0, b"x"), None);
 
-        assert!(!validate_zip_archive(fixture, 0));
-        let eocd = fixture.len() - 22;
-        assert!(validate_zip_archive(fixture, eocd));
+        // Complete the local entry and directory above with one end record.
+        // The canonical GGUF polyglot is exercised in tests/gguf_gate.rs.
+        let eocd = cd_cursor + 47;
+        entry_bytes.truncate(eocd);
+        entry_bytes.extend_from_slice(b"PK\x05\x06\0\0\0\0\x01\0\x01\0");
+        entry_bytes.extend_from_slice(&47_u32.to_le_bytes()); // directory size
+        entry_bytes.extend_from_slice(&40_u32.to_le_bytes()); // directory offset
+        entry_bytes.extend_from_slice(&[0, 0]); // empty comment
+        assert!(!validate_zip_archive(&entry_bytes, 0));
+        assert!(validate_zip_archive(&entry_bytes, eocd));
+        assert!(is_zip_polyglot(&entry_bytes));
     }
 
     #[test]

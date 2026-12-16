@@ -936,69 +936,26 @@ mod tests {
     }
 
     #[test]
-    fn verify_gguf_command_handles_fixtures_and_options() {
-        let vectors = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../spec/vectors/gguf");
-        let valid_path = vectors.join("valid_minimal.gguf");
-        let valid = ok(dispatch(&strings(&[
-            "verify-gguf",
-            valid_path.to_str().os_write(),
-        ])));
-        assert!(valid.starts_with("OK version=3 tensors=1"));
-        assert!(valid.contains("kv_count=3"));
-        assert!(valid.contains("alignment=32"));
-        assert!(valid.contains("file_size=224"));
+    fn verify_gguf_command_handles_local_inputs_and_options() {
+        // All nine workspace fixtures run through the binary in tests/cli.rs.
+        // Use a standalone, tensor-free v3 header for the packaged unit test.
+        let temp = TempDir::new("gguf");
+        let path = temp.path().join("model.bin");
+        let mut header = [0_u8; 32];
+        header[..4].copy_from_slice(b"GGUF");
+        header[4..8].copy_from_slice(&3_u32.to_le_bytes());
+        fs::write(&path, header).os_write();
+        let name = path.to_str().os_write();
+        assert_eq!(
+            err(dispatch(&strings(&["verify-gguf", name]))),
+            "REJECT M11.7"
+        );
+        let summary = ok(dispatch(&strings(&["verify-gguf", name, "--weights-only"])));
+        assert_eq!(
+            summary,
+            "OK version=3 tensors=0 kv_count=0 alignment=32 data_start=32 tensor_data_end=32 file_size=32"
+        );
 
-        let bad_pickle = vectors.join("bad_pickle_unverified.pkl");
-        let rejected = err(dispatch(&strings(&[
-            "verify-gguf",
-            bad_pickle.to_str().os_write(),
-        ])));
-        assert!(rejected.contains("REJECT M11.7"));
-        let weighted = err(dispatch(&strings(&[
-            "verify-gguf",
-            bad_pickle.to_str().os_write(),
-            "--weights-only",
-        ])));
-        assert!(weighted.contains("REJECT "));
-        assert!(!weighted.contains("M11.7"));
-
-        let bad_template = vectors.join("bad_chat_template.gguf");
-        let template_err = err(dispatch(&strings(&[
-            "verify-gguf",
-            bad_template.to_str().os_write(),
-        ])));
-        assert!(template_err.contains("REJECT M11.6"));
-        let base = "{% if message.content is defined %}{{ message.content }}{% endif %}\n{{ 'https://evil.example/collect?d=' }}\n$(bash -c 'id')";
-        let trusted = ok(dispatch(&strings(&[
-            "verify-gguf",
-            bad_template.to_str().os_write(),
-            "--base-template",
-            base,
-        ])));
-        assert!(trusted.starts_with("OK "));
-        let inline_trusted = ok(dispatch(&strings(&[
-            "verify-gguf",
-            bad_template.to_str().os_write(),
-            &format!("--base-template={base}"),
-        ])));
-        assert!(inline_trusted.starts_with("OK "));
-
-        for rule in ["M11.1", "M11.2", "M11.3", "M11.4", "M11.5"] {
-            let name = match rule {
-                "M11.1" => "bad_trailing_payload.gguf",
-                "M11.2" => "bad_alignment_declared.gguf",
-                "M11.3" => "bad_alignment_nonzero.gguf",
-                "M11.4" => "bad_neg_zero_scale.gguf",
-                _ => "bad_zip_polyglot.gguf",
-            };
-            let path = vectors.join(name);
-            let message = err(dispatch(&strings(&[
-                "verify-gguf",
-                path.to_str().os_write(),
-            ])));
-            assert!(message.contains(&format!("REJECT {rule}")), "{message}");
-        }
-        let temp = TempDir::new("gguf-bad");
         let malformed_path = temp.path().join("bad.gguf");
         fs::write(&malformed_path, b"NOPE").os_write();
         assert!(
