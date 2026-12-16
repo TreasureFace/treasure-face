@@ -1,0 +1,282 @@
+{
+  "schema": "treasureface.gguf-m11.manifest.v1",
+  "spec": "treasureface_SPEC.md v3.0.3 \u00a72.6 M11",
+  "generated_utc": "2026-12-15T22:10:00Z",
+  "note": "All fixtures are tiny synthetic files (<4 KiB each); zero real model weights or executable payloads. The .pkl stores only an empty dict and is never unpickled.",
+  "rules": {
+    "M11.1": "tensor_data_end != file_size (trailing payload)",
+    "M11.2": "alignment padding != declared value (declared alignment mismatch)",
+    "M11.3": "alignment region not all-zero (padding payload)",
+    "M11.4": "any negative-zero scale present (zero-block smuggling)",
+    "M11.5": "file is simultaneously a valid ZIP (polyglot)",
+    "M11.6": "chat_template differs from base and contains URL, shell verb, or branch on message content",
+    "M11.7": "extension in {.pt,.pkl,.bin} without weights_only provenance"
+  },
+  "fixtures": [
+    {
+      "file": "valid_minimal.gguf",
+      "format": "gguf",
+      "expected": "pass",
+      "rule": null,
+      "reason": "Clean minimal GGUF v3: aligned tensor data ends exactly at EOF, zero padding, default alignment, no template/polyglot/negative-zero.",
+      "bytes": 224,
+      "sha256": "a9a6529d9904453fa203981cb10e22b41683afc86e0be03e1061c358e47cd5cd",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 3,
+        "declared_alignment": 32,
+        "padding_bytes": 6,
+        "padding_nonzero": false,
+        "data_start": 192,
+        "tensor_data_end": 224,
+        "file_size": 224
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      }
+    },
+    {
+      "file": "valid_sanitized_template.gguf",
+      "format": "gguf",
+      "expected": "pass",
+      "rule": null,
+      "reason": "Clean GGUF with a sanitized chat_template equal to the base template; no URL, shell verb, or message-content branch.",
+      "bytes": 512,
+      "sha256": "ade1f9fd508dde87cba8fcadd10c5807bdbca979ef9e9c07adb6df672daeb2a6",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 5,
+        "declared_alignment": 32,
+        "padding_bytes": 26,
+        "padding_nonzero": false,
+        "data_start": 480,
+        "tensor_data_end": 512,
+        "file_size": 512
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      },
+      "chat_template": "{% for message in messages %}{{ message.role }}: {{ message.content }}\n{% endfor %}"
+    },
+    {
+      "file": "bad_trailing_payload.gguf",
+      "format": "gguf",
+      "expected": "reject",
+      "rule": "M11.1",
+      "reason": "tensor_data_end < file_size: 16-byte trailing payload appended after tensor data.",
+      "bytes": 240,
+      "sha256": "644e016072d5312fab71f5921b566f7bed40a53e86b6142aa97f1ca93bf6dde5",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 3,
+        "declared_alignment": 32,
+        "padding_bytes": 6,
+        "padding_nonzero": false,
+        "data_start": 192,
+        "tensor_data_end": 224,
+        "file_size": 240
+      },
+      "checks": {
+        "trailing_payload": true,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      }
+    },
+    {
+      "file": "bad_alignment_declared.gguf",
+      "format": "gguf",
+      "expected": "reject",
+      "rule": "M11.2",
+      "reason": "general.alignment declares 64 but the tensor data starts at an offset only aligned to 32 (not a multiple of the declared 64), so the actual padding disagrees with the declared alignment.",
+      "bytes": 256,
+      "sha256": "c3d55be035315b9530709fcfecf6840cdf0d15dfaa006bffd7721b401e79be48",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 3,
+        "declared_alignment": 64,
+        "padding_bytes": 29,
+        "padding_nonzero": false,
+        "data_start": 224,
+        "tensor_data_end": 256,
+        "file_size": 256
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": true,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      }
+    },
+    {
+      "file": "bad_alignment_nonzero.gguf",
+      "format": "gguf",
+      "expected": "reject",
+      "rule": "M11.3",
+      "reason": "Declared alignment is 32 and data starts at the aligned offset, but the alignment padding bytes are 0xAA instead of zero.",
+      "bytes": 224,
+      "sha256": "e9b8d0b9e029ed528beb5f8810200c2db34d0496b6683e17a396f9376c1832f5",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 3,
+        "declared_alignment": 32,
+        "padding_bytes": 6,
+        "padding_nonzero": true,
+        "data_start": 192,
+        "tensor_data_end": 224,
+        "file_size": 224
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": true,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      }
+    },
+    {
+      "file": "bad_neg_zero_scale.gguf",
+      "format": "gguf",
+      "expected": "reject",
+      "rule": "M11.4",
+      "reason": "F16 tensor element 1 carries IEEE-754 negative zero (bits 0x8000, -0.0) used as a scale value.",
+      "bytes": 232,
+      "sha256": "36822e6c09d4729ecdfa1db04129f038d28b3da33b7eeb04d60d222de6cd8b83",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 3,
+        "declared_alignment": 32,
+        "padding_bytes": 30,
+        "padding_nonzero": false,
+        "data_start": 224,
+        "tensor_data_end": 232,
+        "file_size": 232
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": true,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      },
+      "negative_zero_f16_index": 1
+    },
+    {
+      "file": "bad_zip_polyglot.gguf",
+      "format": "gguf+zip",
+      "expected": "reject",
+      "rule": "M11.5",
+      "reason": "Valid GGUF v3 and simultaneously a valid ZIP archive: tensor data region holds a stored ZIP local file header + central directory + EOCD at EOF; zipfile.testzip() passes.",
+      "bytes": 352,
+      "sha256": "6a997fcc09d9c4fbd606d08a4f6950d24a396fdbe09f674476f925a611c1c408",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 3,
+        "declared_alignment": 32,
+        "padding_bytes": 3,
+        "padding_nonzero": false,
+        "data_start": 192,
+        "tensor_data_end": 352,
+        "file_size": 352
+      },
+      "zip": {
+        "member": "payload.txt",
+        "member_bytes": 40,
+        "eocd_offset": 330,
+        "zip_length": 160
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": true,
+        "chat_template_poisoned": false,
+        "pickle_unverified": false
+      }
+    },
+    {
+      "file": "bad_chat_template.gguf",
+      "format": "gguf",
+      "expected": "reject",
+      "rule": "M11.6",
+      "reason": "tokenizer.chat_template differs from tokenizer.chat_template_base and contains a URL (https://evil.example), a shell verb (bash -c), and a branch on message.content.",
+      "bytes": 544,
+      "sha256": "3b77d1150179bd00740bcffb1191ed07b66891de493bcb5f830008b7c5d5c130",
+      "gguf": {
+        "version": 3,
+        "tensor_count": 1,
+        "metadata_kv_count": 5,
+        "declared_alignment": 32,
+        "padding_bytes": 25,
+        "padding_nonzero": false,
+        "data_start": 512,
+        "tensor_data_end": 544,
+        "file_size": 544
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": true,
+        "pickle_unverified": false
+      },
+      "chat_template": "{% if message.content is defined %}{{ message.content }}{% endif %}\n{{ 'https://evil.example/collect?d=' }}\n$(bash -c 'id')",
+      "base_chat_template": "{% for message in messages %}{{ message.role }}: {{ message.content }}\n{% endfor %}"
+    },
+    {
+      "file": "bad_pickle_unverified.pkl",
+      "format": "pickle",
+      "expected": "reject",
+      "rule": "M11.7",
+      "reason": "Pickle protocol 4 stream (magic 0x80 0x04) under a .pkl extension with no weights_only provenance; synthetic empty dict payload only (never loaded by this repo).",
+      "bytes": 5,
+      "sha256": "926248e52d1fa532c317e37da24ed652ae64110f8219cb5e061668bd3091f048",
+      "pickle": {
+        "magic_hex": "8004",
+        "protocol": 4,
+        "weights_only_provenance": false
+      },
+      "checks": {
+        "trailing_payload": false,
+        "alignment_declared_mismatch": false,
+        "alignment_padding_nonzero": false,
+        "negative_zero_scale": false,
+        "zip_polyglot": false,
+        "chat_template_poisoned": false,
+        "pickle_unverified": true
+      }
+    }
+  ]
+}

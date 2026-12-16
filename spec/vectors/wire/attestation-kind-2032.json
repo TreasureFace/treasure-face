@@ -1,0 +1,44 @@
+{
+  "schema": "treasureface.wire.attestation.v1",
+  "spec": "treasureface_SPEC.md v3.0.3 \u00a71, \u00a72.5, \u00a75.4 (D43, M15)",
+  "event": {
+    "id": "c7996b1adec43889cece8258e5479c2bfc087ab8d5284e1b2102b36eebea524d",
+    "pubkey": "5a3938bb5d9c0d35a1a7f9948ba54f5dd92d0b04b39107c2ae8d33abe7b2f503",
+    "created_at": 1693103364,
+    "kind": 2032,
+    "tags": [
+      [
+        "d",
+        "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d:0:100000"
+      ],
+      [
+        "archive",
+        "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d"
+      ],
+      [
+        "shard",
+        "0"
+      ],
+      [
+        "round",
+        "100000"
+      ],
+      [
+        "drand_round",
+        "100000"
+      ],
+      [
+        "t",
+        "attestation"
+      ]
+    ],
+    "content": "{\"archive_btmh\":\"12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d\",\"challenge_count\":40,\"challenges\":[{\"block\":7,\"index\":0,\"kind\":\"sweep\",\"passed\":true,\"piece\":14,\"response_time_ms\":185},{\"block\":4,\"index\":1,\"kind\":\"sweep\",\"passed\":true,\"piece\":10,\"response_time_ms\":129},{\"block\":3,\"index\":2,\"kind\":\"sweep\",\"passed\":true,\"piece\":6,\"response_time_ms\":200},{\"block\":4,\"index\":3,\"kind\":\"sweep\",\"passed\":true,\"piece\":5,\"response_time_ms\":138},{\"block\":3,\"index\":4,\"kind\":\"sweep\",\"passed\":true,\"piece\":19,\"response_time_ms\":191},{\"block\":8,\"index\":5,\"kind\":\"sweep\",\"passed\":true,\"piece\":21,\"response_time_ms\":207},{\"block\":5,\"index\":6,\"kind\":\"sweep\",\"passed\":true,\"piece\":10,\"response_time_ms\":204},{\"block\":10,\"index\":7,\"kind\":\"sweep\",\"passed\":true,\"piece\":5,\"response_time_ms\":227},{\"block\":5,\"index\":8,\"kind\":\"sweep\",\"passed\":true,\"piece\":13,\"response_time_ms\":224},{\"block\":5,\"index\":9,\"kind\":\"sweep\",\"passed\":true,\"piece\":5,\"response_time_ms\":146},{\"block\":10,\"index\":10,\"kind\":\"sweep\",\"passed\":true,\"piece\":6,\"response_time_ms\":231},{\"block\":9,\"index\":11,\"kind\":\"sweep\",\"passed\":true,\"piece\":0,\"response_time_ms\":220},{\"block\":15,\"index\":12,\"kind\":\"sweep\",\"passed\":true,\"piece\":9,\"response_time_ms\":139},{\"block\":13,\"index\":13,\"kind\":\"sweep\",\"passed\":true,\"piece\":21,\"response_time_ms\":135},{\"block\":4,\"index\":14,\"kind\":\"sweep\",\"passed\":true,\"piece\":11,\"response_time_ms\":135},{\"block\":7,\"index\":15,\"kind\":\"sweep\",\"passed\":true,\"piece\":19,\"response_time_ms\":164},{\"block\":6,\"index\":16,\"kind\":\"sweep\",\"passed\":true,\"piece\":7,\"response_time_ms\":135},{\"block\":13,\"index\":17,\"kind\":\"sweep\",\"passed\":true,\"piece\":20,\"response_time_ms\":212},{\"block\":5,\"index\":18,\"kind\":\"sweep\",\"passed\":true,\"piece\":17,\"response_time_ms\":210},{\"block\":9,\"index\":19,\"kind\":\"sweep\",\"passed\":true,\"piece\":8,\"response_time_ms\":204},{\"block\":8,\"index\":20,\"kind\":\"sweep\",\"passed\":true,\"piece\":20,\"response_time_ms\":164},{\"block\":3,\"index\":21,\"kind\":\"sweep\",\"passed\":true,\"piece\":15,\"response_time_ms\":190},{\"block\":8,\"index\":22,\"kind\":\"sweep\",\"passed\":true,\"piece\":0,\"response_time_ms\":157},{\"block\":12,\"index\":23,\"kind\":\"sweep\",\"passed\":true,\"piece\":5,\"response_time_ms\":142},{\"block\":12,\"index\":24,\"kind\":\"sweep\",\"passed\":true,\"piece\":6,\"response_time_ms\":222},{\"block\":1,\"index\":25,\"kind\":\"sweep\",\"passed\":true,\"piece\":14,\"response_time_ms\":256},{\"block\":8,\"index\":26,\"kind\":\"sweep\",\"passed\":true,\"piece\":9,\"response_time_ms\":247},{\"block\":7,\"index\":27,\"kind\":\"sweep\",\"passed\":true,\"piece\":13,\"response_time_ms\":132},{\"block\":1,\"index\":28,\"kind\":\"sweep\",\"passed\":true,\"piece\":11,\"response_time_ms\":158},{\"block\":12,\"index\":29,\"kind\":\"sweep\",\"passed\":true,\"piece\":4,\"response_time_ms\":151},{\"block\":10,\"index\":30,\"kind\":\"sweep\",\"passed\":true,\"piece\":16,\"response_time_ms\":194},{\"block\":12,\"index\":31,\"kind\":\"sweep\",\"passed\":true,\"piece\":4,\"response_time_ms\":259},{\"block\":7,\"index\":32,\"kind\":\"spot\",\"passed\":true,\"piece\":16,\"response_time_ms\":192},{\"block\":15,\"index\":33,\"kind\":\"spot\",\"passed\":true,\"piece\":22,\"response_time_ms\":156},{\"block\":6,\"index\":34,\"kind\":\"spot\",\"passed\":true,\"piece\":4,\"response_time_ms\":205},{\"block\":3,\"index\":35,\"kind\":\"spot\",\"passed\":true,\"piece\":8,\"response_time_ms\":219},{\"block\":6,\"index\":36,\"kind\":\"spot\",\"passed\":true,\"piece\":15,\"response_time_ms\":147},{\"block\":3,\"index\":37,\"kind\":\"spot\",\"passed\":true,\"piece\":20,\"response_time_ms\":134},{\"block\":14,\"index\":38,\"kind\":\"spot\",\"passed\":true,\"piece\":17,\"response_time_ms\":193},{\"block\":7,\"index\":39,\"kind\":\"spot\",\"passed\":true,\"piece\":1,\"response_time_ms\":243}],\"drand_round\":100000,\"operator_signature\":\"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\",\"passed_challenges\":40,\"round\":100000,\"round_passed\":true,\"schema\":\"treasureface.attestation-transcript.v1\",\"seed_sha256_hex\":\"81e264f1ef3f8bb9ffacffa8c28ec64b59717e3c127998934b08a3883d95813b\",\"shard_index\":0}",
+    "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "address": {
+    "kind": 2032,
+    "kind_class": "regular (1000<=n<10000), immutable, must not be replaceable"
+  },
+  "semantics": "Probe round r transcript: drand round, 40 challenges derived from sig_r, per-challenge pass/fail and response times, operator signature over transcript. Round passes only on 40/40; immutable for 90-day quarterly arrears.",
+  "fixture_note": "Challenge pairs and response times are deterministic placeholder transcript data derived from seed; pubkey/sig are synthetic fixture values."
+}

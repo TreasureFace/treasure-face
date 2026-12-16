@@ -1,0 +1,51 @@
+{
+  "schema": "treasureface.pirateface.golden-vector.v1",
+  "packing_standard": "PirateFace Canonical Packing Standard v1.1",
+  "description": "Offline golden vector: a/b = x*16385, a.txt = \"hello\" (multi-file hybrid, 6 canonical info keys, indexed pads, root name <org>--<repo>@<commit_12>).",
+  "info_keys": [
+    "file tree",
+    "files",
+    "meta version",
+    "name",
+    "piece length",
+    "pieces"
+  ],
+  "piece_length_schedule": {
+    "description": "exp=18; while exp<26 and total_bytes>2000*(1<<exp): exp++; while exp<28 and total_bytes>57000*(1<<exp): exp++; L=1<<exp",
+    "range": [
+      "256 KiB",
+      "256 MiB"
+    ],
+    "same_curve_as_openface_v1_1": true
+  },
+  "pad_conventions": {
+    "v1.0_bare": "[\".pad\", \"<pad_len>\"] (only when a later non-empty file follows)",
+    "v1.1_indexed": "[\".pad\", \"<1-based-index>-<pad_len>\"] (every non-empty multi-file entry incl. last)",
+    "single_file_v1_1": "no pad entries and no final-piece zero padding in file list (BEP-3 hybrid v1 final piece zeros only)"
+  },
+  "openface_v1_1_golden": {
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "revision": "3ef64303abd0e81681d257437fc35d1ab0d49519",
+    "info_bencode_bytes": 477,
+    "infohash_v1": "74315edc8eadb7c1473b4d10134190175f932a36",
+    "infohash_v2": "d0ec013e7d72f63c5e181f81e1d0defffdb2a0343fb1d72621c678af412d0815",
+    "btmh": "1220d0ec013e7d72f63c5e181f81e1d0defffdb2a0343fb1d72621c678af412d0815",
+    "note": "OpenFace v1.1 and PirateFace v1.1 produce the same 477-byte info dictionary and hashes for this repo@commit."
+  },
+  "single_file_golden": {
+    "repo": "bartowski/single-gguf",
+    "revision": "123456789abc",
+    "infohash_v1": "eada3abb3398ca4d5619fa51584db235fc7d80a6",
+    "infohash_v2": "8793f686cf8aec2134233b1c4eb854e10c9d013d898378e7c130445036ebecf7",
+    "btmh": "12208793f686cf8aec2134233b1c4eb854e10c9d013d898378e7c130445036ebecf7"
+  },
+  "openface_reference_source": {
+    "repo": "github.com/openface-ai/openface",
+    "commit": "d5d0af3d18a5f46e9475a526c8b1f26dc8b85955",
+    "files": [
+      "spec/CANONICAL_PACKING.md",
+      "spec/test_vectors.json",
+      "spec/verify_packing.py"
+    ]
+  }
+}

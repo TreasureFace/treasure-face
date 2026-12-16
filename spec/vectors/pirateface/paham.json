@@ -1,0 +1,129 @@
+{
+  "schema": "treasureface.pirateface.torrent-vector.v1",
+  "packing_standard": "PirateFace Canonical Packing Standard v1.0 (live torrent, bare pad paths, legacy short root name)",
+  "source": {
+    "repo_id": "DeepNarra/Paham",
+    "revision": "3e22aa0741b856d64e3276538d9822e8550a5c16",
+    "torrent_url": "https://api.pirateface.co/api/torrents/c7675652631519ca0ef73ae9b76d459ef8edc9a9.torrent",
+    "spec_url": "https://github.com/pirateface/pirateface_cli/blob/main/PACKING_SPEC.md"
+  },
+  "torrent_sha256": "bf1a672b15a7d7f78a5ceb0636e9de0adf8ae69f3c49251d9a06edb87d918344",
+  "torrent_bytes": 3681,
+  "info_bencode_bytes": 3407,
+  "infohash_v1": "c7675652631519ca0ef73ae9b76d459ef8edc9a9",
+  "infohash_v2": "b6f5d19e7cc1838941b37126347519651e062cc0e8cfa065bd1e6f4b82be6caf",
+  "btmh": "1220b6f5d19e7cc1838941b37126347519651e062cc0e8cfa065bd1e6f4b82be6caf",
+  "root_name": "Paham",
+  "piece_length": 262144,
+  "piece_count_v1_stream": 88,
+  "meta_version": 2,
+  "info_keys": [
+    "file tree",
+    "files",
+    "meta version",
+    "name",
+    "piece length",
+    "pieces"
+  ],
+  "root_keys": [
+    "announce",
+    "announce-list",
+    "info",
+    "url-list"
+  ],
+  "total_size_bytes": 21118717,
+  "v1_stream_bytes": 23068672,
+  "real_file_count": 9,
+  "pad_entry_count": 9,
+  "pad_convention": "bare: [\".pad\", \"<pad_len>\"]",
+  "files_sample_first": [
+    {
+      "path": [
+        "LICENSE"
+      ],
+      "length": 8124
+    },
+    {
+      "path": [
+        "Modelfile"
+      ],
+      "length": 533
+    },
+    {
+      "path": [
+        "NOTICE"
+      ],
+      "length": 2334
+    },
+    {
+      "path": [
+        "README.md"
+      ],
+      "length": 7253
+    },
+    {
+      "path": [
+        "config.json"
+      ],
+      "length": 1269
+    }
+  ],
+  "files_sample_last": [
+    {
+      "path": [
+        "tokenizer.json"
+      ],
+      "length": 3559184
+    },
+    {
+      "path": [
+        "tokenizer_config.json"
+      ],
+      "length": 760
+    }
+  ],
+  "pad_entries_sample_first": [
+    {
+      "path": [
+        ".pad",
+        "254020"
+      ],
+      "length": 254020,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "261611"
+      ],
+      "length": 261611,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "259810"
+      ],
+      "length": 259810,
+      "attr": "p"
+    }
+  ],
+  "pad_entries_sample_last": [
+    {
+      "path": [
+        ".pad",
+        "110832"
+      ],
+      "length": 110832,
+      "attr": "p"
+    },
+    {
+      "path": [
+        ".pad",
+        "261384"
+      ],
+      "length": 261384,
+      "attr": "p"
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "schema": "treasureface.wire.ladder-transitions.v1",
+  "spec": "treasureface_SPEC.md v3.0.3 \u00a74, \u00a712.1 #5 (D20, D42)",
+  "thresholds": {
+    "R_star": 3,
+    "immortal_margin": 3,
+    "immortal_threshold_seeders": 6,
+    "dead_consecutive_zero_rounds": 2
+  },
+  "states": [
+    {
+      "tier": "DEAD",
+      "criteria": "reachable_seeders == 0 across N consecutive rounds AND webseed dead",
+      "retainer_eligible": false
+    },
+    {
+      "tier": "ENDANGERED",
+      "criteria": "reachable_seeders < R* and declining",
+      "retainer_eligible": true
+    },
+    {
+      "tier": "VULNERABLE",
+      "criteria": "reachable_seeders == 0 AND webseed alive",
+      "retainer_eligible": true
+    },
+    {
+      "tier": "IMMORTAL",
+      "criteria": "reachable_seeders >= R* + margin AND no single-holder/single-provider dependency",
+      "retainer_eligible": false
+    }
+  ],
+  "transition_rule": "state changes require agreement from >=3 vantages in >=2 distinct ASNs",
+  "transitions": [
+    {
+      "transition_id": "T1-endangered-to-dead",
+      "archive_btmh": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d",
+      "from": "ENDANGERED",
+      "to": "DEAD",
+      "rounds": [
+        {
+          "round": 100000,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 1,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 1,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 1,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            }
+          ]
+        },
+        {
+          "round": 100001,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 0,
+              "webseed_alive": true,
+              "distinct_providers": 0
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 0,
+              "webseed_alive": true,
+              "distinct_providers": 0
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 0,
+              "webseed_alive": true,
+              "distinct_providers": 0
+            }
+          ]
+        },
+        {
+          "round": 100002,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 0,
+              "webseed_alive": false,
+              "distinct_providers": 0
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 0,
+              "webseed_alive": false,
+              "distinct_providers": 0
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 0,
+              "webseed_alive": false,
+              "distinct_providers": 0
+            }
+          ]
+        }
+      ],
+      "agreement": {
+        "vantages": 3,
+        "distinct_asns": 2,
+        "required_vantages": 3,
+        "required_distinct_asns": 2,
+        "accepted": true
+      },
+      "final_state": {
+        "reachable_seeders": 0,
+        "webseed_alive": false,
+        "consecutive_zero_rounds": 2
+      },
+      "retainer_eligible": false,
+      "semantics": "DEAD: 0 reachable seeders across N consecutive rounds and webseed dead; bytes exist only in cold storage (tf-lazarus trigger)."
+    },
+    {
+      "transition_id": "T2-immortal-to-endangered",
+      "archive_btmh": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d",
+      "from": "IMMORTAL",
+      "to": "ENDANGERED",
+      "rounds": [
+        {
+          "round": 100000,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 7,
+              "webseed_alive": true,
+              "distinct_providers": 3
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 7,
+              "webseed_alive": true,
+              "distinct_providers": 3
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 7,
+              "webseed_alive": true,
+              "distinct_providers": 3
+            }
+          ]
+        },
+        {
+          "round": 100001,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 4,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 4,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 4,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            }
+          ]
+        },
+        {
+          "round": 100002,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 2,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 2,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 2,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            }
+          ]
+        }
+      ],
+      "agreement": {
+        "vantages": 3,
+        "distinct_asns": 2,
+        "required_vantages": 3,
+        "required_distinct_asns": 2,
+        "accepted": true
+      },
+      "final_state": {
+        "reachable_seeders": 2,
+        "webseed_alive": true,
+        "declining": true,
+        "below_R_star": true
+      },
+      "retainer_eligible": true,
+      "semantics": "ENDANGERED: reachable seeders below durability threshold R*=3 and declining; retainer is paid (D20)."
+    },
+    {
+      "transition_id": "T3-endangered-to-vulnerable",
+      "archive_btmh": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d",
+      "from": "ENDANGERED",
+      "to": "VULNERABLE",
+      "rounds": [
+        {
+          "round": 100000,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 1,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 1,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 1,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            }
+          ]
+        },
+        {
+          "round": 100001,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 0,
+              "webseed_alive": true,
+              "distinct_providers": 0
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 0,
+              "webseed_alive": true,
+              "distinct_providers": 0
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 0,
+              "webseed_alive": true,
+              "distinct_providers": 0
+            }
+          ]
+        }
+      ],
+      "agreement": {
+        "vantages": 3,
+        "distinct_asns": 2,
+        "required_vantages": 3,
+        "required_distinct_asns": 2,
+        "accepted": true
+      },
+      "final_state": {
+        "reachable_seeders": 0,
+        "webseed_alive": true
+      },
+      "retainer_eligible": true,
+      "semantics": "VULNERABLE: reachable seeders == 0 and webseed alive, survives only while hub/intervention continues; not DEAD; retainer paid (D20)."
+    },
+    {
+      "transition_id": "T4-endangered-to-immortal",
+      "archive_btmh": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d",
+      "from": "ENDANGERED",
+      "to": "IMMORTAL",
+      "rounds": [
+        {
+          "round": 100000,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 2,
+              "webseed_alive": true,
+              "distinct_providers": 1
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 2,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 2,
+              "webseed_alive": true,
+              "distinct_providers": 2
+            }
+          ]
+        },
+        {
+          "round": 100001,
+          "vantages": [
+            {
+              "vantage_id": "v-1",
+              "asn": "AS64500",
+              "reachable_seeders": 6,
+              "webseed_alive": true,
+              "distinct_providers": 3
+            },
+            {
+              "vantage_id": "v-2",
+              "asn": "AS64500",
+              "reachable_seeders": 6,
+              "webseed_alive": true,
+              "distinct_providers": 3
+            },
+            {
+              "vantage_id": "v-3",
+              "asn": "AS64501",
+              "reachable_seeders": 6,
+              "webseed_alive": true,
+              "distinct_providers": 3
+            }
+          ]
+        }
+      ],
+      "agreement": {
+        "vantages": 3,
+        "distinct_asns": 2,
+        "required_vantages": 3,
+        "required_distinct_asns": 2,
+        "accepted": true
+      },
+      "final_state": {
+        "reachable_seeders": 6,
+        "webseed_alive": true,
+        "distinct_providers": 3,
+        "single_provider_dependency": false
+      },
+      "retainer_eligible": false,
+      "semantics": "IMMORTAL: reachable seeders >= R* + margin (3 + 3 = 6) and no single-holder/single-provider dependency; retainer never paid (D20). Name is flavor, not a permanence promise."
+    }
+  ],
+  "fixture_note": "ASNs AS64500/AS64501 and vantage ids are synthetic; no raw IP addresses appear in fixtures."
+}

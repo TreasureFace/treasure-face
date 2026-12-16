@@ -1,0 +1,38 @@
+{
+  "schema": "treasureface.wire.parity-sidecar.v1",
+  "spec": "treasureface_SPEC.md v3.0.3 \u00a72.3, \u00a72.5 (D43)",
+  "event": {
+    "id": "a9d51d8adad9c21bbdbce25d9ac8a2342ff314cdcb6c775a31e6e0a04755e233",
+    "pubkey": "6c2fb7f21b66e44e76e5184e08c936a635e24b6bbddd41cdd1f340530a443e83",
+    "created_at": 1693103364,
+    "kind": 32030,
+    "tags": [
+      [
+        "d",
+        "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d:6c2fb7f21b66e44e76e5184e08c936a635e24b6bbddd41cdd1f340530a443e83"
+      ],
+      [
+        "archive",
+        "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d"
+      ],
+      [
+        "witness",
+        "6c2fb7f21b66e44e76e5184e08c936a635e24b6bbddd41cdd1f340530a443e83"
+      ],
+      [
+        "t",
+        "parity-sidecar"
+      ]
+    ],
+    "content": "{\"btmh\":\"12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d\",\"parity_matrix\":{\"cell_bytes_by_L\":{\"1048576\":256,\"16777216\":16,\"262144\":1024,\"268435456\":1,\"67108864\":4},\"field\":\"GF(2^8)\",\"form\":\"block-transposed Cauchy (M14\\u2032)\",\"k\":10,\"m\":3,\"primitive_polynomial\":\"0x11d\"},\"parity_piece_layers\":{\"entries\":0,\"piece_length\":262144},\"parity_roots\":[\"b6bbb0394071760d92723c9442b4fef3d659cfd5d6515858aa4c62ee3c75fdee\",\"bf5c54c64bb69600c9f1803296b933e17cc44046a3654b85ae8f684cfa0f05ee\",\"c9290895391dd9f2e3536651d4b053799b085f977e4b7629515ab35363c53a50\"],\"piece_layout\":\"per-file piece-aligned sequence (D45); final partial piece of each file zero-padded to L before RS encode\",\"schema\":\"treasureface.parity-sidecar.v1\"}",
+    "sig": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "address": {
+    "kind": 32030,
+    "kind_class": "addressable (30000<=n<40000)",
+    "d_tag": "12209b05751783629433a3015e0228cb081635dd97e4f2caf8aa8e849f20bb27e74d:6c2fb7f21b66e44e76e5184e08c936a635e24b6bbddd41cdd1f340530a443e83",
+    "d_tag_format": "<btmh>:<witness_pubkey>"
+  },
+  "semantics": "Witnessed parity sidecar so parity probes verify identically to systematic probes; small gsm8k fixture has 0 piece-layers entries.",
+  "fixture_note": "pubkey and sig are deterministic synthetic fixture values; no real witness key signs test vectors."
+}
