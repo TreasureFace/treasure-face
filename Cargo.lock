@@ -450,11 +450,11 @@ dependencies = [
 
 [[package]]
 name = "tf-lazarus"
-version = "0.1.0"
+version = "0.0.1"
 
 [[package]]
 name = "tf-manifest"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "proptest",
  "serde_json",
@@ -464,19 +464,19 @@ dependencies = [
 
 [[package]]
 name = "tf-probe"
-version = "0.1.0"
+version = "0.0.1"
 
 [[package]]
 name = "tf-rescue"
-version = "0.1.0"
+version = "0.0.1"
 
 [[package]]
 name = "tf-scanner"
-version = "0.1.0"
+version = "0.0.1"
 
 [[package]]
 name = "tface"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "tf-manifest",
 ]

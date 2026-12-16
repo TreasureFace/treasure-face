@@ -6,8 +6,13 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+publish = true
 description = "TreasureFace CLI for packing, GGUF verification, and parity checks."
+homepage = "https://github.com/TreasureFace/treasure-face"
+readme = "../../README.md"
+keywords = ["bittorrent", "bep52", "gguf", "cli", "ai"]
+categories = ["command-line-utilities", "encoding"]
+exclude = ["tests/*"]
 
 [lints]
 workspace = true
@@ -17,4 +22,4 @@ name = "tface"
 path = "src/main.rs"
 
 [dependencies]
-tf-manifest = { version = "0.1.0", path = "../tf-manifest" }
+tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
