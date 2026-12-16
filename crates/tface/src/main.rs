@@ -736,8 +736,8 @@ mod tests {
         assert!(ok(dispatch(&[])).contains("Usage:"));
         assert!(ok(dispatch(&strings(&["--help"]))).contains("Usage:"));
         assert!(ok(dispatch(&strings(&["-h"]))).contains("Usage:"));
-        assert_eq!(ok(dispatch(&strings(&["--version"]))), "tface 0.1.0");
-        assert_eq!(ok(dispatch(&strings(&["-V"]))), "tface 0.1.0");
+        assert_eq!(ok(dispatch(&strings(&["--version"]))), "tface 0.0.1");
+        assert_eq!(ok(dispatch(&strings(&["-V"]))), "tface 0.0.1");
         let error = err(dispatch(&strings(&["bogus"])));
         assert!(error.contains("unknown argument: bogus"));
         assert!(error.contains("Usage:"));

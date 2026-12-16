@@ -6,8 +6,13 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-publish.workspace = true
+publish = true
 description = "Standalone canonical bencode and hybrid BEP-52 manifest primitives."
+homepage = "https://github.com/TreasureFace/treasure-face"
+readme = "../../README.md"
+keywords = ["bittorrent", "bep52", "gguf", "reed-solomon", "ai"]
+categories = ["encoding", "cryptography"]
+exclude = ["tests/*"]
 
 [lints]
 workspace = true

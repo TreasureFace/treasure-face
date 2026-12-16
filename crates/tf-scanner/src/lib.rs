@@ -18,6 +18,6 @@ mod tests {
 
     #[test]
     fn crate_version_matches_manifest() {
-        assert_eq!(crate_version(), "0.1.0");
+        assert_eq!(crate_version(), "0.0.1");
     }
 }

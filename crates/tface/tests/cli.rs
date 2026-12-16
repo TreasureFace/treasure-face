@@ -92,7 +92,7 @@ fn help_version_and_unknown_arguments() -> TestResult {
     for args in [&["--version"][..], &["-V"][..]] {
         let out = tface(args)?;
         assert!(out.status.success());
-        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "tface 0.1.0");
+        assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "tface 0.0.1");
     }
     let (code, _, stderr) = run_err(&["bogus"])?;
     assert_eq!(code, Some(2));
