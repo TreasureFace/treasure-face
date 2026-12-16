@@ -29,6 +29,24 @@
 
 ---
 
+#TreasureFace
+
+TreasureFace is a way for people to chip in and pay independent volunteers around the world to keep backup copies of free, open AI models safe. Right now, even though thousands of open AI models are meant to
+  be shared freely by the public, most of them still rely on a single big website to stay downloadable, so if that site goes down or stops hosting a file, it can quietly vanish. TreasureFace helps fix that by
+  making it cheap and straightforward for sponsors to fund independent backups of at-risk models—around twenty-five cents a month to back up a typical model.
+
+  Instead of relying on one host, the planned software splits each large model into pieces along with a few mathematical backup pieces, so the full model can still be rebuilt even if several hosts go offline.
+  Anyone with extra hard-drive space can offer to hold a piece, and anyone who wants to keep a model around can choose to fund it. To make sure hosts are actually storing the files, the sponsor's software runs
+  surprise spot-checks driven by a public random timer, asking each host to prove they have tiny random slices of the file within a few seconds. Because the backup pieces are woven together across the entire
+  file, a host cannot fake owning them by quickly grabbing data from the internet at the last moment.
+
+  Payments go straight from the sponsor to the storage hosts—with no company, central pool, or middleman ever holding the money—and are only sent after the hosts pass their checks for the quarter. Meanwhile, a
+  built-in monitor tracks how many public copies of each model are still active, flagging models that are running low like endangered species and letting backup hosts restore a model if live copies dry up.
+  There is no special coin, no central gatekeeper, and no guarantee of forever—just a plain, verifiable deal where hosts prove they are still holding the data, or the payments stop.
+
+   Anyone with unused cloud storage they already pay for—whether Google One, Dropbox, Proton Drive, or a home NAS—can also use TreasureFace's optional encrypted "cold vault" mode as personal insurance for models they care about. Your files are encrypted with your own key and tucked away in large chunks—never served live out of the cloud—and only pulled back to a local drive if public copies vanish and need
+  to be restored. It works as an optional extra safety net alongside independent home and server hosts, never as a single point of failure.
+
 > **Status:** Early bootstrap (**Phase 0 / W0**, specification v3.0.1). No storage funding is live yet, and Nostr wire kinds freeze only at first publish after NIP collision checks. Nothing in this repository is legal or financial advice.
 
 ## What this is
