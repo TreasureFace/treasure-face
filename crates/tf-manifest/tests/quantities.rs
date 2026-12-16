@@ -541,11 +541,12 @@ fn every_vector_json_parses_and_declares_a_known_schema() -> TestResult {
     let mut files = Vec::new();
     collect_files(&root, "json", &mut files)?;
     files.sort();
-    assert_eq!(files.len(), 12);
+    assert_eq!(files.len(), 13);
 
     let expected_schemas: BTreeSet<String> = [
         "treasureface.gguf-m11.manifest.v1",
         "treasureface.openface.torrent-vector.v1",
+        "treasureface.parity.m14-golden.v1",
         "treasureface.pirateface.golden-vector.v1",
         "treasureface.pirateface.torrent-vector.v1",
         "treasureface.wire.attestation.v1",

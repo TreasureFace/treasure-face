@@ -1,0 +1,94 @@
+{
+  "schema": "treasureface.parity.m14-golden.v1",
+  "description": "Deterministic M14' block-transposed Cauchy golden vector (L=256 KiB, k=4, m=2) and canonical Cauchy matrices for 4-of-6 and 10-of-13 tiers.",
+  "primitive_polynomial": "0x11d",
+  "cauchy_matrices": {
+    "4-of-6": {
+      "k": 4,
+      "m": 2,
+      "coefficients": [
+        [
+          71,
+          167,
+          122,
+          186
+        ],
+        [
+          167,
+          71,
+          186,
+          122
+        ]
+      ]
+    },
+    "10-of-13": {
+      "k": 10,
+      "m": 3,
+      "coefficients": [
+        [
+          221,
+          152,
+          173,
+          157,
+          93,
+          150,
+          61,
+          170,
+          142,
+          244
+        ],
+        [
+          152,
+          221,
+          157,
+          173,
+          150,
+          93,
+          170,
+          61,
+          244,
+          142
+        ],
+        [
+          61,
+          170,
+          93,
+          150,
+          173,
+          157,
+          221,
+          152,
+          71,
+          167
+        ]
+      ]
+    }
+  },
+  "vector": {
+    "description": "Systematic shard s byte at flat offset i is ((i*31 + (i>>8)*17 + s*53 + 7) & 0xff); systematic layout [block][cell], parity layout transposed [cell][block].",
+    "piece_length": 262144,
+    "k": 4,
+    "m": 2,
+    "shard_pattern": {
+      "formula": "(offset * 31 + (offset >> 8) * 17 + shard * 53 + 7) & 0xff",
+      "shard_count": 4,
+      "shard_length": 262144
+    },
+    "shard_sha256": [
+      "e8818277fac4d3f3b436a9fe0d12733a8ca4ba3a9b2b66ce05430a7d8e9db54a",
+      "8dbfd9c5016b866a80b27a6b261f9a397be49595365b784e8004817eca427481",
+      "1dc8aad19caf6c7c8f612b1947edf40c9601f7b2319352ba4404596a145a44be",
+      "605992b1d47479e1124505d1c0569be052bd5fa10441ff62b44c1d82daef3b96",
+      "f71db12d572243e5906d886b068ceedd048d2b147bb8982a449b91eeda4e7b4a",
+      "cc9d241a6a4a4e6b2f70e99a796879149f22750881461b5ba3fce69719b0517c"
+    ],
+    "encoded_parity_sha256": [
+      "f71db12d572243e5906d886b068ceedd048d2b147bb8982a449b91eeda4e7b4a",
+      "cc9d241a6a4a4e6b2f70e99a796879149f22750881461b5ba3fce69719b0517c"
+    ],
+    "parity_roots": [
+      "b69139c33f63a2b2e66d711825607a637a6f23d88031a40072347c1c9bbd3f2f",
+      "e782f90c5543465323b9cad24708a877bd2cb3f7ff560ea90b2ffadc8220a0b6"
+    ]
+  }
+}

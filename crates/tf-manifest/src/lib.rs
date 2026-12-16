@@ -8,6 +8,7 @@
 pub mod bencode;
 pub mod merkle;
 pub mod packer;
+pub mod parity;
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
