@@ -1,9 +1,17 @@
-//! `tf-manifest` — canonical bencode and hybrid BEP-52 manifest primitives.
+//! `tf-manifest` — canonical bencode, hybrid BEP-52 manifests, `M14′` Cauchy
+//! parity, `D45` stripe layout, `M11` GGUF gate, and strict path sanitization.
 //!
-//! W0 shipped the crate identity and a wire-invariant helper. W2 adds pure
-//! arithmetic helpers for the normative `tests/quantities.rs` (SPEC v3.0.3
-//! §3.1, §3.2, §3.4, §5.3, §10) and the `M23` decimal-TB convention. G0 adds
-//! the strict canonical bencode codec and BEP-52 Merkle/piece-layer proofs.
+//! W2 exposes the complete standalone library surface used by `tface`:
+//! - [`bencode`]: strict canonical BEP-3/BEP-52 bencode codec.
+//! - [`merkle`]: BEP-52 16 KiB SHA-256 Merkle trees, piece layers, proofs.
+//! - [`packer`]: standalone OpenFace v1.0/v1.1 hybrid v1+v2 torrent packer.
+//! - [`parity`]: `M14′` block-transposed Cauchy parity and `D45` layout.
+//! - [`gguf_gate`]: `M11` seven-rule structural GGUF v3 gate.
+//! - [`path_sanitize`]: strict reject-only relative path validation.
+//!
+//! The crate root also preserves W0/W2 arithmetic helpers (`D46`, `M23`,
+//! `M10′`, `M14′` geometry costs) and re-exports the core API types and
+//! functions for convenience.
 
 pub mod bencode;
 pub mod gguf_gate;
@@ -11,6 +19,25 @@ pub mod merkle;
 pub mod packer;
 pub mod parity;
 pub mod path_sanitize;
+
+pub use bencode::{Error as BencodeError, Value as BencodeValue, decode, encode};
+pub use gguf_gate::{
+    GateOptions, GateRejection, GgufSummary, Provenance, verify_artifact, verify_gguf_bytes,
+};
+pub use merkle::{
+    BlockProof, Error as MerkleError, FileHashes, compute_file_hashes, prove_block,
+    verify_block_proof, verify_piece_layer,
+};
+pub use packer::{
+    Entry, Error as PackerError, PackedFile, PackedManifest, PackingProfile, pack_directory,
+    pack_entries,
+};
+pub use parity::{
+    CauchyMatrix, FileSpan, ParityError, PiecePlan, StripePlan, cell_offset, encode_cell,
+    encode_stripe, parity_piece_root, read_padded_piece, reconstruct_cell, reconstruct_stripe,
+    tier_shards, verify_full_dispersion_geometry,
+};
+pub use path_sanitize::{PathError, sanitize_relative_path, validate_path_set};
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");

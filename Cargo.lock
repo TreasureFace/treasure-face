@@ -477,6 +477,9 @@ version = "0.1.0"
 [[package]]
 name = "tface"
 version = "0.1.0"
+dependencies = [
+ "tf-manifest",
+]
 
 [[package]]
 name = "toml_datetime"
