@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TreasureFace Operator Field Card — retainer tiers, D47 90% floor, M12 wake-ups and $0 jackpot, M21 probe cap, kind:32031 CLAIM and M19 bucket, D44 vs C3, and D50 Blossom BUD-07 separation.">
+  <title>Operator Field Card · TreasureFace</title>
+  <link rel="icon" href="./assets/treasure-face.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="operators">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <span>TreasureFace<small>Field Guide</small></span>
+      </a>
+      <nav class="nav" aria-label="Field Guide pages">
+        <a href="./index.html">Board</a>
+        <a href="./lenses.html">Lenses</a>
+        <a href="./sponsor.html">Sponsor Kit</a>
+        <a href="./lazarus.html">Lazarus Run</a>
+        <a href="./charter.html">Charter</a>
+        <a href="./operators.html" aria-current="page">Operators</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <p class="eyebrow">TreasureFace Operator Field Card · G5/G6 storage pilots</p>
+      <h1>Operator Field Card</h1>
+      <p class="lead">TreasureFace pays independent storage operators directly, in quarterly arrears, to keep backup copies of open-weight AI archives. This page summarizes what you commit to, how you prove it, and how payment works. Nothing here is legal or financial advice.</p>
+    </section>
+
+    <section class="section" aria-labelledby="rates-heading">
+      <div class="section-head">
+        <h2 id="rates-heading">Retainer tiers (M16, decimal TB)</h2>
+        <p>All rates use M23 decimal TB: 1 TB = 1000 GB = 10<sup>12</sup> bytes.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <span class="tier-label">Parity shard</span>
+          <p class="tier-count">$3.00</p>
+          <p class="small muted">per decimal TB-month</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Systematic shard</span>
+          <p class="tier-count">$2.00</p>
+          <p class="small muted">per decimal TB-month</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Floor retainer</span>
+          <p class="tier-count">$1.28</p>
+          <p class="small muted">per decimal TB-month</p>
+        </article>
+      </div>
+      <p class="small muted">Reference: an average 113.75 GB archive across 13 shards (3 parity + 10 systematic) weighs to exactly 25.375¢ per archive-month (<code>3 × 2.625¢ + 10 × 1.75¢</code>), matching <code>crates/tf-manifest/tests/quantities.rs</code>.</p>
+    </section>
+
+    <section class="section" aria-labelledby="d47-heading">
+      <div class="section-head">
+        <h2 id="d47-heading">Quarterly arrears and exact 90% D47 floor</h2>
+        <p>Payment settles after the quarter, pro-rata by passing rounds.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Binary M15 round</h3>
+          <p class="small">Each round is derived from public <code>drand</code> quicknet randomness and contains 40 challenges. A round passes only at <strong>40/40</strong>; 39/40 fails the round and does not count toward the quarter. Each probe has a strict 5 second deadline (<code>D23</code>).</p>
+        </article>
+        <article class="card">
+          <h3>Exact floor</h3>
+          <p class="small">A quarter qualifies only when <code>passed_rounds * 10 &gt;= total_rounds * 9</code> (at least 90%). In a 66-round quarter, 60 passing rounds qualify (<code>60 × 10 &gt;= 66 × 9</code>); 59 do not (<code>59 × 10 &lt; 66 × 9</code>). Below the floor, the quarterly payout for that claim is <strong>$0</strong>.</p>
+          <p class="small">The <code>$0.02</code> minimum output rule (<code>M17</code>) means the sponsor never emits dust below $0.02: a qualifying sub-minimum amount is either rounded up to $0.02 within the sponsor's monthly cap (default <code>RoundUpWithinCap</code>) or skipped with an explicit warning (<code>SkipStrictCap</code>). There is no carry-over IOU or balance.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sla-heading">
+      <div class="section-head">
+        <h2 id="sla-heading">M12 SLA: 4 wake-ups per slab-year, $0 rescue jackpot</h2>
+        <p>Waking a DEAD archive from cold storage is included operator duty.</p>
+      </div>
+      <div class="callout">
+        <p>Up to <strong>4 wake-ups per slab-year</strong> (<code>M12</code>) are included in the SLA, and there is <strong>no rescue jackpot</strong> — restoring a cold archive is normal work, not a bonus event. This removes the incentive to let a swarm starve to trigger a payout (the Arsonist–Firefighter failure mode). Egress beyond the included wake-ups, paid downloads, and optional commercial pinning may be priced separately by the operator with Blossom <code>BUD-07</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="m21-heading">
+      <div class="section-head">
+        <h2 id="m21-heading">M21 / D38 probe traffic cap</h2>
+        <p>Probe traffic is capped at &lt;= 0.2 GB per archive-month.</p>
+      </div>
+      <div class="card">
+        <p class="small">The cap is <strong>&lt;= 0.2 GB per archive-month</strong> (decimal GB = 10<sup>9</sup> bytes) under the hybrid weekly-full-round plus spot cadence. The normative quantity test uses a 16 MiB reference piece length: 668,160 bytes per 40-challenge round, and 0.192363264 GB/archive-month &lt;= 0.2 GB/archive-month. Keep inbound TCP available for parallel 40-challenge rounds within 5 seconds (<code>D23</code>).</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="claim-heading">
+      <div class="section-head">
+        <h2 id="claim-heading">kind:32031 CLAIM and M19 assertion bucket</h2>
+        <p>An operator-signed offer, not a registration.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Exact d-tag format</h3>
+          <p class="small">The addressable <code>CLAIM</code> event is <code>kind:32031</code>; its <code>d</code> tag format is exactly <code>&lt;btmh&gt;:&lt;superblock_index&gt;:&lt;shard_index&gt;</code>.</p>
+          <p class="small mono-wrap">Required tags: d, archive, superblock, shard, piece_range, commitment_root, payout, rate_accepted, funded_through_round, t=claim; content must be empty.</p>
+        </article>
+        <article class="card">
+          <h3>M19 funded_through_round assertion</h3>
+          <p class="small"><code>funded_through_round</code> is an operator assertion, not a proof. <code>M19</code> coarsens it into 1,000-round buckets by integer floor division: <code>funded_through_bucket = funded_through_round / 1_000</code> (for example, 99,600 maps to bucket 99).</p>
+          <p class="small"><code>verify_claim</code> is the sole constructor of <code>VerifiedClaim</code> and <code>PayoutAddress</code>: it checks the canonical NIP-01 event id and BIP-340 Schnorr signature. The payment builder accepts only <code>VerifiedClaim</code> values, never raw payout address strings. There is no protocol fee (<code>0 bps</code>) and no admin control key that can alter a CLAIM.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="vault-heading">
+      <div class="section-head">
+        <h2 id="vault-heading">D44 personal-insurance vault vs C3 best-effort slots</h2>
+        <p>Optional personal insurance is clean and cloud-agnostic; paid consumer-cloud slots are labeled best-effort.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="tier-label">D44 · optional personal insurance</span>
+          <h3>tf-lazarus cloud-agnostic encrypted cold vault</h3>
+          <p class="small">Pluggable <code>local</code>, S3-compatible, Blossom <code>BUD-01</code>, and <code>rclone crypt</code> backends; 4 GiB encrypted chunks and 64 KiB <code>Range</code> reads. Runs with zero retainer as personal insurance, uses your own key, and never serves live swarms directly.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">C3 · best-effort only</span>
+          <h3>Paid consumer-cloud slots</h3>
+          <p class="small">Any paid consumer-cloud slot is explicitly labeled <strong>best-effort (C3)</strong>, never serves live swarms directly, and must obey multi-provider diversity (<code>D10</code> / <code>M4</code>: at least 2 distinct providers/ASNs). It is not a single point of failure.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="blossom-heading">
+      <div class="section-head">
+        <h2 id="blossom-heading">D50 Blossom BUD-07 is operator-side and separate from verified retention</h2>
+        <p>Direct serving and egress are distinct from tf-probe-verified quarterly arrears.</p>
+      </div>
+      <div class="callout brass">
+        <p>Operators may run Blossom servers natively: <code>BUD-01</code> <code>GET /&lt;sha256&gt;</code>, <code>BUD-03</code> <code>kind:10063</code> server lists, and <code>BUD-07</code> (<code>HTTP 402 Payment Required</code> with <code>X-Lightning</code> / <code>X-Cashu</code>, operator's choice) for paid downloads, excess egress beyond the <code>M12</code> tail, and optional commercial pinning. TreasureFace runs no mint and no central payment processor.</p>
+        <ul class="small">
+          <li>Blossom addresses flat <code>SHA-256(raw_bytes)</code> blobs; <code>kind:32030</code> sidecars publish <code>blob_hashes</code> outside the torrent <code>info</code> dictionary, distinct from BEP-52 Merkle <code>piece_layers</code>. Clients verify both the flat blob digest and the committed BEP-52 root.</li>
+          <li>Operator-trusted Blossom <code>BUD-07</code> egress/pinning is separate from <code>tf-probe</code>-verified quarterly arrears retention (<code>M17</code>). <code>BUD-07</code> is up-front and operator-side; it does not replace <code>tf-probe</code> <code>M15</code>/<code>D47</code> verification or the quarterly direct <code>CLAIM</code> → <code>PAYMENT</code> path.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="checklist-heading">
+      <div class="section-head">
+        <h2 id="checklist-heading">Operator checklist</h2>
+        <p>Publish your policy, serve proofs on time, keep claims accurate.</p>
+      </div>
+      <div class="card">
+        <ul class="small">
+          <li>Publish your own NIP-32 <code>kind:1985</code> policy and choose which archives you will store.</li>
+          <li>Serve real blocks and BEP-52 proofs for parallel 40-challenge rounds on time (5 second deadline, <code>D23</code>).</li>
+          <li>Keep <code>kind:32031</code> CLAIM tags, <code>d</code> format, rate, and <code>funded_through_round</code> accurate; the value is an assertion coarsened to a 1,000-round bucket.</li>
+          <li>Keep a cold-restore path for the <code>M12</code> 4-wake-up per slab-year SLA; label any <code>C3</code> slots best-effort.</li>
+          <li>Price only extra <code>BUD-07</code> services separately; verified retention settles directly in quarterly arrears with <code>0 bps</code> protocol fee.</li>
+          <li>Get paid directly by the sponsor in quarterly arrears only after the exact 90% <code>D47</code> floor; no token, no shared balance, no fourth object.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>TreasureFace Field Guide · census baseline measured 2026-12-15 · 2,320 archives · 195.981 decimal TB · 0 open CLAIMs — pre-G5 census fixture.</p>
+      <p>Nothing in this repository is legal or financial advice. Funded redundancy targets are met, or the funding stops.</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

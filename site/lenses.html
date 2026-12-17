@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TreasureFace attributed kind:30004 Lenses — clearly labeled illustrative third-party editorial fixtures separate from the btmh-only board.">
+  <title>Attributed kind:30004 Lenses · TreasureFace</title>
+  <link rel="icon" href="./assets/treasure-face.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="lenses">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <span>TreasureFace<small>Field Guide</small></span>
+      </a>
+      <nav class="nav" aria-label="Field Guide pages">
+        <a href="./index.html">Board</a>
+        <a href="./lenses.html" aria-current="page">Lenses</a>
+        <a href="./sponsor.html">Sponsor Kit</a>
+        <a href="./lazarus.html">Lazarus Run</a>
+        <a href="./charter.html">Charter</a>
+        <a href="./operators.html">Operators</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <p class="eyebrow">TreasureFace Field Guide · attributed third-party curation</p>
+      <h1>Attributed <code>kind:30004</code> Lenses</h1>
+      <p class="lead">A lens is an optional, attributed third-party editorial list. Lenses sit beside the board and never change its strict <code>btmh</code>-only order. Each viewer inherits the curator's disclosed editorial choices; the choices belong to the attributed curator, not to the board.</p>
+    </section>
+
+    <aside class="callout brass" aria-labelledby="lens-attribution-heading" role="note">
+      <h2 id="lens-attribution-heading">Illustrative fixture attribution notice</h2>
+      <p id="lenses-notice">Illustrative third-party editorial fixtures only: these are not published Nostr events, contain no real npub or signature, and are never the TreasureFace board's btmh-only order.</p>
+      <div class="tag-row">
+        <span class="tag teal">kind:30004</span>
+        <span class="tag brass">illustrative: true</span>
+        <span class="tag warn">published: false</span>
+        <span class="tag">no real npub / no signature</span>
+        <span class="tag">separate from the btmh-only board</span>
+      </div>
+      <p class="small muted">These two example lists are fixture metadata loaded from <code>./data/lenses.json</code>. They use real dated census <code>btmh</code> entries (measured 2026-12-15) but are not live Nostr events, not signed by any curator, and not a board order or a suggestion for which archive to sponsor.</p>
+    </aside>
+
+    <p id="lenses-status" class="callout" role="status" aria-live="polite">Loading illustrative lens fixtures…</p>
+    <div id="lenses-list" aria-live="polite"></div>
+
+    <section class="section">
+      <div class="callout">
+        <h2>How to read a lens</h2>
+        <ul>
+          <li><strong>Attribution:</strong> a real curator publishes an addressable <code>kind:30004</code> event with a real public key and signature; clients show that attribution and disclose reliance on it.</li>
+          <li><strong>Fixture posture:</strong> the two lists on this page are labeled <code>illustrative: true</code>, <code>published: false</code>, with no real npub and no signature. They demonstrate presentation only.</li>
+          <li><strong>Board separation:</strong> the board at <a href="./index.html">the Field Guide Board</a> is sorted by <code>btmh</code> only. Lenses are third-party editorial choices and are not part of the board order.</li>
+          <li><strong>Dates:</strong> all catalog figures in these fixtures are from the dated baseline measured 2026-12-15; sizes use decimal GB/TB (M23).</li>
+        </ul>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="callout warn">Enable JavaScript to load <code>./data/lenses.json</code>, or read the JSON fixture directly.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>TreasureFace Field Guide · census baseline measured 2026-12-15 · 2,320 archives · 195.981 decimal TB · 0 open CLAIMs — pre-G5 census fixture.</p>
+      <p>Nothing in this repository is legal or financial advice. Funded redundancy targets are met, or the funding stops.</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TreasureFace Field Guide Board — dated 2026-12-15 census, btmh-only archive board, four-tier operational status, and open quorum gaps.">
+  <title>Field Guide Board · TreasureFace</title>
+  <link rel="icon" href="./assets/treasure-face.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="board">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <span>TreasureFace<small>Field Guide</small></span>
+      </a>
+      <nav class="nav" aria-label="Field Guide pages">
+        <a href="./index.html" aria-current="page">Board</a>
+        <a href="./lenses.html">Lenses</a>
+        <a href="./sponsor.html">Sponsor Kit</a>
+        <a href="./lazarus.html">Lazarus Run</a>
+        <a href="./charter.html">Charter</a>
+        <a href="./operators.html">Operators</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <p class="eyebrow">TreasureFace Field Guide · dated baseline measured 2026-12-15</p>
+      <h1>The Field Guide Board</h1>
+      <p class="lead">A dated, pre-G5 census board of open-weight AI archives. The board is published in strict ascending <code>btmh</code> order only — an arbitrary, stable hash order uncorrelated with popularity, size, seeders, recency, or maintainer preference. Filters remove rows; they never reorder them.</p>
+      <img class="banner" src="./assets/treasure-banner.jpg" alt="TreasureFace banner" width="960" height="540">
+    </section>
+
+    <section aria-labelledby="baseline-heading">
+      <div class="section-head">
+        <h2 id="baseline-heading">Dated census baseline</h2>
+        <p>Measured 2026-12-15 · snapshot window 2026-12-16T02:55:14Z..2026-12-16T02:55:22Z UTC · M23 decimal TB = 1000 GB = 10<sup>12</sup> bytes.</p>
+      </div>
+      <div class="stat-strip" aria-label="Dated census figures">
+        <div class="stat">
+          <strong id="summary-archives">2,320</strong>
+          <span>unique archives · measured 2026-12-15 (2,084 models + 236 datasets)</span>
+        </div>
+        <div class="stat">
+          <strong id="summary-bytes">195.981 decimal TB</strong>
+          <span>total bytes 195,980,612,072,950 B · measured 2026-12-15</span>
+        </div>
+        <div class="stat brass">
+          <strong id="summary-claims">0 open CLAIMs — pre-G5 census fixture</strong>
+          <span>open quorum gaps shown below are illustrative until G5</span>
+        </div>
+      </div>
+      <p class="small muted">Census baseline: 513 pickle-flagged records (22.11%), 2,300 webseed-present records, 1,551 reported seeders, and 4,098 reported leechers, all measured 2026-12-15. These are aggregated catalog figures; the board is a pre-G5 fixture with no published CLAIMs or live sponsorships.</p>
+    </section>
+
+    <section class="section" aria-labelledby="tier-heading">
+      <div class="section-head">
+        <h2 id="tier-heading">Four-tier operational status</h2>
+        <p>Each tier is tied to a dated operational criterion. IMMORTAL is a thresholded status label only, never a literal promise of future availability.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card tier-card" data-tier="DEAD_proxy">
+          <span class="tier-label">DEAD · proxy</span>
+          <p class="tier-count" data-tier-count="DEAD_proxy">20</p>
+          <p class="small muted" data-tier-note="DEAD_proxy">Census proxy only: 0 seeders and webseed false; not a live M3/ASN auto-wake determination.</p>
+          <p class="small">Baseline measured 2026-12-15. The live operational definition requires 0 reachable seeders across N consecutive multi-ASN rounds and webseed dead (M3 404/410).</p>
+        </article>
+        <article class="card tier-card" data-tier="VULNERABLE_proxy">
+          <span class="tier-label">VULNERABLE · proxy</span>
+          <p class="tier-count" data-tier-count="VULNERABLE_proxy">1,854</p>
+          <p class="small muted" data-tier-note="VULNERABLE_proxy">Census proxy only: 0 seeders and webseed present.</p>
+          <p class="small">Operational definition: 0 reachable P2P seeders while an upstream webseed remains alive. Baseline share 79.91% (measured 2026-12-15).</p>
+        </article>
+        <article class="card tier-card" data-tier="ENDANGERED">
+          <span class="tier-label">ENDANGERED</span>
+          <p class="tier-count" data-tier-count="ENDANGERED">380</p>
+          <p class="small muted" data-tier-note="ENDANGERED">1-5 seeders in the dated census; declining requires longitudinal observation.</p>
+          <p class="small">Operational definition: reachable seeders below durability threshold R* = 3 and declining; the dated census records the 1-5 seeder bucket as this baseline tier.</p>
+        </article>
+        <article class="card tier-card" data-tier="IMMORTAL_threshold">
+          <span class="tier-label">IMMORTAL · threshold label</span>
+          <p class="tier-count" data-tier-count="IMMORTAL_threshold">66</p>
+          <p class="small muted" data-tier-note="IMMORTAL_threshold">Operational threshold tier label only (&gt;=6 reachable seeders at baseline); not literal future availability.</p>
+          <p class="small">Reachable seeders >= R* + margin = 6 with no single-provider dependency, measured 2026-12-15 (2.84% of the baseline). This tier is not paid a retainer and the label is not a promise of indefinite availability.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="board-heading">
+      <div class="section-head">
+        <h2 id="board-heading">btmh-only board</h2>
+        <p>Prefix tabs load one deterministic shard on demand from <code>./data/shards/</code>. The 16 hex shards cover 2,295 btmh records; the 25 v1-only records have no btmh and are ordered by btih ascending.</p>
+      </div>
+
+      <div id="prefix-tabs" class="tabs" role="tablist" aria-label="btmh prefix shards">
+        <button class="tab" type="button" role="tab" data-shard="0" aria-selected="true" tabindex="0">0</button>
+        <button class="tab" type="button" role="tab" data-shard="1" aria-selected="false" tabindex="-1">1</button>
+        <button class="tab" type="button" role="tab" data-shard="2" aria-selected="false" tabindex="-1">2</button>
+        <button class="tab" type="button" role="tab" data-shard="3" aria-selected="false" tabindex="-1">3</button>
+        <button class="tab" type="button" role="tab" data-shard="4" aria-selected="false" tabindex="-1">4</button>
+        <button class="tab" type="button" role="tab" data-shard="5" aria-selected="false" tabindex="-1">5</button>
+        <button class="tab" type="button" role="tab" data-shard="6" aria-selected="false" tabindex="-1">6</button>
+        <button class="tab" type="button" role="tab" data-shard="7" aria-selected="false" tabindex="-1">7</button>
+        <button class="tab" type="button" role="tab" data-shard="8" aria-selected="false" tabindex="-1">8</button>
+        <button class="tab" type="button" role="tab" data-shard="9" aria-selected="false" tabindex="-1">9</button>
+        <button class="tab" type="button" role="tab" data-shard="a" aria-selected="false" tabindex="-1">a</button>
+        <button class="tab" type="button" role="tab" data-shard="b" aria-selected="false" tabindex="-1">b</button>
+        <button class="tab" type="button" role="tab" data-shard="c" aria-selected="false" tabindex="-1">c</button>
+        <button class="tab" type="button" role="tab" data-shard="d" aria-selected="false" tabindex="-1">d</button>
+        <button class="tab" type="button" role="tab" data-shard="e" aria-selected="false" tabindex="-1">e</button>
+        <button class="tab" type="button" role="tab" data-shard="f" aria-selected="false" tabindex="-1">f</button>
+        <button class="tab" type="button" role="tab" data-shard="v1-only" aria-selected="false" tabindex="-1">v1-only</button>
+      </div>
+
+      <div class="controls" aria-label="Filter board records without changing order">
+        <div class="field">
+          <label for="board-filter-text">Filter by title, btmh/btih, license, or type</label>
+          <input id="board-filter-text" type="search" placeholder="e.g. Qwen, apache-2.0, model…" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="board-filter-tier">Tier filter</label>
+          <select id="board-filter-tier">
+            <option value="all">All tiers</option>
+            <option value="DEAD_proxy">DEAD proxy</option>
+            <option value="VULNERABLE_proxy">VULNERABLE proxy</option>
+            <option value="ENDANGERED">ENDANGERED</option>
+            <option value="IMMORTAL_threshold">IMMORTAL threshold</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="board-filter-type">Type filter</label>
+          <select id="board-filter-type">
+            <option value="all">All types</option>
+            <option value="m">Model</option>
+            <option value="d">Dataset</option>
+          </select>
+        </div>
+      </div>
+      <p id="board-order-note" class="small mono" aria-live="polite">btmh prefix 0 after 1220 · ordered strictly by btmh ascending</p>
+      <p id="board-count" class="small muted" aria-live="polite"></p>
+      <p id="board-status" class="callout" role="status" aria-live="polite">Loading shard 0…</p>
+
+      <div class="board-layout" id="board-list-panel">
+        <div>
+          <ul id="board-list" class="archive-list" aria-label="Archives in strict btmh ascending order"></ul>
+        </div>
+
+        <aside class="panel" aria-label="Archive detail and 13-slot quorum gap">
+          <h2>Archive detail</h2>
+          <p id="detail-empty" class="small muted">Select an archive row to inspect its dated census record and 13-slot quorum gap.</p>
+          <div id="detail-content" class="hidden">
+            <h3 id="detail-title">—</h3>
+            <dl class="detail-list">
+              <div><dt>Type</dt><dd id="detail-type">—</dd></div>
+              <div><dt>btmh</dt><dd id="detail-btmh">—</dd></div>
+              <div><dt>btih</dt><dd id="detail-btih">—</dd></div>
+              <div><dt>Size</dt><dd id="detail-size">—</dd></div>
+              <div><dt>License</dt><dd id="detail-license">—</dd></div>
+              <div><dt>Seeders / webseed</dt><dd id="detail-seeders">—</dd></div>
+              <div><dt>Pickle flag</dt><dd id="detail-pickle">—</dd></div>
+              <div><dt>D46 tier</dt><dd id="detail-d46">—</dd></div>
+              <div><dt>Status tier</dt><dd id="detail-tier">—</dd></div>
+            </dl>
+          </div>
+
+          <h3>13-slot quorum gap</h3>
+          <p class="small muted"><strong>0 / 13 funded slots</strong> · pre-G5 census fixture · 0 open CLAIMs. Slots are shown as open gap illustrations, not active operators.</p>
+          <ol id="quorum-slots" class="quorum-grid" aria-label="13 open quorum slots: 10 systematic and 3 parity, all unfunded in the pre-G5 census fixture">
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 1</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 2</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 3</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 4</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 5</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 6</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 7</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 8</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 9</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 10</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Parity 1</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Parity 2</span><strong>open</strong></li>
+            <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Parity 3</span><strong>open</strong></li>
+          </ol>
+          <p class="quorum-legend">10 systematic + 3 parity slots required for a full replica. All are open in this 2026-12-15 pre-G5 census fixture.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tombstone-heading">
+      <div class="section-head">
+        <h2 id="tombstone-heading">Tombstone notices</h2>
+        <p>Factual public record of archives reported unavailable or losing quorum. Per-operator NIP-32 <code>kind:1985</code> policies apply; there is no global exclusion list.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Tombstone notice log</caption>
+          <thead>
+            <tr>
+              <th scope="col">Notice date (UTC)</th>
+              <th scope="col">Archive btmh</th>
+              <th scope="col">Title</th>
+              <th scope="col">Reported condition</th>
+              <th scope="col">Evidence</th>
+              <th scope="col">Recovery / status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="6" class="table-empty">No Tombstone notices are recorded in the 2026-12-15 baseline fixture. A Tombstone is a factual notice, not a global removal or a mandate; operators choose their own storage policies.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="callout warn">This static Field Guide loads dated census shards with JavaScript from relative paths. Enable JavaScript or read the JSON files under <code>./data/</code> directly.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>TreasureFace Field Guide · census baseline measured 2026-12-15 · 2,320 archives · 195.981 decimal TB · 0 open CLAIMs — pre-G5 census fixture.</p>
+      <p>Nothing in this repository is legal or financial advice. Funded redundancy targets are met, or the funding stops.</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
