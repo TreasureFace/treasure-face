@@ -720,6 +720,11 @@ dependencies = [
 [[package]]
 name = "tf-rescue"
 version = "0.0.1"
+dependencies = [
+ "proptest",
+ "sha2 0.10.9",
+ "tf-manifest",
+]
 
 [[package]]
 name = "tf-scanner"

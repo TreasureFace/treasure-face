@@ -68,7 +68,7 @@ pub struct FileBlockProof {
 /// Error returned by Merkle, piece-layer, or proof operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
-    /// The piece length is outside the admissible BEP-52 range or not a power of two.
+    /// Invalid BEP-52 piece length or a payload outside the range from one to L bytes.
     InvalidPieceLength,
     /// The file has no piece layer (empty or not larger than one piece).
     NoPieceLayer,
@@ -106,6 +106,27 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+/// Computes one hash in a multi-piece file's BEP-52 piece layer.
+///
+/// Supply exactly the real bytes of one piece. A short final piece uses
+/// missing-leaf hashes up to the full piece width. Files of at most one
+/// piece use the compact root returned by [`compute_file_hashes`].
+///
+/// # Errors
+/// Returns [`Error::InvalidPieceLength`] for invalid geometry, empty input
+/// or a payload longer than the declared piece length.
+pub fn piece_layer_hash(data: &[u8], piece_length: u64) -> Result<[u8; HASH_BYTES], Error> {
+    let width = valid_blocks_per_piece(piece_length)?;
+    if !(1..=piece_length).contains(&(data.len() as u64)) {
+        return Err(Error::InvalidPieceLength);
+    }
+    Ok(subtree_root(data, 0, width, data.len().div_ceil(LEAF)))
+}
+
+fn subtree_root(data: &[u8], start: usize, width: usize, blocks: usize) -> [u8; HASH_BYTES] {
+    fold_leaves(&mut collect_leaves(data, start, width, blocks))
+}
+
 /// Computes a file's BEP-52 `pieces root` and `piece layers` value.
 ///
 /// Empty files return `pieces_root: None` and an empty layer. A non-empty file
@@ -126,8 +147,7 @@ pub fn compute_file_hashes(data: &[u8], piece_length: u64) -> Result<FileHashes,
     let total_blocks = data.len().div_ceil(LEAF);
     if data.len() as u64 <= piece_length {
         let leaf_count = total_blocks.next_power_of_two();
-        let mut leaves = collect_leaves(data, 0, leaf_count, total_blocks);
-        let root = fold_leaves(&mut leaves);
+        let root = subtree_root(data, 0, leaf_count, total_blocks);
         return Ok(FileHashes {
             pieces_root: Some(root),
             piece_layer: Vec::new(),
@@ -138,8 +158,7 @@ pub fn compute_file_hashes(data: &[u8], piece_length: u64) -> Result<FileHashes,
     let mut piece_layer = Vec::with_capacity(piece_count * HASH_BYTES);
     for piece_index in 0..piece_count {
         let first_block = piece_index * blocks_per_piece;
-        let mut leaves = collect_leaves(data, first_block, blocks_per_piece, total_blocks);
-        let piece_hash = fold_leaves(&mut leaves);
+        let piece_hash = subtree_root(data, first_block, blocks_per_piece, total_blocks);
         piece_hashes.push(piece_hash);
         piece_layer.extend_from_slice(&piece_hash);
     }
@@ -626,6 +645,30 @@ mod tests {
     }
 
     const PIECE: u64 = 262_144;
+
+    #[test]
+    fn layer_hash_binds_full_pieces_and_unpadded_tails() -> Result<(), Error> {
+        use super::piece_layer_hash;
+        let data = varied(262_144 + 16_385);
+        let hashes = compute_file_hashes(&data, PIECE)?;
+        let (first, tail) = data.split_at(262_144);
+        let layer = [
+            piece_layer_hash(first, PIECE)?,
+            piece_layer_hash(tail, PIECE)?,
+        ];
+        assert_eq!(layer.concat(), hashes.piece_layer);
+        assert_ne!(
+            Some(piece_layer_hash(tail, PIECE)?),
+            compute_file_hashes(tail, PIECE)?.pieces_root
+        );
+        for (bytes, length) in [(&[][..], PIECE), (&data, PIECE), (tail, 0)] {
+            assert_eq!(
+                piece_layer_hash(bytes, length),
+                Err(Error::InvalidPieceLength)
+            );
+        }
+        Ok(())
+    }
 
     #[test]
     fn empty_and_small_files_match_reference_roots() {

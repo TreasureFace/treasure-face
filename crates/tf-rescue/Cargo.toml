@@ -7,7 +7,14 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 publish.workspace = true
-description = "Thin stub for the deferred pull-bounty and restoration swap path (D48)."
+description = "Blossom blob addressing and verification against TreasureFace file and parity commitments."
 
 [lints]
 workspace = true
+
+[dependencies]
+sha2 = "0.10"
+tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
+
+[dev-dependencies]
+proptest = "1"
