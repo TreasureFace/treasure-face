@@ -6,7 +6,10 @@
 //! and the constrained payment builder land in later W3 steps.
 
 pub mod drand;
+pub mod ratelimit;
 pub mod schedule;
+pub mod transport;
+pub mod wire;
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
