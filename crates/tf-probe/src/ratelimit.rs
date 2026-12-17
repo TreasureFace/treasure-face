@@ -489,7 +489,8 @@ mod tests {
             token in any::<[u8; 32]>(),
             ip_last in any::<u8>(),
         ) {
-            let validity = validity_ms.max(bucket_ms);
+            let max_validity = bucket_ms.saturating_mul(MAX_RETRY_WINDOW_BUCKETS);
+            let validity = validity_ms.clamp(bucket_ms, max_validity);
             let config = match RetryConfig::new(key, bucket_ms, validity) {
                 Ok(config) => config,
                 Err(error) => panic!("valid retry config rejected: {error}"),
