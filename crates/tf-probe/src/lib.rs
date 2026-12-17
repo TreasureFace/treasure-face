@@ -1,13 +1,17 @@
 //! `tf-probe` — drand quicknet challenge derivation, probe scheduling, and
 //! edge prober.
 //!
-//! W3 starts with the drand quicknet seed derivation and deterministic
-//! 40-challenge schedule (`M5`, `M21`); transport (`D3`), transcript signing,
-//! and the constrained payment builder land in later W3 steps.
+//! W3 covers drand quicknet seed derivation, deterministic 40-challenge
+//! scheduling (`M5`, `M21`), bounded TCP transport (`D3`), immutable `kind:2032`
+//! attestations, signed `kind:32031` claims, and the constrained §5.6 payment
+//! builder (`D47`, `M17`).
 
+pub mod claim;
 pub mod drand;
+pub mod payment;
 pub mod ratelimit;
 pub mod schedule;
+pub mod transcript;
 pub mod transport;
 pub mod wire;
 
