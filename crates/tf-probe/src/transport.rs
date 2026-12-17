@@ -462,8 +462,8 @@ mod tests {
     use std::collections::BTreeMap;
     use std::io::{ErrorKind, Write};
     use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream};
-    use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Arc, Mutex, MutexGuard};
     use std::thread;
     use std::time::{Duration, Instant, SystemTime};
     use tf_manifest::merkle::{
@@ -471,6 +471,15 @@ mod tests {
     };
 
     const PIECE: u64 = 262_144;
+
+    static TRANSPORT_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    fn serial() -> MutexGuard<'static, ()> {
+        match TRANSPORT_TEST_LOCK.lock() {
+            Ok(guard) => guard,
+            Err(poisoned) => poisoned.into_inner(),
+        }
+    }
 
     type ResponseTable = BTreeMap<(u32, u64, u64), (Vec<u8>, Vec<[u8; 32]>)>;
 
@@ -682,6 +691,7 @@ mod tests {
     #[test]
     fn loopback_round_passes_with_retry_and_both_proof_targets()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let mut server = ProbeServer::start(
             socket(0),
@@ -708,6 +718,7 @@ mod tests {
 
     #[test]
     fn corrupt_block_and_bad_proof_are_misses() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(true)?;
         let mut server = ProbeServer::start(
             socket(0),
@@ -728,6 +739,7 @@ mod tests {
 
     #[test]
     fn wrong_challenge_index_is_miss() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let table = Arc::clone(&fixture.table);
         let mismatched: Arc<super::ProbeResponder> = Arc::new(move |request: &ProbeRequest| {
@@ -752,6 +764,7 @@ mod tests {
 
     #[test]
     fn shutdown_and_drop_stop_listener() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let config = server_config()?;
         let addr;
@@ -773,6 +786,7 @@ mod tests {
 
     #[test]
     fn stalled_responder_times_out_as_miss() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let table = Arc::clone(&fixture.table);
         let stalled: Arc<super::ProbeResponder> = Arc::new(move |request: &ProbeRequest| {
@@ -794,6 +808,7 @@ mod tests {
 
     #[test]
     fn partial_response_is_miss() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let listener = TcpListener::bind(socket(0))?;
         listener.set_nonblocking(true)?;
@@ -848,6 +863,7 @@ mod tests {
     #[test]
     fn server_issues_retry_for_missing_bad_and_stale_tokens()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let config = server_config()?;
         let mut server =
@@ -896,6 +912,7 @@ mod tests {
 
     #[test]
     fn server_rejects_when_bucket_exhausted() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
         let fixture = fixture_round(false)?;
         let mut config = server_config()?;
         config.bucket = BucketConfig::new(1, 60_000, 16)?;
