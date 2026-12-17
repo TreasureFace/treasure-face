@@ -346,19 +346,28 @@ fn probe_one(addr: SocketAddr, config: &ClientConfig, task: &ProbeTask) -> bool 
     let Some(deadline) = Instant::now().checked_add(config.probe_timeout) else {
         return false;
     };
+    let Some(remaining) = remaining_until(Instant::now(), deadline) else {
+        return false;
+    };
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, remaining) else {
+        return false;
+    };
+    if stream.set_nodelay(true).is_err() {
+        return false;
+    }
     let request = build_request(config, task, [0; 32]);
-    let Some(first) = exchange(addr, &request, deadline) else {
+    let Some(first) = exchange_on(&mut stream, &request, deadline) else {
         return false;
     };
     match first.status {
         ResponseStatus::Ok => verified_ok(task, first, deadline),
         ResponseStatus::Rejected => false,
-        ResponseStatus::Retry => retry_once(addr, config, task, deadline, first),
+        ResponseStatus::Retry => retry_once(&mut stream, config, task, deadline, first),
     }
 }
 
 fn retry_once(
-    addr: SocketAddr,
+    stream: &mut TcpStream,
     config: &ClientConfig,
     task: &ProbeTask,
     deadline: Instant,
@@ -368,7 +377,7 @@ fn retry_once(
         return false;
     };
     let request = build_request(config, task, token);
-    let Some(second) = exchange(addr, &request, deadline) else {
+    let Some(second) = exchange_on(stream, &request, deadline) else {
         return false;
     };
     verified_ok(task, second, deadline)
@@ -420,17 +429,18 @@ fn build_request(config: &ClientConfig, task: &ProbeTask, retry_token: [u8; 32])
     }
 }
 
-fn exchange(addr: SocketAddr, request: &ProbeRequest, deadline: Instant) -> Option<ProbeResponse> {
+fn exchange_on(
+    stream: &mut TcpStream,
+    request: &ProbeRequest,
+    deadline: Instant,
+) -> Option<ProbeResponse> {
     let remaining = remaining_until(Instant::now(), deadline)?;
-    let mut stream = TcpStream::connect_timeout(&addr, remaining).ok()?;
-    stream.set_nodelay(true).ok()?;
-    stream.set_read_timeout(Some(remaining)).ok()?;
     stream.set_write_timeout(Some(remaining)).ok()?;
-    write_probe_request(&mut stream, request).ok()?;
+    write_probe_request(stream, request).ok()?;
     stream.flush().ok()?;
     let read_remaining = remaining_until(Instant::now(), deadline)?;
     stream.set_read_timeout(Some(read_remaining)).ok()?;
-    read_probe_response(&mut stream).ok()
+    read_probe_response(stream).ok()
 }
 
 fn remaining_until(now: Instant, deadline: Instant) -> Option<Duration> {
@@ -478,6 +488,14 @@ mod tests {
         match TRANSPORT_TEST_LOCK.lock() {
             Ok(guard) => guard,
             Err(poisoned) => poisoned.into_inner(),
+        }
+    }
+
+    struct StopOnDrop(Arc<AtomicBool>);
+
+    impl Drop for StopOnDrop {
+        fn drop(&mut self) {
+            self.0.store(true, Ordering::Relaxed);
         }
     }
 
@@ -622,8 +640,8 @@ mod tests {
         request: &ProbeRequest,
     ) -> Result<ProbeResponse, Box<dyn std::error::Error>> {
         let mut stream = TcpStream::connect(addr)?;
-        stream.set_read_timeout(Some(Duration::from_secs(1)))?;
-        stream.set_write_timeout(Some(Duration::from_secs(1)))?;
+        stream.set_read_timeout(Some(Duration::from_millis(200)))?;
+        stream.set_write_timeout(Some(Duration::from_millis(200)))?;
         write_probe_request(&mut stream, request)?;
         stream.flush()?;
         Ok(read_probe_response(&mut stream)?)
@@ -701,7 +719,7 @@ mod tests {
         assert_ne!(server.local_addr().port(), 0);
         let result = run_probe_round(
             server.local_addr(),
-            &client_config(Duration::from_secs(2)),
+            &client_config(Duration::from_millis(500)),
             &fixture.tasks,
         )?;
         assert!(result.passed());
@@ -727,7 +745,7 @@ mod tests {
         )?;
         let result = run_probe_round(
             server.local_addr(),
-            &client_config(Duration::from_secs(2)),
+            &client_config(Duration::from_millis(500)),
             &fixture.tasks,
         )?;
         assert!(!result.passed());
@@ -752,7 +770,7 @@ mod tests {
         let mut server = ProbeServer::start(socket(0), server_config()?, mismatched)?;
         let result = run_probe_round(
             server.local_addr(),
-            &client_config(Duration::from_secs(2)),
+            &client_config(Duration::from_millis(500)),
             &fixture.tasks,
         )?;
         assert!(!result.passed());
@@ -814,29 +832,32 @@ mod tests {
         listener.set_nonblocking(true)?;
         let addr = listener.local_addr()?;
         let stop = Arc::new(AtomicBool::new(false));
+        let _stop_guard = StopOnDrop(Arc::clone(&stop));
         let raw_stop = Arc::clone(&stop);
         let raw_server = thread::spawn(move || {
             while !raw_stop.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
-                        let _ = stream.set_nonblocking(false);
-                        let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
-                        let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
-                        let Ok(request) = read_probe_request(&mut stream) else {
-                            continue;
-                        };
-                        if request.retry_token == [0; 32] {
-                            let retry = ProbeResponse {
-                                status: ResponseStatus::Retry,
-                                challenge_index: request.challenge_index,
-                                retry_token: Some([0x33; 32]),
-                                block: Vec::new(),
-                                branch: Vec::new(),
-                            };
-                            let _ = write_probe_response(&mut stream, &retry);
-                        } else {
-                            let _ = stream.write_all(&[0_u8, 100_u8]);
-                        }
+                        let _ = thread::spawn(move || {
+                            let _ = stream.set_nonblocking(false);
+                            let _ = stream.set_read_timeout(Some(Duration::from_millis(200)));
+                            let _ = stream.set_write_timeout(Some(Duration::from_millis(200)));
+                            while let Ok(request) = read_probe_request(&mut stream) {
+                                if request.retry_token == [0; 32] {
+                                    let retry = ProbeResponse {
+                                        status: ResponseStatus::Retry,
+                                        challenge_index: request.challenge_index,
+                                        retry_token: Some([0x33; 32]),
+                                        block: Vec::new(),
+                                        branch: Vec::new(),
+                                    };
+                                    let _ = write_probe_response(&mut stream, &retry);
+                                } else {
+                                    let _ = stream.write_all(&[0_u8, 100_u8]);
+                                    break;
+                                }
+                            }
+                        });
                     }
                     Err(error) if error.kind() == ErrorKind::WouldBlock => {
                         thread::sleep(Duration::from_millis(1));
@@ -847,7 +868,7 @@ mod tests {
         });
         let result = run_probe_round(
             addr,
-            &client_config(Duration::from_millis(500)),
+            &client_config(Duration::from_millis(300)),
             &fixture.tasks,
         )?;
         stop.store(true, Ordering::Relaxed);
