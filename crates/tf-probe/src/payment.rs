@@ -7,6 +7,9 @@
 //! pro-rata floors, M17 batch limits, and no-IOU sub-minimum output handling.
 
 use crate::claim::{PayoutAddress, VerifiedClaim};
+use crate::transcript::{hex_decode, hex_encode};
+use k256::schnorr::VerifyingKey;
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -24,6 +27,9 @@ pub const BYTES_PER_DECIMAL_TB: u64 = 1_000_000_000_000;
 
 /// Months covered by one quarterly arrears settlement.
 pub const MONTHS_PER_QUARTER: u64 = 3;
+
+/// Protocol fee in basis points; always zero (`M20`).
+pub const PROTOCOL_FEE_BPS: u16 = 0;
 
 /// Policy for earned payouts below the `$0.02` output minimum.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -124,6 +130,64 @@ pub struct PaymentBatch {
     pub warnings: Vec<String>,
 }
 
+/// Immutable set of validated maintainer x-only public keys (`M20`).
+///
+/// Every key must be canonical lowercase 64-character hex encoding a valid
+/// secp256k1 x-only public key. There is no global mutable state; callers pass
+/// a registry explicitly to maintainer-aware payment checks.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct MaintainerRegistry {
+    pubkeys: BTreeSet<String>,
+}
+
+impl MaintainerRegistry {
+    /// Builds a registry after validating every maintainer public key.
+    ///
+    /// Returns [`PaymentError::InvalidInput`] for malformed or uppercase hex,
+    /// a wrong-length value, or a value that is not a valid x-only secp256k1
+    /// point.
+    pub fn new<I, S>(pubkeys: I) -> Result<Self, PaymentError>
+    where
+        I: IntoIterator<Item = S>,
+        S: AsRef<str>,
+    {
+        let mut keys = BTreeSet::new();
+        for pubkey in pubkeys {
+            let key = pubkey.as_ref();
+            validate_maintainer_pubkey(key)?;
+            keys.insert(key.to_string());
+        }
+        Ok(Self { pubkeys: keys })
+    }
+
+    /// Returns true when `pubkey` is one of the registered maintainer keys.
+    #[must_use]
+    pub fn contains(&self, pubkey: &str) -> bool {
+        self.pubkeys.contains(pubkey)
+    }
+
+    /// Number of distinct registered maintainer keys.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.pubkeys.len()
+    }
+
+    /// Returns true when no maintainer keys are registered.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.pubkeys.is_empty()
+    }
+}
+
+fn validate_maintainer_pubkey(pubkey: &str) -> Result<(), PaymentError> {
+    let bytes: [u8; 32] = hex_decode(pubkey).ok_or(PaymentError::InvalidInput)?;
+    if hex_encode(&bytes) != pubkey {
+        return Err(PaymentError::InvalidInput);
+    }
+    VerifyingKey::from_slice(&bytes).map_err(|_| PaymentError::InvalidInput)?;
+    Ok(())
+}
+
 /// Error returned by preflight or payment construction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PaymentError {
@@ -141,6 +205,8 @@ pub enum PaymentError {
     SpendCapExceeded,
     /// Integer micro-USD arithmetic overflowed.
     AmountOverflow,
+    /// A registered maintainer public key appears in paid CLAIMs (`M20`).
+    MaintainerCustodyForbidden,
 }
 
 impl fmt::Display for PaymentError {
@@ -238,6 +304,102 @@ pub fn build_payment_batch(
         total_micro_usd,
         warnings,
     })
+}
+
+/// Ensures no registered maintainer key is paid by `claims` (`M20`).
+///
+/// The check is fail-closed and has no admin override key.
+pub fn assert_m20_disjoint(
+    claims: &[VerifiedClaim],
+    registry: &MaintainerRegistry,
+) -> Result<(), PaymentError> {
+    if claims
+        .iter()
+        .any(|claim| registry.contains(claim.operator_pubkey()))
+    {
+        return Err(PaymentError::MaintainerCustodyForbidden);
+    }
+    Ok(())
+}
+
+/// Builds a constrained payment batch after enforcing `M20` disjointness.
+///
+/// Fails closed before any output is built when a maintainer public key
+/// appears in a paid CLAIM.
+pub fn build_payment_batch_with_maintainers(
+    claims: &[VerifiedClaim],
+    facts: &[ClaimFacts],
+    policy: &SponsorPolicy,
+    registry: &MaintainerRegistry,
+) -> Result<PaymentBatch, PaymentError> {
+    assert_m20_disjoint(claims, registry)?;
+    build_payment_batch(claims, facts, policy)
+}
+
+/// Returns references to claims whose asserted funding is behind `current_round`.
+///
+/// This is a pure visibility/redirect helper (`M19`): it does not change the
+/// operator assertion or the default payment batching path.
+#[must_use]
+pub fn filter_unfunded_claims(claims: &[VerifiedClaim], current_round: u64) -> Vec<&VerifiedClaim> {
+    claims
+        .iter()
+        .filter(|claim| claim.funded_through_round() < current_round)
+        .collect()
+}
+
+/// Selects one rate-weighted lottery winner for an archive epoch (`M18`).
+///
+/// This is the documented fallback-only escape hatch and is never called by
+/// [`build_payment_batch`] or [`build_payment_batch_with_maintainers`]. The
+/// ticket is `SHA256(drand_sig || archive_btmh || epoch_be64)[..16]` reduced
+/// modulo the sum of accepted rates. Claims are walked in canonical
+/// `(archive_btmh, operator_pubkey, superblock, shard)` order and the first
+/// claim whose cumulative accepted-rate interval exceeds the ticket wins, so
+/// each claim's selection probability is exactly `r_i / sum(r_i)`.
+#[must_use]
+pub fn select_lottery_winner<'a>(
+    drand_sig: &[u8],
+    archive_btmh: &str,
+    epoch: u64,
+    claims: &'a [VerifiedClaim],
+) -> Option<&'a VerifiedClaim> {
+    let mut ordered: Vec<&VerifiedClaim> = claims.iter().collect();
+    ordered.sort_by(|left, right| lottery_order_key(left).cmp(&lottery_order_key(right)));
+    let (last, rest) = ordered.split_last()?;
+    let total: u128 = ordered
+        .iter()
+        .map(|claim| u128::from(claim.rate_accepted_micro_usd()))
+        .sum();
+    let mut cursor = lottery_ticket(drand_sig, archive_btmh, epoch) % total;
+    for claim in rest {
+        let weight = u128::from(claim.rate_accepted_micro_usd());
+        if cursor < weight {
+            return Some(*claim);
+        }
+        cursor -= weight;
+    }
+    Some(*last)
+}
+
+fn lottery_order_key(claim: &VerifiedClaim) -> (&str, &str, u64, u64) {
+    (
+        claim.archive_btmh(),
+        claim.operator_pubkey(),
+        claim.superblock_index(),
+        claim.shard_index(),
+    )
+}
+
+fn lottery_ticket(drand_sig: &[u8], archive_btmh: &str, epoch: u64) -> u128 {
+    let mut hasher = Sha256::new();
+    hasher.update(drand_sig);
+    hasher.update(archive_btmh.as_bytes());
+    hasher.update(epoch.to_be_bytes());
+    let digest = hasher.finalize();
+    let mut head = [0_u8; 16];
+    head.copy_from_slice(&digest[..16]);
+    u128::from_be_bytes(head)
 }
 
 fn validate_policy(policy: &SponsorPolicy) -> Result<(), PaymentError> {

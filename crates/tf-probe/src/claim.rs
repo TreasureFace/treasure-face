@@ -38,6 +38,32 @@ pub struct ClaimEvent {
     pub sig: String,
 }
 
+/// Settlement rail named by a verified payout destination (`M8`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PayoutRail {
+    /// Direct Monero subaddress destination (`monero:` URI).
+    Xmr,
+    /// Direct Lightning BOLT12 offer destination (`lno1` or `lightning:lno1`).
+    Bolt12,
+}
+
+/// Error returned when a payout destination does not name an allowed rail.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RailError {
+    /// A recognized rail prefix has no payload after it.
+    EmptyPayload,
+    /// The prefix is not one of the two allowed settlement rails.
+    UnsupportedRail,
+}
+
+impl fmt::Display for RailError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
+impl std::error::Error for RailError {}
+
 /// Verified payout destination sourced exclusively from a signed `CLAIM`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PayoutAddress {
@@ -50,6 +76,32 @@ impl PayoutAddress {
     pub fn as_str(&self) -> &str {
         &self.inner
     }
+
+    /// Classifies the payout destination into an allowed settlement rail (`M8`).
+    ///
+    /// `monero:` selects [`PayoutRail::Xmr`] and `lno1` or `lightning:lno1`
+    /// selects [`PayoutRail::Bolt12`]. The payload after the prefix must be
+    /// nonempty. Empty destinations, other URI schemes, BOLT11 offers, and
+    /// mint rails are rejected; validation never changes the verified text.
+    pub fn rail(&self) -> Result<PayoutRail, RailError> {
+        let (rail, payload) = split_rail(&self.inner).ok_or(RailError::UnsupportedRail)?;
+        if payload.is_empty() {
+            return Err(RailError::EmptyPayload);
+        }
+        Ok(rail)
+    }
+}
+
+fn split_rail(value: &str) -> Option<(PayoutRail, &str)> {
+    if let Some(payload) = value.strip_prefix("monero:") {
+        return Some((PayoutRail::Xmr, payload));
+    }
+    if let Some(payload) = value.strip_prefix("lightning:lno1") {
+        return Some((PayoutRail::Bolt12, payload));
+    }
+    value
+        .strip_prefix("lno1")
+        .map(|payload| (PayoutRail::Bolt12, payload))
 }
 
 impl fmt::Display for PayoutAddress {
