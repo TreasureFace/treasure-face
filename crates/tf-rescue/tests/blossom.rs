@@ -4,7 +4,7 @@ use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use tf_manifest::{
     CauchyMatrix, Entry, LEAF_BYTES, MIN_PIECE_LENGTH, MerkleError, PackedManifest, PackingProfile,
-    encode_stripe, pack_entries, parity_piece_root,
+    encode_stripe, pack_entries, parity_piece_root, reconstruct_stripe,
 };
 use tf_rescue::{BlobError, BlobHash, Piece, file_pieces};
 
@@ -119,7 +119,18 @@ fn exact_slices_and_independent_commitments() -> TestResult {
         tail.verify(address(&[8]), &[8]),
         Err(BlobError::RootMismatch)
     );
+    assert_eq!(
+        tail.verify(good, &[8]),
+        Err(BlobError::AddressMismatch(good))
+    );
     assert_eq!(tail.blob_hash(&[8]), Err(BlobError::RootMismatch));
+    assert_eq!(
+        tail.blob_hash(&[7, 0]),
+        Err(BlobError::Length {
+            expected: 1,
+            actual: 2
+        })
+    );
     assert_eq!(
         first.verify(address(&[7]), &[7]),
         Err(BlobError::Length {
@@ -140,6 +151,14 @@ fn exact_slices_and_independent_commitments() -> TestResult {
     }
     let root = parity_piece_root(MIN_PIECE_LENGTH, &padded)?;
     let parity = Piece::parity(MIN_PIECE_LENGTH, root)?;
+    let parity_good = parity.blob_hash(&padded)?;
+    assert_eq!(
+        parity.blob_hash(&[7]),
+        Err(BlobError::Length {
+            expected: L as u64,
+            actual: 1
+        })
+    );
     assert_eq!(
         parity.verify(good, &[7]),
         Err(BlobError::Length {
@@ -152,6 +171,10 @@ fn exact_slices_and_independent_commitments() -> TestResult {
         Err(BlobError::AddressMismatch(good))
     );
     let other = data.get(..L).ok_or("first piece")?;
+    assert_eq!(
+        parity.verify(parity_good, other),
+        Err(BlobError::AddressMismatch(parity_good))
+    );
     assert_eq!(
         parity.verify(address(other), other),
         Err(BlobError::RootMismatch)
@@ -236,6 +259,10 @@ fn one_leaf_can_share_the_same_digest() -> TestResult {
         file.files.first().ok_or("file")?.pieces_root
     );
     assert_eq!(
+        piece.verify(hash, b"abd"),
+        Err(BlobError::AddressMismatch(hash))
+    );
+    assert_eq!(
         piece.verify(address(b"abd"), b"abd"),
         Err(BlobError::RootMismatch)
     );
@@ -280,10 +307,69 @@ proptest! {
         prop_assert_eq!(piece.blob_hash(&tail)?, hash);
         prop_assert_eq!(piece.verify(hash, &tail), Ok(()));
         *tail.get_mut(offset % size).ok_or_else(|| TestCaseError::fail("empty tail"))? ^= 1_u8 << bit;
+        prop_assert_eq!(piece.verify(hash, &tail), Err(BlobError::AddressMismatch(hash)));
         prop_assert_eq!(piece.verify(address(&tail), &tail), Err(BlobError::RootMismatch));
         let wrong = address(&tail);
         prop_assert_eq!(piece.verify(wrong, original), Err(BlobError::AddressMismatch(wrong)));
     }
+}
+
+#[test]
+fn blob_hash_formats_leading_zeros_and_orders_canonically() {
+    let zero = BlobHash::from([0; 32]);
+    let one = BlobHash::from({
+        let mut bytes = [0; 32];
+        if let Some(last) = bytes.last_mut() {
+            *last = 1;
+        }
+        bytes
+    });
+    assert_eq!(zero.to_string(), "00".repeat(32));
+    assert_eq!(zero.request_path(), format!("/{}", "00".repeat(32)));
+    assert!(zero < one);
+}
+
+#[test]
+fn parity_reconstructs_unpadded_short_tail_and_preserves_commitments() -> TestResult {
+    let mut file = vec![33; 2 * L];
+    file.extend_from_slice(&[99; 37]);
+    let manifest = pack(&file)?;
+    let pieces: Vec<Piece> = file_pieces(&manifest, 0)?.collect();
+    assert_eq!(pieces.len(), 3);
+    let (head, rest) = file.split_at(L);
+    let (mid, tail) = rest.split_at(L);
+    let mut padded_tail = tail.to_vec();
+    padded_tail.resize(L, 0);
+    let matrix = CauchyMatrix::new(3, 1)?;
+    let parity = encode_stripe(&matrix, &[head, mid, &padded_tail])?;
+    let parity_bytes = parity.first().ok_or("parity")?.as_slice();
+    let parity_root = parity_piece_root(MIN_PIECE_LENGTH, parity_bytes)?;
+    let parity_piece = Piece::parity(MIN_PIECE_LENGTH, parity_root)?;
+    let tail_piece = *pieces.get(2).ok_or("tail piece")?;
+    let tail_hash = tail_piece.blob_hash(tail)?;
+    let parity_hash = parity_piece.blob_hash(parity_bytes)?;
+    parity_piece.verify(parity_hash, parity_bytes)?;
+    let mut shards = vec![
+        head.to_vec(),
+        mid.to_vec(),
+        Vec::new(),
+        parity_bytes.to_vec(),
+    ];
+    reconstruct_stripe(&matrix, &mut shards, &[true, true, false, true])?;
+    let recovered = shards.get(2).ok_or("recovered shard")?;
+    let unpadded = recovered
+        .get(..usize::try_from(tail_piece.length())?)
+        .ok_or("unpadded slice")?;
+    tail_piece.verify(tail_hash, unpadded)?;
+    assert_eq!(unpadded, tail);
+    assert_eq!(
+        tail_piece.verify(address(recovered), recovered),
+        Err(BlobError::Length {
+            expected: 37,
+            actual: L as u64
+        })
+    );
+    Ok(())
 }
 
 #[test]

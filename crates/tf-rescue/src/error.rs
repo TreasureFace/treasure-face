@@ -34,7 +34,7 @@ impl fmt::Display for BlobError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::AddressMismatch(hash) => {
-                write!(f, "Blossom digest mismatch for {}", hash.request_path())
+                write!(f, "Blossom digest mismatch for /{hash}")
             }
             _ => write!(f, "Blossom piece rejected ({self:?})"),
         }

@@ -1,8 +1,7 @@
 //! Bind the payload size and Merkle commitment before requesting a blob.
 use crate::{BlobError, BlobHash};
-use sha2::{Digest, Sha256};
 use tf_manifest::{
-    MerkleError, PackedFile, PackedManifest, blocks_per_piece, compute_file_hashes,
+    MerkleError, PackedFile, PackedManifest, ProofTarget, blocks_per_piece, compute_file_hashes,
     merkle::{HASH_BYTES, piece_layer_hash},
     parity::is_bep47_pad_path,
     verify_piece_layer,
@@ -15,8 +14,7 @@ type Root = [u8; HASH_BYTES];
 pub struct Piece {
     length: u64,
     piece_length: u64,
-    root: Root,
-    layered: bool,
+    target: ProofTarget,
 }
 
 /// Checks the selected file's entire piece layer once, then yields its pieces in order.
@@ -41,8 +39,11 @@ pub fn file_pieces(
     Ok(roots.iter().enumerate().map(move |(i, &root)| Piece {
         length: (file.length - i as u64 * piece_length).min(piece_length),
         piece_length,
-        root,
-        layered: roots.len() > 1,
+        target: if roots.len() > 1 {
+            ProofTarget::PieceLayerHash(root)
+        } else {
+            ProofTarget::PiecesRoot(root)
+        },
     }))
 }
 
@@ -82,8 +83,7 @@ impl Piece {
         Ok(Self {
             length: piece_length,
             piece_length,
-            root,
-            layered: false,
+            target: ProofTarget::PiecesRoot(root),
         })
     }
 
@@ -98,6 +98,24 @@ impl Piece {
     /// # Errors
     /// Rejects truncated, extended, or incorrectly committed bytes.
     pub fn blob_hash(self, bytes: &[u8]) -> Result<BlobHash, BlobError> {
+        self.check_length(bytes)?;
+        self.check_root(bytes)?;
+        Ok(BlobHash::digest(bytes))
+    }
+
+    /// Checks a complete GET body against both the requested hash and the manifest.
+    ///
+    /// # Errors
+    /// Rejects wrong lengths, flat digest mismatches and failed Merkle checks.
+    pub fn verify(self, requested: BlobHash, bytes: &[u8]) -> Result<(), BlobError> {
+        self.check_length(bytes)?;
+        if BlobHash::digest(bytes) != requested {
+            return Err(BlobError::AddressMismatch(requested));
+        }
+        self.check_root(bytes)
+    }
+
+    fn check_length(self, bytes: &[u8]) -> Result<(), BlobError> {
         let actual = bytes.len() as u64;
         if actual != self.length {
             return Err(BlobError::Length {
@@ -105,27 +123,23 @@ impl Piece {
                 actual,
             });
         }
-        let root = if self.layered {
-            piece_layer_hash(bytes, self.piece_length).map_err(BlobError::Merkle)?
-        } else {
-            compute_file_hashes(bytes, self.piece_length)
-                .map_err(BlobError::Merkle)?
-                .pieces_root
-                .ok_or(BlobError::RootMismatch)?
-        };
-        if root != self.root {
-            return Err(BlobError::RootMismatch);
-        }
-        Ok(BlobHash::from(<[u8; 32]>::from(Sha256::digest(bytes))))
+        Ok(())
     }
 
-    /// Checks a complete GET body against both the requested hash and the manifest.
-    ///
-    /// # Errors
-    /// Rejects wrong lengths, failed Merkle checks and flat digest mismatches.
-    pub fn verify(self, requested: BlobHash, bytes: &[u8]) -> Result<(), BlobError> {
-        if self.blob_hash(bytes)? != requested {
-            return Err(BlobError::AddressMismatch(requested));
+    fn check_root(self, bytes: &[u8]) -> Result<(), BlobError> {
+        let matches = match self.target {
+            ProofTarget::PieceLayerHash(expected) => {
+                piece_layer_hash(bytes, self.piece_length).map_err(BlobError::Merkle)? == expected
+            }
+            ProofTarget::PiecesRoot(expected) => {
+                compute_file_hashes(bytes, self.piece_length)
+                    .map_err(BlobError::Merkle)?
+                    .pieces_root
+                    == Some(expected)
+            }
+        };
+        if !matches {
+            return Err(BlobError::RootMismatch);
         }
         Ok(())
     }
