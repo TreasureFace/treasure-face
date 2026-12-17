@@ -4,8 +4,9 @@
 //! single-file v1.1 golden vector, the upstream OpenFace v1.0 deterministic
 //! vectors, piece-length cutoffs across `256 KiB..256 MiB`, and BEP-47 pad
 //! edge cases. The live conformance test is opt-in through
-//! `TF_CONFORMANCE_CACHE_DIR`, pointing at checkouts of the three pinned
-//! OpenFace repositories (`spec/vectors/openface/*.json`).
+//! `TF_LIVE_CONFORMANCE=1` (with `TF_CONFORMANCE_CACHE_DIR` pointing at
+//! checkouts of the three pinned OpenFace repositories, or a default temporary
+//! cache directory) and covers `spec/vectors/openface/*.json`.
 
 use serde_json::Value as JsonValue;
 use sha1::{Digest as _, Sha1};
@@ -14,8 +15,14 @@ use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use tf_manifest::bencode::{Value as BencodeValue, decode as decode_bencode};
-use tf_manifest::merkle::verify_piece_layer;
-use tf_manifest::packer::{Entry, PackedManifest, PackingProfile, pack_directory, pack_entries};
+use tf_manifest::merkle::{
+    Error as MerkleError, ProofTarget, ZERO_HASH, prove_file_block, verify_file_block_proof,
+    verify_piece_layer,
+};
+use tf_manifest::packer::{
+    Entry, PackedFile, PackedManifest, PackingProfile, pack_directory, pack_entries,
+};
+use tf_manifest::{LEAF_BYTES, blocks_per_piece};
 
 type TestResult = Result<(), Box<dyn Error>>;
 
@@ -297,6 +304,137 @@ fn openface_v1_0_upstream_vectors_match_reference_hashes() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn offline_file_bound_proofs_roundtrip_through_packer() -> TestResult {
+    let single = pack(
+        PackingProfile::OpenFaceV1_0,
+        "proof--single@000000000000",
+        &[Entry {
+            path: "hello.txt",
+            data: b"hello",
+        }],
+    )?;
+    let root = single.files[0]
+        .pieces_root
+        .ok_or("single-piece file missing pieces root")?;
+    let proof = prove_file_block(b"hello", single.piece_length, 0, 0)?;
+    assert_eq!(proof.piece_index, 0);
+    assert_eq!(proof.block_index, 0);
+    assert!(proof.branch.is_empty());
+    verify_file_block_proof(
+        &ProofTarget::PiecesRoot(root),
+        5,
+        single.piece_length,
+        b"hello",
+        &proof,
+        0,
+        0,
+    )?;
+    let padded = vec![0_u8; 16_384];
+    assert_eq!(
+        verify_file_block_proof(
+            &ProofTarget::PiecesRoot(root),
+            5,
+            single.piece_length,
+            &padded,
+            &proof,
+            0,
+            0,
+        ),
+        Err(MerkleError::InvalidBlockLength)
+    );
+
+    let three_data = vec![0x5a_u8; 40_000];
+    let three = pack(
+        PackingProfile::OpenFaceV1_0,
+        "proof--three@000000000000",
+        &[Entry {
+            path: "blocks.bin",
+            data: &three_data,
+        }],
+    )?;
+    let three_root = three.files[0]
+        .pieces_root
+        .ok_or("three-block file missing pieces root")?;
+    let three_proof = prove_file_block(&three_data, three.piece_length, 0, 2)?;
+    assert_eq!(three_proof.branch.len(), 2);
+    assert_eq!(three_proof.branch[0], ZERO_HASH);
+    verify_file_block_proof(
+        &ProofTarget::PiecesRoot(three_root),
+        three_data.len() as u64,
+        three.piece_length,
+        &three_data[2 * 16_384..],
+        &three_proof,
+        0,
+        2,
+    )?;
+
+    let tail_len = 262_144 + 5;
+    let multi_data: Vec<u8> = (0..tail_len)
+        .map(|index| ((index * 31 + 7) & 0xff) as u8)
+        .collect();
+    let multi = pack(
+        PackingProfile::OpenFaceV1_0,
+        "proof--multi@000000000000",
+        &[Entry {
+            path: "model.bin",
+            data: &multi_data,
+        }],
+    )?;
+    let multi_root = multi.files[0]
+        .pieces_root
+        .ok_or("multi-piece file missing pieces root")?;
+    let layer = multi
+        .piece_layers
+        .get(&multi_root)
+        .ok_or("multi-piece file missing piece layer")?;
+    verify_piece_layer(
+        &multi_root,
+        multi_data.len() as u64,
+        multi.piece_length,
+        layer,
+    )?;
+    let (pieces, _) = layer.as_chunks::<32>();
+    let multi_proof = prove_file_block(&multi_data, multi.piece_length, 1, 0)?;
+    let last_block = &multi_data[16 * 16_384..];
+    verify_file_block_proof(
+        &ProofTarget::PieceLayerHash(pieces[1]),
+        multi_data.len() as u64,
+        multi.piece_length,
+        last_block,
+        &multi_proof,
+        1,
+        0,
+    )?;
+    assert_eq!(
+        verify_file_block_proof(
+            &ProofTarget::PiecesRoot(multi_root),
+            multi_data.len() as u64,
+            multi.piece_length,
+            last_block,
+            &multi_proof,
+            1,
+            0,
+        ),
+        Err(MerkleError::CommitmentKindMismatch)
+    );
+    let mut padded_tail = last_block.to_vec();
+    padded_tail.resize(16_384, 0);
+    assert_eq!(
+        verify_file_block_proof(
+            &ProofTarget::PieceLayerHash(pieces[1]),
+            multi_data.len() as u64,
+            multi.piece_length,
+            &padded_tail,
+            &multi_proof,
+            1,
+            0,
+        ),
+        Err(MerkleError::InvalidBlockLength)
+    );
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
 // Schedule and pad boundaries
 // ---------------------------------------------------------------------------
@@ -513,15 +651,115 @@ fn pad_boundaries_for_both_profiles() -> TestResult {
 }
 
 // ---------------------------------------------------------------------------
-// Live pinned-revision conformance (opt-in via TF_CONFORMANCE_CACHE_DIR)
+// Live pinned-revision conformance (opt-in via TF_LIVE_CONFORMANCE=1)
 // ---------------------------------------------------------------------------
+
+fn piece_layer_hash(
+    packed: &PackedManifest,
+    root: &[u8; 32],
+    piece_index: u64,
+) -> Result<[u8; 32], Box<dyn Error>> {
+    let layer = packed
+        .piece_layers
+        .get(root)
+        .ok_or("multi-piece file missing piece layer")?;
+    let start = usize::try_from(piece_index * 32)?;
+    let end = start + 32;
+    let bytes = layer.get(start..end).ok_or("piece hash out of range")?;
+    let hash: [u8; 32] = bytes.try_into()?;
+    Ok(hash)
+}
+
+fn verify_one_block_proof(
+    packed: &PackedManifest,
+    file: &PackedFile,
+    data: &[u8],
+    root: &[u8; 32],
+    piece_index: u64,
+    block_index: u64,
+) -> Result<(), Box<dyn Error>> {
+    let per_piece = blocks_per_piece(packed.piece_length).ok_or("invalid piece length")?;
+    let proof = prove_file_block(data, packed.piece_length, piece_index, block_index)?;
+    let global = piece_index * per_piece + block_index;
+    let start = usize::try_from(global * LEAF_BYTES)?;
+    let end = (start + LEAF_BYTES as usize).min(data.len());
+    let block = data.get(start..end).ok_or("block out of file data")?;
+    let target = if file.length <= packed.piece_length {
+        ProofTarget::PiecesRoot(*root)
+    } else {
+        ProofTarget::PieceLayerHash(piece_layer_hash(packed, root, piece_index)?)
+    };
+    verify_file_block_proof(
+        &target,
+        file.length,
+        packed.piece_length,
+        block,
+        &proof,
+        piece_index,
+        block_index,
+    )?;
+    Ok(())
+}
+
+fn verify_repo_file_proofs(
+    repo_path: &Path,
+    packed: &PackedManifest,
+) -> Result<(u64, u64, u64, u64), Box<dyn Error>> {
+    let per_piece = blocks_per_piece(packed.piece_length).ok_or("invalid piece length")?;
+    let mut nonempty = 0_u64;
+    let mut single_piece = 0_u64;
+    let mut multi_piece = 0_u64;
+    let mut proofs = 0_u64;
+    for file in &packed.files {
+        if file.length == 0 {
+            if file.pieces_root.is_some() {
+                return Err("empty file unexpectedly has a pieces root".into());
+            }
+            continue;
+        }
+        let root = file
+            .pieces_root
+            .ok_or("nonempty file missing pieces root")?;
+        nonempty += 1;
+        let data = fs::read(repo_path.join(&file.path))?;
+        if data.len() as u64 != file.length {
+            return Err(format!("file length mismatch for {}", file.path).into());
+        }
+        if file.length <= packed.piece_length {
+            single_piece += 1;
+        } else {
+            multi_piece += 1;
+            let layer = packed
+                .piece_layers
+                .get(&root)
+                .ok_or("multi-piece file missing piece layer")?;
+            verify_piece_layer(&root, file.length, packed.piece_length, layer)?;
+        }
+        let total_blocks = file.length.div_ceil(LEAF_BYTES);
+        let last_global = total_blocks - 1;
+        let last_piece = last_global / per_piece;
+        let last_block = last_global % per_piece;
+        verify_one_block_proof(packed, file, &data, &root, 0, 0)?;
+        proofs += 1;
+        if last_piece != 0 || last_block != 0 {
+            verify_one_block_proof(packed, file, &data, &root, last_piece, last_block)?;
+            proofs += 1;
+        }
+    }
+    Ok((nonempty, single_piece, multi_piece, proofs))
+}
 
 #[test]
 fn live_openface_vectors_match_pinned_repositories() -> TestResult {
-    let Some(cache) = env::var_os("TF_CONFORMANCE_CACHE_DIR") else {
+    let live_enabled = matches!(env::var("TF_LIVE_CONFORMANCE"), Ok(value) if value == "1");
+    let cache_env = env::var_os("TF_CONFORMANCE_CACHE_DIR");
+    if !live_enabled && cache_env.is_none() {
         return Ok(());
+    }
+    let cache = match cache_env {
+        Some(path) => PathBuf::from(path),
+        None => env::temp_dir().join("treasureface-live-conformance"),
     };
-    let cache = PathBuf::from(cache);
     let vectors = vectors_root().join("openface");
     let mut checked = 0_u64;
     for name in [
@@ -560,18 +798,22 @@ fn live_openface_vectors_match_pinned_repositories() -> TestResult {
             format!("1220{}", field_str(&vector, "infohash_v2")?),
             packed.btmh
         );
+        let (nonempty, single_piece, multi_piece, proofs) =
+            verify_repo_file_proofs(&repo_path, &packed)?;
+        assert!(nonempty > 0);
         println!(
-            "CONFORMANCE OK {root_name} btih={} btmh={} info_bytes={} piece_length={} files={} total_bytes={}",
+            "CONFORMANCE OK {root_name} btih={} btmh={} info_bytes={} piece_length={} files={} total_bytes={} nonempty_files={nonempty}/{} single_piece={single_piece} multi_piece={multi_piece} proofs_verified={proofs}",
             packed.btih,
             packed.btmh,
             packed.info.len(),
             packed.piece_length,
             packed.files.len(),
-            packed.total_bytes
+            packed.total_bytes,
+            packed.files.len()
         );
         checked += 1;
     }
     assert_eq!(checked, 3);
-    println!("CONFORMANCE OK 3/3 byte-identical btih and btmh");
+    println!("CONFORMANCE OK 3/3 byte-identical btih and btmh; all nonempty files proven");
     Ok(())
 }

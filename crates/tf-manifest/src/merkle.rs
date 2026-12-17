@@ -6,8 +6,11 @@
 //! and internal nodes hash `left || right`. For files larger than the piece
 //! length, the tree layer whose hashes each cover a whole piece is emitted as
 //! the concatenated `piece_layer` bytes keyed by `pieces root` in the torrent's
-//! top-level `piece layers` dictionary. A block inclusion proof terminates at
-//! the validated piece-layer hash with depth `log2(piece_length / 16 KiB)`.
+//! top-level `piece layers` dictionary. A block inclusion proof for a larger
+//! file terminates at the validated piece-layer hash with depth
+//! `log2(piece_length / 16 KiB)`; for a nonempty file no larger than one piece,
+//! it terminates directly at `pieces root` with the actual tree depth
+//! `ceil(file_len / 16 KiB).next_power_of_two().trailing_zeros()`.
 
 use crate::{LEAF_BYTES, blocks_per_piece};
 use sha2::{Digest, Sha256};
@@ -42,6 +45,26 @@ pub struct BlockProof {
     pub branch: Vec<[u8; HASH_BYTES]>,
 }
 
+/// Commitment root a file-bound block proof terminates at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProofTarget {
+    /// Direct `pieces root` for a nonempty file with `file_len <= piece_length`.
+    PiecesRoot([u8; HASH_BYTES]),
+    /// Validated piece-layer hash for a file with `file_len > piece_length`.
+    PieceLayerHash([u8; HASH_BYTES]),
+}
+
+/// File-bound inclusion proof for one real 16 KiB block (or final short block).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileBlockProof {
+    /// Piece index within the file; always `0` for files with `len <= L`.
+    pub piece_index: u64,
+    /// Block index within the piece, or within the single-piece file tree.
+    pub block_index: u64,
+    /// Sibling hashes from the leaf level up to the selected commitment root.
+    pub branch: Vec<[u8; HASH_BYTES]>,
+}
+
 /// Error returned by Merkle, piece-layer, or proof operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
@@ -65,6 +88,14 @@ pub enum Error {
     BlockTooLarge,
     /// The block and proof branch do not reach the validated piece-layer hash.
     ProofMismatch,
+    /// The file is empty and has no Merkle tree or proof target.
+    EmptyFile,
+    /// The proof target kind does not match the file's commitment shape.
+    CommitmentKindMismatch,
+    /// The block length does not equal the exact expected file slice.
+    InvalidBlockLength,
+    /// The proof indices do not match the requested indices.
+    IndexMismatch,
 }
 
 impl fmt::Display for Error {
@@ -221,6 +252,230 @@ pub fn verify_block_proof(
     }
 }
 
+/// Generates a file-bound block inclusion proof for any nonempty file.
+///
+/// For `data.len() <= piece_length`, the proof terminates at the direct
+/// `pieces root` with depth
+/// `ceil(data.len() / 16 KiB).next_power_of_two().trailing_zeros()`. For larger
+/// files, it terminates at the piece-layer hash with depth
+/// `log2(piece_length / 16 KiB)`. Only real blocks are accepted: empty files
+/// return [`Error::EmptyFile`], and padding leaves are never provable.
+pub fn prove_file_block(
+    data: &[u8],
+    piece_length: u64,
+    piece_index: u64,
+    block_index: u64,
+) -> Result<FileBlockProof, Error> {
+    let per_piece = valid_blocks_per_piece(piece_length)?;
+    if data.is_empty() {
+        return Err(Error::EmptyFile);
+    }
+    let file_len = data.len() as u64;
+    let position = proof_position(file_len, piece_length, per_piece, piece_index, block_index)?;
+    let total_blocks = data.len().div_ceil(LEAF);
+    let layer = collect_leaves(
+        data,
+        position.first_block,
+        position.leaf_count,
+        total_blocks,
+    );
+    let branch = build_branch(layer, position.leaf_index);
+    Ok(FileBlockProof {
+        piece_index,
+        block_index,
+        branch,
+    })
+}
+
+/// Verifies a file-bound block proof against the commitment selected by `target`.
+///
+/// Empty files return [`Error::EmptyFile`]. Files with `file_len <= piece_length`
+/// must use [`ProofTarget::PiecesRoot`] with `piece_index == 0`; larger files
+/// must use [`ProofTarget::PieceLayerHash`]. Verification binds the proof to
+/// `expected_piece_index`, `expected_block_index`, and the exact expected block
+/// length: non-final blocks must be exactly 16 KiB and the final block must be
+/// exactly the remaining file slice, so RS zero-padded or truncated blocks fail
+/// with [`Error::InvalidBlockLength`].
+// The API explicitly binds file length, both request indices, and the target commitment.
+#[allow(clippy::too_many_arguments)]
+pub fn verify_file_block_proof(
+    target: &ProofTarget,
+    file_len: u64,
+    piece_length: u64,
+    block: &[u8],
+    proof: &FileBlockProof,
+    expected_piece_index: u64,
+    expected_block_index: u64,
+) -> Result<(), Error> {
+    let per_piece = valid_blocks_per_piece(piece_length)?;
+    if file_len == 0 {
+        return Err(Error::EmptyFile);
+    }
+    validate_commitment(file_len, piece_length, target)?;
+    validate_request_indices(proof, expected_piece_index, expected_block_index)?;
+    let position = proof_position(
+        file_len,
+        piece_length,
+        per_piece,
+        expected_piece_index,
+        expected_block_index,
+    )?;
+    if proof.branch.len() != position.depth {
+        return Err(Error::InvalidProofDepth);
+    }
+    validate_exact_block(block, file_len, position.global_block)?;
+    let mut current = leaf_hash(block);
+    let mut index = expected_block_index;
+    for sibling in &proof.branch {
+        current = combine_hash(index, &current, sibling);
+        index >>= 1;
+    }
+    if current == *target_hash(target) {
+        Ok(())
+    } else {
+        Err(Error::ProofMismatch)
+    }
+}
+
+struct ProofPosition {
+    first_block: usize,
+    leaf_index: usize,
+    leaf_count: usize,
+    depth: usize,
+    global_block: u64,
+}
+
+fn valid_blocks_per_piece(piece_length: u64) -> Result<usize, Error> {
+    blocks_per_piece(piece_length)
+        .ok_or(Error::InvalidPieceLength)
+        .map(|blocks| blocks as usize)
+}
+
+fn proof_position(
+    file_len: u64,
+    piece_length: u64,
+    per_piece: usize,
+    piece_index: u64,
+    block_index: u64,
+) -> Result<ProofPosition, Error> {
+    if file_len <= piece_length {
+        single_piece_position(file_len, piece_index, block_index)
+    } else {
+        multi_piece_position(file_len, piece_length, per_piece, piece_index, block_index)
+    }
+}
+
+fn single_piece_position(
+    file_len: u64,
+    piece_index: u64,
+    block_index: u64,
+) -> Result<ProofPosition, Error> {
+    if piece_index != 0 {
+        return Err(Error::PieceOutOfRange);
+    }
+    let total_blocks = file_len.div_ceil(LEAF as u64);
+    if block_index >= total_blocks {
+        return Err(Error::BlockOutOfRange);
+    }
+    let leaf_count = total_blocks.next_power_of_two() as usize;
+    Ok(ProofPosition {
+        first_block: 0,
+        leaf_index: block_index as usize,
+        leaf_count,
+        depth: leaf_count.trailing_zeros() as usize,
+        global_block: block_index,
+    })
+}
+
+fn multi_piece_position(
+    file_len: u64,
+    piece_length: u64,
+    per_piece: usize,
+    piece_index: u64,
+    block_index: u64,
+) -> Result<ProofPosition, Error> {
+    let piece_count = file_len.div_ceil(piece_length);
+    if piece_index >= piece_count {
+        return Err(Error::PieceOutOfRange);
+    }
+    if block_index >= per_piece as u64 {
+        return Err(Error::BlockOutOfRange);
+    }
+    let global_block = piece_index * per_piece as u64 + block_index;
+    if global_block >= file_len.div_ceil(LEAF as u64) {
+        return Err(Error::BlockOutOfRange);
+    }
+    Ok(ProofPosition {
+        first_block: (piece_index as usize) * per_piece,
+        leaf_index: block_index as usize,
+        leaf_count: per_piece,
+        depth: per_piece.trailing_zeros() as usize,
+        global_block,
+    })
+}
+
+fn validate_commitment(
+    file_len: u64,
+    piece_length: u64,
+    target: &ProofTarget,
+) -> Result<(), Error> {
+    let single_piece = file_len <= piece_length;
+    let kind_matches = matches!(
+        (single_piece, target),
+        (true, ProofTarget::PiecesRoot(_)) | (false, ProofTarget::PieceLayerHash(_))
+    );
+    if kind_matches {
+        Ok(())
+    } else {
+        Err(Error::CommitmentKindMismatch)
+    }
+}
+
+fn validate_request_indices(
+    proof: &FileBlockProof,
+    expected_piece_index: u64,
+    expected_block_index: u64,
+) -> Result<(), Error> {
+    let piece_matches = proof.piece_index == expected_piece_index;
+    let block_matches = proof.block_index == expected_block_index;
+    if piece_matches && block_matches {
+        Ok(())
+    } else {
+        Err(Error::IndexMismatch)
+    }
+}
+
+fn validate_exact_block(block: &[u8], file_len: u64, global_block: u64) -> Result<(), Error> {
+    let total_blocks = file_len.div_ceil(LEAF as u64);
+    let expected_len = if global_block == total_blocks - 1 {
+        file_len - global_block * LEAF as u64
+    } else {
+        LEAF as u64
+    };
+    if block.len() as u64 == expected_len {
+        Ok(())
+    } else {
+        Err(Error::InvalidBlockLength)
+    }
+}
+
+fn target_hash(target: &ProofTarget) -> &[u8; HASH_BYTES] {
+    match target {
+        ProofTarget::PiecesRoot(hash) | ProofTarget::PieceLayerHash(hash) => hash,
+    }
+}
+
+fn build_branch(mut layer: Vec<[u8; HASH_BYTES]>, mut index: usize) -> Vec<[u8; HASH_BYTES]> {
+    let depth = layer.len().trailing_zeros() as usize;
+    let mut branch = Vec::with_capacity(depth);
+    for _ in 0..depth {
+        branch.push(layer[index ^ 1]);
+        fold_one_level(&mut layer);
+        index >>= 1;
+    }
+    branch
+}
+
 fn validate_proof_shape(block: &[u8], proof: &BlockProof, piece_length: u64) -> Result<(), Error> {
     let blocks_per_piece = blocks_per_piece(piece_length).ok_or(Error::InvalidPieceLength)?;
     if proof.block_index >= blocks_per_piece {
@@ -321,8 +576,9 @@ fn zero_subtree_root(blocks_per_piece: usize) -> [u8; HASH_BYTES] {
 #[cfg(test)]
 mod tests {
     use super::{
-        BlockProof, Error, HASH_BYTES, ZERO_HASH, compute_file_hashes, prove_block,
-        verify_block_proof, verify_piece_layer,
+        BlockProof, Error, FileBlockProof, HASH_BYTES, ProofTarget, ZERO_HASH, compute_file_hashes,
+        prove_block, prove_file_block, verify_block_proof, verify_file_block_proof,
+        verify_piece_layer,
     };
 
     fn pattern(length: usize, seed: u8) -> Vec<u8> {
@@ -361,6 +617,15 @@ mod tests {
             Err(error) => panic!("expected block proof: {error:?}"),
         }
     }
+
+    fn unwrap_file_proof(result: Result<FileBlockProof, Error>) -> FileBlockProof {
+        match result {
+            Ok(value) => value,
+            Err(error) => panic!("expected file block proof: {error:?}"),
+        }
+    }
+
+    const PIECE: u64 = 262_144;
 
     #[test]
     fn empty_and_small_files_match_reference_roots() {
@@ -663,9 +928,497 @@ mod tests {
     }
 
     #[test]
+    fn single_leaf_file_proofs_roundtrip_at_depth_zero() {
+        let one = [0x42_u8];
+        let full = pattern(16_384, 4);
+        for data in [one.as_slice(), b"hello", full.as_slice()] {
+            let hashes = unwrap_hashes(compute_file_hashes(data, PIECE));
+            let root = unwrap_root(&hashes);
+            let proof = unwrap_file_proof(prove_file_block(data, PIECE, 0, 0));
+            assert!(proof.branch.is_empty());
+            assert_eq!(proof.piece_index, 0);
+            assert_eq!(proof.block_index, 0);
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(root),
+                    data.len() as u64,
+                    PIECE,
+                    data,
+                    &proof,
+                    0,
+                    0
+                ),
+                Ok(())
+            );
+            let mut wrong_root = root;
+            wrong_root[0] ^= 0x01;
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(wrong_root),
+                    data.len() as u64,
+                    PIECE,
+                    data,
+                    &proof,
+                    0,
+                    0
+                ),
+                Err(Error::ProofMismatch)
+            );
+        }
+    }
+
+    #[test]
+    fn two_leaf_file_proofs_cover_both_blocks_and_reject_tampering() {
+        let data = varied(16_385);
+        let hashes = unwrap_hashes(compute_file_hashes(&data, PIECE));
+        let root = unwrap_root(&hashes);
+        for block_index in [0_u64, 1] {
+            let proof = unwrap_file_proof(prove_file_block(&data, PIECE, 0, block_index));
+            assert_eq!(proof.branch.len(), 1);
+            let start = block_index as usize * 16_384;
+            let end = (start + 16_384).min(data.len());
+            let block = &data[start..end];
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(root),
+                    data.len() as u64,
+                    PIECE,
+                    block,
+                    &proof,
+                    0,
+                    block_index
+                ),
+                Ok(())
+            );
+            let mut tampered_block = block.to_vec();
+            tampered_block[0] ^= 0x01;
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(root),
+                    data.len() as u64,
+                    PIECE,
+                    &tampered_block,
+                    &proof,
+                    0,
+                    block_index
+                ),
+                Err(Error::ProofMismatch)
+            );
+            let mut tampered_proof = proof.clone();
+            tampered_proof.branch[0][0] ^= 0x01;
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(root),
+                    data.len() as u64,
+                    PIECE,
+                    block,
+                    &tampered_proof,
+                    0,
+                    block_index
+                ),
+                Err(Error::ProofMismatch)
+            );
+        }
+    }
+
+    #[test]
+    fn three_block_file_has_zero_hash_sibling_and_rejects_padding_index() {
+        let data = pattern(40_000, 1);
+        let hashes = unwrap_hashes(compute_file_hashes(&data, PIECE));
+        let root = unwrap_root(&hashes);
+        for block_index in [0_u64, 1, 2] {
+            let proof = unwrap_file_proof(prove_file_block(&data, PIECE, 0, block_index));
+            assert_eq!(proof.branch.len(), 2);
+            if block_index == 2 {
+                assert_eq!(proof.branch[0], ZERO_HASH);
+            }
+            let start = block_index as usize * 16_384;
+            let end = (start + 16_384).min(data.len());
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(root),
+                    data.len() as u64,
+                    PIECE,
+                    &data[start..end],
+                    &proof,
+                    0,
+                    block_index
+                ),
+                Ok(())
+            );
+        }
+        assert_eq!(
+            prove_file_block(&data, PIECE, 0, 3),
+            Err(Error::BlockOutOfRange)
+        );
+        let mut padding_proof = unwrap_file_proof(prove_file_block(&data, PIECE, 0, 2));
+        padding_proof.block_index = 3;
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                data.len() as u64,
+                PIECE,
+                b"padding leaf is not a real block",
+                &padding_proof,
+                0,
+                3
+            ),
+            Err(Error::BlockOutOfRange)
+        );
+    }
+
+    #[test]
+    fn exact_piece_length_file_uses_pieces_root_at_depth_four() {
+        let data = pattern(262_144, 2);
+        let hashes = unwrap_hashes(compute_file_hashes(&data, PIECE));
+        let root = unwrap_root(&hashes);
+        for block_index in [0_u64, 15] {
+            let proof = unwrap_file_proof(prove_file_block(&data, PIECE, 0, block_index));
+            assert_eq!(proof.branch.len(), 4);
+            let start = block_index as usize * 16_384;
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(root),
+                    data.len() as u64,
+                    PIECE,
+                    &data[start..start + 16_384],
+                    &proof,
+                    0,
+                    block_index
+                ),
+                Ok(())
+            );
+        }
+        let proof = unwrap_file_proof(prove_file_block(&data, PIECE, 0, 0));
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(root),
+                data.len() as u64,
+                PIECE,
+                &data[..16_384],
+                &proof,
+                0,
+                0
+            ),
+            Err(Error::CommitmentKindMismatch)
+        );
+    }
+
+    #[test]
+    fn multi_piece_short_final_block_binds_piece_layer_and_real_blocks() {
+        let data = pattern(262_149, 9);
+        let file_len = data.len() as u64;
+        let hashes = unwrap_hashes(compute_file_hashes(&data, PIECE));
+        let root = unwrap_root(&hashes);
+        assert_eq!(
+            verify_piece_layer(&root, file_len, PIECE, &hashes.piece_layer),
+            Ok(())
+        );
+        let (pieces, _) = hashes.piece_layer.as_chunks::<HASH_BYTES>();
+        let first = unwrap_file_proof(prove_file_block(&data, PIECE, 0, 0));
+        assert_eq!(first.branch.len(), 4);
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(pieces[0]),
+                file_len,
+                PIECE,
+                &data[..16_384],
+                &first,
+                0,
+                0
+            ),
+            Ok(())
+        );
+        let last = unwrap_file_proof(prove_file_block(&data, PIECE, 1, 0));
+        assert_eq!(last.branch.len(), 4);
+        let last_start = 16 * 16_384;
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(pieces[1]),
+                file_len,
+                PIECE,
+                &data[last_start..],
+                &last,
+                1,
+                0
+            ),
+            Ok(())
+        );
+        assert_eq!(
+            prove_file_block(&data, PIECE, 1, 1),
+            Err(Error::BlockOutOfRange)
+        );
+        assert_eq!(
+            prove_file_block(&data, PIECE, 0, 16),
+            Err(Error::BlockOutOfRange)
+        );
+        assert_eq!(
+            prove_file_block(&data, PIECE, 2, 0),
+            Err(Error::PieceOutOfRange)
+        );
+        let mut padding_proof = last.clone();
+        padding_proof.block_index = 1;
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(pieces[1]),
+                file_len,
+                PIECE,
+                b"p",
+                &padding_proof,
+                1,
+                1
+            ),
+            Err(Error::BlockOutOfRange)
+        );
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                file_len,
+                PIECE,
+                &data[last_start..],
+                &last,
+                1,
+                0
+            ),
+            Err(Error::CommitmentKindMismatch)
+        );
+    }
+
+    #[test]
+    fn file_proofs_reject_empty_invalid_lengths_and_index_mismatches() {
+        assert_eq!(prove_file_block(b"", PIECE, 0, 0), Err(Error::EmptyFile));
+        for length in [0_u64, 16_384, 262_143, 384 * 1024] {
+            assert_eq!(
+                prove_file_block(b"x", length, 0, 0),
+                Err(Error::InvalidPieceLength)
+            );
+            assert_eq!(
+                verify_file_block_proof(
+                    &ProofTarget::PiecesRoot(ZERO_HASH),
+                    1,
+                    length,
+                    b"x",
+                    &FileBlockProof {
+                        piece_index: 0,
+                        block_index: 0,
+                        branch: Vec::new(),
+                    },
+                    0,
+                    0
+                ),
+                Err(Error::InvalidPieceLength)
+            );
+        }
+        let proof = FileBlockProof {
+            piece_index: 0,
+            block_index: 0,
+            branch: Vec::new(),
+        };
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(ZERO_HASH),
+                0,
+                PIECE,
+                b"",
+                &proof,
+                0,
+                0
+            ),
+            Err(Error::EmptyFile)
+        );
+        let data = pattern(40_000, 1);
+        let root = unwrap_root(&unwrap_hashes(compute_file_hashes(&data, PIECE)));
+        let valid = unwrap_file_proof(prove_file_block(&data, PIECE, 0, 0));
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                40_000,
+                PIECE,
+                &data[..16_384],
+                &valid,
+                1,
+                0
+            ),
+            Err(Error::IndexMismatch)
+        );
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                40_000,
+                PIECE,
+                &data[..16_384],
+                &valid,
+                0,
+                1
+            ),
+            Err(Error::IndexMismatch)
+        );
+        let mut wrong_piece = valid.clone();
+        wrong_piece.piece_index = 1;
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                40_000,
+                PIECE,
+                &data[..16_384],
+                &wrong_piece,
+                0,
+                0
+            ),
+            Err(Error::IndexMismatch)
+        );
+        let mut wrong_block = valid.clone();
+        wrong_block.block_index = 1;
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                40_000,
+                PIECE,
+                &data[..16_384],
+                &wrong_block,
+                0,
+                0
+            ),
+            Err(Error::IndexMismatch)
+        );
+        assert_eq!(
+            prove_file_block(&data, PIECE, 1, 0),
+            Err(Error::PieceOutOfRange)
+        );
+    }
+
+    #[test]
+    fn file_proofs_bind_exact_block_length_file_len_and_proof_depth() {
+        let single = b"hello";
+        let root = unwrap_root(&unwrap_hashes(compute_file_hashes(single, PIECE)));
+        let single_proof = unwrap_file_proof(prove_file_block(single, PIECE, 0, 0));
+        let padded = {
+            let mut bytes = vec![0_u8; 16_384];
+            bytes[..single.len()].copy_from_slice(single);
+            bytes
+        };
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                single.len() as u64,
+                PIECE,
+                &padded,
+                &single_proof,
+                0,
+                0
+            ),
+            Err(Error::InvalidBlockLength)
+        );
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                4,
+                PIECE,
+                single,
+                &single_proof,
+                0,
+                0
+            ),
+            Err(Error::InvalidBlockLength)
+        );
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(root),
+                16_385,
+                PIECE,
+                single,
+                &single_proof,
+                0,
+                0
+            ),
+            Err(Error::InvalidProofDepth)
+        );
+        let exact = pattern(262_144, 2);
+        let exact_root = unwrap_root(&unwrap_hashes(compute_file_hashes(&exact, PIECE)));
+        let exact_proof = unwrap_file_proof(prove_file_block(&exact, PIECE, 0, 0));
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(exact_root),
+                exact.len() as u64,
+                PIECE,
+                &exact[..16_383],
+                &exact_proof,
+                0,
+                0
+            ),
+            Err(Error::InvalidBlockLength)
+        );
+        let mut long_branch = exact_proof.clone();
+        long_branch.branch.push(ZERO_HASH);
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PiecesRoot(exact_root),
+                exact.len() as u64,
+                PIECE,
+                &exact[..16_384],
+                &long_branch,
+                0,
+                0
+            ),
+            Err(Error::InvalidProofDepth)
+        );
+        let multi = pattern(262_149, 9);
+        let multi_len = multi.len() as u64;
+        let multi_hashes = unwrap_hashes(compute_file_hashes(&multi, PIECE));
+        let (pieces, _) = multi_hashes.piece_layer.as_chunks::<HASH_BYTES>();
+        let last = unwrap_file_proof(prove_file_block(&multi, PIECE, 1, 0));
+        let last_bytes = &multi[16 * 16_384..];
+        let mut padded_tail = last_bytes.to_vec();
+        padded_tail.resize(16_384, 0);
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(pieces[1]),
+                multi_len,
+                PIECE,
+                &padded_tail,
+                &last,
+                1,
+                0
+            ),
+            Err(Error::InvalidBlockLength)
+        );
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(pieces[1]),
+                multi_len,
+                PIECE,
+                &last_bytes[..4],
+                &last,
+                1,
+                0
+            ),
+            Err(Error::InvalidBlockLength)
+        );
+        assert_eq!(
+            verify_file_block_proof(
+                &ProofTarget::PieceLayerHash(pieces[1]),
+                262_145,
+                PIECE,
+                last_bytes,
+                &last,
+                1,
+                0
+            ),
+            Err(Error::InvalidBlockLength)
+        );
+    }
+
+    #[test]
     fn errors_display_and_implement_std_error() {
         let error = Error::ProofMismatch;
         assert_eq!(error.to_string(), "ProofMismatch");
         let _: &dyn std::error::Error = &error;
+        assert_eq!(Error::EmptyFile.to_string(), "EmptyFile");
+        assert_eq!(
+            Error::CommitmentKindMismatch.to_string(),
+            "CommitmentKindMismatch"
+        );
+        assert_eq!(Error::InvalidBlockLength.to_string(), "InvalidBlockLength");
+        assert_eq!(Error::IndexMismatch.to_string(), "IndexMismatch");
     }
 }
