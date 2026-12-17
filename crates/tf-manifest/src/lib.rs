@@ -25,8 +25,8 @@ pub use gguf_gate::{
     GateOptions, GateRejection, GgufSummary, Provenance, verify_artifact, verify_gguf_bytes,
 };
 pub use merkle::{
-    BlockProof, Error as MerkleError, FileHashes, compute_file_hashes, prove_block,
-    verify_block_proof, verify_piece_layer,
+    BlockProof, Error as MerkleError, FileBlockProof, FileHashes, ProofTarget, compute_file_hashes,
+    prove_block, prove_file_block, verify_block_proof, verify_file_block_proof, verify_piece_layer,
 };
 pub use packer::{
     Entry, Error as PackerError, PackedFile, PackedManifest, PackingProfile, pack_directory,
