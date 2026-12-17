@@ -54,7 +54,7 @@ The run is fixture-first and offline by design. It proves the verification and p
 ## 3. Plain-English narrator script
 
 **Opening:**
-> “Today we show the TreasureFace probe gate that already works: a public drand round gives us 40 surprise challenges, an independent storage server answers them over a rainy-day-style TCP handshake, and the sponsor software verifies every block proof and a signed transcript. Everything after the drand input here runs on a local loopback fixture, so think of this as a careful test of the machinery, not a live public network.”
+> “Today we show the TreasureFace probe gate that already works: a public drand round gives us 40 surprise challenges, an independent storage server answers them over a standalone TCP handshake, and the sponsor software verifies every block proof and a signed transcript. Everything after the drand input here runs on a local loopback fixture, so think of this as a careful test of the machinery, not a live public network.”
 
 **Preflight / data shape:**
 > “The broadcast is real: round 100000 of drand quicknet is the public random timer. We feed that seed into the scheduler, which picks 40 challenges across three kinds of data we want to be able to check: files bigger than one piece, files that fit in one piece, including a very small single-leaf file, and real mathematical parity pieces. A fake pad file and an empty file are in the archive list too, and you can see the scheduler skips them.”
