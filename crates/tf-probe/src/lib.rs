@@ -1,10 +1,23 @@
-//! `tf-probe` — drand quicknet challenge derivation, probe scheduling, and
-//! edge prober.
+//! `tf-probe` — drand Quicknet challenge derivation, deterministic probe
+//! scheduling, bounded TCP probing, and verified payout settlement.
 //!
-//! W3 covers drand quicknet seed derivation, deterministic 40-challenge
-//! scheduling (`M5`, `M21`), bounded TCP transport (`D3`), immutable `kind:2032`
-//! attestations, signed `kind:32031` claims, and the constrained §5.6 payment
-//! builder (`D47`, `M17`).
+//! The crate implements the W3 probe pipeline end to end:
+//! - [`drand`] parses Quicknet beacons and derives `SHA-256(signature)` seeds.
+//! - [`schedule`] expands archive files into real pieces, derives deterministic
+//!   40-challenge sweep/spot rounds, and enforces M21/D38 monthly byte budgets.
+//! - [`wire`] encodes bounded length-prefixed probe request and response frames.
+//! - [`ratelimit`] provides stateless RETRY source validation and per-IP token
+//!   buckets.
+//! - [`transport`] runs the standalone loopback/TCP probe server and parallel
+//!   40-challenge client with a strict 5 second deadline.
+//! - [`transcript`] signs and verifies immutable `kind:2032` attestations.
+//! - [`claim`] verifies BIP-340 Schnorr `kind:32031` claims without any
+//!   unverified payout-address construction path.
+//! - [`payment`] builds constrained integer micro-USD quarterly payments.
+//!
+//! Core types and entry points are re-exported at the crate root for downstream
+//! callers; module paths remain available for full access to constants and
+//! lower-level helpers.
 
 pub mod claim;
 pub mod drand;
@@ -14,6 +27,46 @@ pub mod schedule;
 pub mod transcript;
 pub mod transport;
 pub mod wire;
+
+pub use claim::{
+    CLAIM_KIND, ClaimError, ClaimEvent, M19_BUCKET_ROUNDS, PayoutAddress, VerifiedClaim,
+    funded_through_bucket, parse_rate_micro_usd, verify_claim,
+};
+pub use drand::{
+    DrandBeacon, DrandError, QUICKNET_CHAIN_HASH, QUICKNET_GENESIS_TIME, QUICKNET_PERIOD_SECONDS,
+    QUICKNET_SIG_LEN, derive_seed, round_time,
+};
+pub use payment::{
+    BYTES_PER_DECIMAL_TB, ClaimFacts, MAX_PAYEES_PER_TX, MICRO_USD_PER_USD, MIN_OUTPUT_MICROUSD,
+    MONTHS_PER_QUARTER, PaymentBatch, PaymentError, PaymentOutput, PaymentTransaction,
+    PreflightReport, QuorumRequirement, SponsorPolicy, SubMinimumPolicy, build_payment_batch,
+    preflight_pilot, quarterly_payout_micro_usd,
+};
+pub use ratelimit::{
+    BucketConfig, DEFAULT_BUCKET_CAPACITY, DEFAULT_MAX_TRACKED_IPS, DEFAULT_REFILL_INTERVAL_MS,
+    DEFAULT_RETRY_BUCKET_MS, DEFAULT_RETRY_VALIDITY_MS, MAX_RETRY_WINDOW_BUCKETS,
+    RETRY_TOKEN_BYTES, RateLimitError, RetryConfig, TokenBucketLimiter,
+};
+pub use schedule::{
+    BudgetTracker, Challenge, ChallengeKind, MAX_ARCHIVE_MONTHLY_BYTES, PieceSpec, ScheduleError,
+    ScheduleState, hybrid_monthly_bytes, pieces_from_files,
+};
+pub use transcript::{
+    ATTESTATION_CHALLENGES, ATTESTATION_KIND, ATTESTATION_SCHEMA, AttestationError,
+    AttestationEvent, TranscriptChallenge, TranscriptContent, VerifiedAttestation,
+    build_attestation_event, verify_attestation_event,
+};
+pub use transport::{
+    ClientConfig, DEFAULT_PROBE_TIMEOUT, DEFAULT_SERVER_READ_TIMEOUT, DEFAULT_SERVER_WRITE_TIMEOUT,
+    ProbeExpectation, ProbeResponder, ProbeResult, ProbeServer, ProbeTask, RoundResult,
+    ServerConfig, TransportError, run_probe_round,
+};
+pub use wire::{
+    MAX_BLOCK_BYTES, MAX_BRANCH_HASHES, MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, ProbeRequest,
+    ProbeResponse, ResponseStatus, WIRE_VERSION, WireError, decode_probe_request,
+    decode_probe_response, encode_probe_request, encode_probe_response, read_probe_request,
+    read_probe_response, write_probe_request, write_probe_response,
+};
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
