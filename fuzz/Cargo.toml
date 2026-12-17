@@ -13,6 +13,9 @@ libfuzzer-sys = "0.4"
 [dependencies.tf-manifest]
 path = "../crates/tf-manifest"
 
+[dependencies.tf-probe]
+path = "../crates/tf-probe"
+
 [[bin]]
 name = "canonical_btmh"
 path = "fuzz_targets/canonical_btmh.rs"
@@ -37,6 +40,13 @@ bench = false
 [[bin]]
 name = "path_sanitizer"
 path = "fuzz_targets/path_sanitizer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "probe_wire"
+path = "fuzz_targets/probe_wire.rs"
 test = false
 doc = false
 bench = false
