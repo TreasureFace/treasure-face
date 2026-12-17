@@ -308,9 +308,9 @@ fn verify_signature(
 ) -> Result<(), AttestationError> {
     let pubkey_bytes: [u8; 32] = hex_decode(pubkey_hex).ok_or(AttestationError::InvalidPubkey)?;
     let verifying_key =
-        VerifyingKey::from_bytes(&pubkey_bytes).map_err(|_| AttestationError::InvalidPubkey)?;
+        VerifyingKey::from_slice(&pubkey_bytes).map_err(|_| AttestationError::InvalidPubkey)?;
     let sig_bytes: [u8; 64] = hex_decode(sig_hex).ok_or(AttestationError::InvalidSignature)?;
-    let signature = Signature::try_from(sig_bytes.as_slice())
+    let signature = Signature::from_slice(sig_bytes.as_slice())
         .map_err(|_| AttestationError::InvalidSignature)?;
     verifying_key
         .verify_raw(id_bytes, &signature)
@@ -398,7 +398,7 @@ mod tests {
     const AUX: [u8; 32] = [0x22; 32];
 
     fn signing_key() -> Result<SigningKey, Box<dyn Error>> {
-        SigningKey::from_bytes(&[0x11; 32]).map_err(|_| "test signing key".into())
+        SigningKey::from_slice(&[0x11; 32]).map_err(|_| "test signing key".into())
     }
 
     fn challenge(index: usize, passed: bool) -> TranscriptChallenge {
@@ -703,7 +703,16 @@ mod tests {
             Err(AttestationError::InvalidTags)
         );
 
-        let other_key = SigningKey::from_bytes(&[0x33; 32]).map_err(|_| "key")?;
+        let mut shard_mismatch_event = event.clone();
+        let mut wrong_shard_content = content(40, true);
+        wrong_shard_content.shard_index = 1;
+        shard_mismatch_event.content = serde_json::to_string(&wrong_shard_content)?;
+        assert_eq!(
+            verify_attestation_event(&shard_mismatch_event),
+            Err(AttestationError::InvalidTags)
+        );
+
+        let other_key = SigningKey::from_slice(&[0x33; 32]).map_err(|_| "key")?;
         let mut wrong_signer = event.clone();
         wrong_signer.pubkey = hex_encode(other_key.verifying_key().to_bytes().as_slice());
         assert_eq!(

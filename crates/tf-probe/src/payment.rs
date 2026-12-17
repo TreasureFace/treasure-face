@@ -452,7 +452,7 @@ mod tests {
     }
 
     fn make_claim(spec: &ClaimSpec<'_>) -> Result<VerifiedClaim, Box<dyn Error>> {
-        let key = SigningKey::from_bytes(&[spec.key_byte; 32]).map_err(|_| "key")?;
+        let key = SigningKey::from_slice(&[spec.key_byte; 32]).map_err(|_| "key")?;
         let pubkey = hex_encode(key.verifying_key().to_bytes().as_slice());
         let tags = vec![
             vec![
@@ -893,6 +893,18 @@ mod tests {
         assert_eq!(
             build_payment_batch(std::slice::from_ref(&base_claim), &[], &good),
             Err(PaymentError::InvalidInput)
+        );
+        let mut equal_band = base_policy(std::slice::from_ref(&base_claim), 100_000);
+        equal_band.min_rate_micro_usd = 2_000_000;
+        equal_band.max_rate_micro_usd = 2_000_000;
+        assert_eq!(
+            build_payment_batch(
+                std::slice::from_ref(&base_claim),
+                &[facts(4_000_000_000, 10, 10, 1, 1)],
+                &equal_band
+            )?
+            .total_micro_usd,
+            24_000
         );
 
         let big = claim(0x22, 9, "monero:8Big", "500000")?;

@@ -295,31 +295,9 @@ fn parse_piece_range(text: &str) -> Result<(u64, u64), ClaimError> {
 /// `$1.00` is `1_000_000`; up to six fractional decimal digits are accepted.
 /// Zero, non-finite, signed, non-decimal, and overflowing values are rejected.
 pub fn parse_rate_micro_usd(text: &str) -> Result<u64, ClaimError> {
-    let (whole_text, frac_text) = match text.split_once('.') {
-        Some((whole, frac)) => {
-            if frac.is_empty() {
-                return Err(ClaimError::InvalidRate);
-            }
-            (whole, frac)
-        }
-        None => (text, ""),
-    };
-    if whole_text.is_empty() || !whole_text.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(ClaimError::InvalidRate);
-    }
-    if frac_text.len() > 6 || !frac_text.bytes().all(|byte| byte.is_ascii_digit()) {
-        return Err(ClaimError::InvalidRate);
-    }
-    let whole = whole_text
-        .parse::<u64>()
-        .map_err(|_| ClaimError::InvalidRate)?;
-    let mut frac = 0_u64;
-    for byte in frac_text.bytes() {
-        frac = frac * 10 + u64::from(byte - b'0');
-    }
-    for _ in frac_text.len()..6 {
-        frac *= 10;
-    }
+    let (whole_text, frac_text) = split_rate_decimal(text)?;
+    let whole = parse_digit_u64(whole_text)?;
+    let frac = parse_fraction_micro(frac_text)?;
     let micro = whole
         .checked_mul(1_000_000)
         .and_then(|whole_micro| whole_micro.checked_add(frac))
@@ -330,6 +308,35 @@ pub fn parse_rate_micro_usd(text: &str) -> Result<u64, ClaimError> {
     Ok(micro)
 }
 
+fn split_rate_decimal(text: &str) -> Result<(&str, &str), ClaimError> {
+    match text.split_once('.') {
+        Some((whole, frac)) if !frac.is_empty() => Ok((whole, frac)),
+        Some(_) => Err(ClaimError::InvalidRate),
+        None => Ok((text, "")),
+    }
+}
+
+fn parse_digit_u64(text: &str) -> Result<u64, ClaimError> {
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(ClaimError::InvalidRate);
+    }
+    text.parse().map_err(|_| ClaimError::InvalidRate)
+}
+
+fn parse_fraction_micro(text: &str) -> Result<u64, ClaimError> {
+    if text.is_empty() {
+        return Ok(0);
+    }
+    if text.len() > 6 {
+        return Err(ClaimError::InvalidRate);
+    }
+    let mut value = parse_digit_u64(text)?;
+    for _ in text.len()..6 {
+        value *= 10;
+    }
+    Ok(value)
+}
+
 fn verify_claim_signature(
     pubkey_hex: &str,
     id_bytes: &[u8; 32],
@@ -337,10 +344,10 @@ fn verify_claim_signature(
 ) -> Result<(), ClaimError> {
     let pubkey_bytes: [u8; 32] = hex_decode(pubkey_hex).ok_or(ClaimError::InvalidPubkey)?;
     let verifying_key =
-        VerifyingKey::from_bytes(&pubkey_bytes).map_err(|_| ClaimError::InvalidPubkey)?;
+        VerifyingKey::from_slice(&pubkey_bytes).map_err(|_| ClaimError::InvalidPubkey)?;
     let sig_bytes: [u8; 64] = hex_decode(sig_hex).ok_or(ClaimError::InvalidSignature)?;
     let signature =
-        Signature::try_from(sig_bytes.as_slice()).map_err(|_| ClaimError::InvalidSignature)?;
+        Signature::from_slice(sig_bytes.as_slice()).map_err(|_| ClaimError::InvalidSignature)?;
     verifying_key
         .verify_raw(id_bytes, &signature)
         .map_err(|_| ClaimError::InvalidSignature)
@@ -363,7 +370,7 @@ mod tests {
     const ROOT: &str = "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3";
 
     fn signing_key(byte: u8) -> Result<SigningKey, Box<dyn Error>> {
-        SigningKey::from_bytes(&[byte; 32]).map_err(|_| "test signing key".into())
+        SigningKey::from_slice(&[byte; 32]).map_err(|_| "test signing key".into())
     }
 
     struct ClaimArgs<'a> {
@@ -436,8 +443,8 @@ mod tests {
             &ClaimArgs {
                 created_at: 1_693_103_364,
                 archive: ARCHIVE,
-                superblock: 0,
-                shard: 0,
+                superblock: 1,
+                shard: 2,
                 piece_range: "0-22",
                 root: ROOT,
                 payout: "monero:8TestSubaddress0000000000000000000000000000000000000000000000000000000000",
@@ -452,8 +459,8 @@ mod tests {
         let event = valid_claim()?;
         let claim: VerifiedClaim = verify_claim(&event)?;
         assert_eq!(claim.archive_btmh(), ARCHIVE);
-        assert_eq!(claim.superblock_index(), 0);
-        assert_eq!(claim.shard_index(), 0);
+        assert_eq!(claim.superblock_index(), 1);
+        assert_eq!(claim.shard_index(), 2);
         assert_eq!(claim.piece_range(), (0, 22));
         assert_eq!(claim.commitment_root(), [0xA3; 32]);
         assert_eq!(claim.rate_accepted_micro_usd(), 2_625_000);
@@ -626,6 +633,9 @@ mod tests {
         let mut bad_mode = event;
         bad_mode.tags[0][1] = format!("{ARCHIVE}:0:0:0");
         assert_eq!(verify_claim(&bad_mode), Err(ClaimError::InvalidTags));
+        assert_eq!(super::parse_piece_range("5-5"), Ok((5, 5)));
+        assert_eq!(super::parse_piece_range("0-22"), Ok((0, 22)));
+        assert_eq!(super::parse_piece_range("9"), Err(ClaimError::InvalidField));
         Ok(())
     }
 
