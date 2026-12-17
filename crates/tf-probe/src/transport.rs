@@ -346,23 +346,32 @@ fn probe_one(addr: SocketAddr, config: &ClientConfig, task: &ProbeTask) -> bool 
     let Some(deadline) = Instant::now().checked_add(config.probe_timeout) else {
         return false;
     };
-    let Some(remaining) = remaining_until(Instant::now(), deadline) else {
+    let Some(mut stream) = connect_deadline(addr, deadline) else {
         return false;
     };
-    let Ok(mut stream) = TcpStream::connect_timeout(&addr, remaining) else {
-        return false;
-    };
-    if stream.set_nodelay(true).is_err() {
-        return false;
-    }
     let request = build_request(config, task, [0; 32]);
     let Some(first) = exchange_on(&mut stream, &request, deadline) else {
         return false;
     };
+    handle_first(&mut stream, config, task, deadline, first)
+}
+
+fn connect_deadline(addr: SocketAddr, deadline: Instant) -> Option<TcpStream> {
+    let remaining = remaining_until(Instant::now(), deadline)?;
+    TcpStream::connect_timeout(&addr, remaining).ok()
+}
+
+fn handle_first(
+    stream: &mut TcpStream,
+    config: &ClientConfig,
+    task: &ProbeTask,
+    deadline: Instant,
+    first: ProbeResponse,
+) -> bool {
     match first.status {
         ResponseStatus::Ok => verified_ok(task, first, deadline),
         ResponseStatus::Rejected => false,
-        ResponseStatus::Retry => retry_once(&mut stream, config, task, deadline, first),
+        ResponseStatus::Retry => retry_once(stream, config, task, deadline, first),
     }
 }
 
@@ -963,6 +972,41 @@ mod tests {
         assert!(second.block.is_empty());
         assert!(second.branch.is_empty());
         server.shutdown();
+        Ok(())
+    }
+
+    #[test]
+    fn timeout_edges_and_connect_failure_are_misses() -> Result<(), Box<dyn std::error::Error>> {
+        let _serial = serial();
+        let fixture = fixture_round(false)?;
+        let listener = TcpListener::bind(socket(0))?;
+        let closed = listener.local_addr()?;
+        drop(listener);
+        let zero = ClientConfig {
+            probe_timeout: Duration::ZERO,
+            ..client_config(Duration::from_millis(200))
+        };
+        assert_eq!(
+            run_probe_round(closed, &zero, &fixture.tasks)?.passed_count(),
+            0
+        );
+        let overflow = ClientConfig {
+            probe_timeout: Duration::MAX,
+            ..client_config(Duration::from_millis(200))
+        };
+        assert_eq!(
+            run_probe_round(closed, &overflow, &fixture.tasks)?.passed_count(),
+            0
+        );
+        assert_eq!(
+            run_probe_round(
+                closed,
+                &client_config(Duration::from_millis(200)),
+                &fixture.tasks
+            )?
+            .passed_count(),
+            0
+        );
         Ok(())
     }
 
