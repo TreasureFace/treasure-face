@@ -154,8 +154,8 @@ const BANNED_VERB_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
 ];
 
 const PRIVATE_PATTERNS: Array<{ label: string; pattern: RegExp }> = [
-  { label: "private-host-or-name", pattern: /\b(?:apiary|castle|tower|lathe|Evan)\b/i },
-  { label: "private-path", pattern: /\/Users\/|Obsidian\/Atrium|evanpincham/i },
+  { label: "local-user-home-path", pattern: /\/Users\/|\/home\/|[A-Z]:\\Users\\/ },
+  { label: "private-key-material", pattern: /BEGIN [A-Z ]*PRIVATE KEY|\bnsec1[0-9a-z]{20,}\b/ },
 ];
 
 describe("W7 constitutional and site integrity suite", () => {
