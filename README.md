@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2AB5A5?style=flat&colorA=0E1A2B" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Spec-v3.0.4-C9894B?style=flat&colorA=0E1A2B" alt="Specification v3.0.4">
+  <img src="https://img.shields.io/badge/Spec-v3.0.5-C9894B?style=flat&colorA=0E1A2B" alt="Specification v3.0.5">
   <img src="https://img.shields.io/badge/Status-Phase%201%20%E2%80%94%20G2%20Complete-2AB5A5?style=flat&colorA=0E1A2B" alt="Phase 1 G2 Complete">
   <img src="https://img.shields.io/badge/Language-Rust-F46623?style=flat&colorA=0E1A2B&logo=rust&logoColor=white" alt="Rust">
 </p>
@@ -26,6 +26,7 @@
   <a href="#workspace">Workspace</a> ·
   <a href="docs/SPEC.md">Specification</a> ·
   <a href="docs/ROADMAP.md">Roadmap</a> ·
+  <a href="docs/G1-EVIDENCE.md">G1 Evidence</a> ·
   <a href="docs/CHARTER.md">Charter</a> ·
   <a href="docs/VOICE.md">Voice Guide</a> ·
   <a href="#status">Status</a>
@@ -45,7 +46,7 @@ Anyone with unused cloud storage they already pay for—whether Google One, Drop
 
 For public downloads and web hosting, TreasureFace plugs straight into **Blossom**—the open Nostr file-hosting standard where anyone can run a storage server on their own terms, free or pay-per-download, with no central foundation. That way, TreasureFace handles verifiable long-term backup storage in arrears while Blossom handles open piece mirrors, optional paid downloads, and decentralized static hosting for the Field Guide and Census.
 
-> **Status:** **G0** (workspace + Rust-TOPS `parser-codec` + CI), **G1** (`D17` reachability + dated corpus census), and **G2** (`tf-manifest` conformance + `tface` CLI) are complete (specification **v3.0.4**); **W3 (`tf-probe`)** and **W4 (`tf-scanner`)** are unlocked next. No storage funding is live yet, and Nostr wire kinds freeze only at first publish after NIP registration. Nothing in this repository is legal or financial advice.
+> **Status:** **G0** (workspace + Rust-TOPS `parser-codec` + CI), **G1** (`D17` reachability + dated corpus census), **G2** (`tf-manifest` conformance + `tface` CLI, released as **`v0.0.1`**), and **W4** (`tf-scanner`) are complete (specification **v3.0.5**); **W3 (`tf-probe`)** and **W5 (`tf-lazarus` + `tf-rescue`)** are next. No storage funding is live yet, and Nostr wire kinds freeze only at first publish after NIP registration. Nothing in this repository is legal or financial advice.
 
 ## What this is
 
@@ -79,7 +80,7 @@ Key mechanisms:
 - **BEP-52 native interop (`tf-manifest`):** `btmh` (SHA-256 of the canonical bencoded `info` dictionary) is both identity and board sort key. `tf-manifest` implements a standalone canonical bencode and hybrid BEP-52 packer supporting OpenFace legacy v1.0 (`256 KiB`–`16 MiB`, bare pads) and OpenFace/PirateFace v1.1 (`256 KiB`–`256 MiB`, indexed pads), with byte-identical `infohash_v2` conformance tests.
 - **Systematic Reed–Solomon with block-transposed Cauchy parity (`M14′`):** Tiered by normalized 16 MiB piece count `P_norm` (`<16 GiB` `k=1`, `16–64 GiB` `4-of-6`, `≥64 GiB` `10-of-13` per ≤320 GiB super-block) over per-file piece-aligned BEP-52 sequences. Transposing blocks and cells within parity pieces forces full-piece synthesis to fake parity, backing the 30% MDS tolerance with provable custody.
 - **Deterministic edge probing (`tf-probe`):** Each round derives 40 parallel challenges (32 sweep + 8 spot) from `drand` quicknet with a 5 s deadline over standalone TCP/QUIC (RFC 9000 `RETRY` + per-IP token bucket). Payment is round-gated (all 40 or nothing inside a round; quarterly pro-rata with ≥90% pass-rate floor), under a hybrid cadence capped at `0.2 GB/archive-month`. The payment builder reads payout addresses exclusively from verified operator-signed `CLAIM`s under spend-asset budget caps and rate clamping.
-- **Blossom native serving & egress (`D50`):** Every BEP-52 piece hash in `piece layers` is already a canonical SHA-256 blob address (`GET /<sha256>`, `BUD-01`), letting any Nostr Blossom server serve pieces as decentralized webseeds or hold encrypted `tf-lazarus` chunks. Operators who want to monetize paid downloads, excess egress past the 4 included SLA wake-ups (`M12`), or commercial pinning use standard **`BUD-07` (`HTTP 402` + `X-Lightning` / `X-Cashu`)** directly on their own servers — zero custom swap crypto and zero TreasureFace mint.
+- **Blossom native serving & egress (`D50`):** The witnessed `kind:32030` sidecar publishes flat `SHA-256(raw_bytes)` blob digests (`blob_hashes`, strictly outside the torrent `info` dictionary and distinct from BEP-52 Merkle `piece_layers`) so any Nostr Blossom server (`BUD-01` `GET /<sha256>`) can mirror and serve pieces as decentralized webseeds or hold encrypted `tf-lazarus` chunks while clients verify both the flat blob digest and the committed BEP-52 root. Operators who want to monetize paid downloads, excess egress past the 4 included SLA wake-ups (`M12`), or commercial pinning use standard **`BUD-07` (`HTTP 402` + `X-Lightning` / `X-Cashu`)** directly on their own servers — zero custom swap crypto and zero TreasureFace mint.
 - **Extinction Detector (`tf-scanner`):** Four operationally thresholded corpus tiers following the IUCN Red List structure:
   - **`DEAD`** — zero reachable seeders across `N` consecutive multi-ASN rounds and dead webseed (`M3` `404`/`410`); bytes exist only in cold custody (`tf-lazarus`).
   - **`ENDANGERED`** — reachable seeders below durability threshold (`R* = 3`) and declining.
@@ -115,13 +116,14 @@ Built in Rust (edition 2024, MSRV 1.99.1, `unsafe_code = "forbid"`) with **Rust-
 
 ## Status
 
-Gate-based milestones (specification v3.0.4):
+Gate-based milestones (specification v3.0.5):
 
 - **W0 (`G0` — complete):** Repository spine, branding, MIT license, Rust-TOPS `parser-codec` workspace, 7/7 CI green, Phantom index.
-- **W1 (`G1` — complete):** `D17` CGNAT reachability measured (`39.0%` top-swarm / `30.4%` long-tail inbound TCP — clears `≥30%`), dated public corpus census, `R* = 3` / `IMMORTAL ≥ 6` calibration, conformance vectors (`spec/vectors/`), and normative `tests/quantities.rs`.
-- **W2 (`G2` — complete):** `tf-manifest` standalone canonical bencode + BEP-52 hybrid packer (`openface pack` 3/3 byte-identical live conformance + PirateFace golden), `M14′` block-transposed Cauchy + full-dispersion tests across all 11 admissible `L ∈ [256 KiB, 256 MiB]`, `M11` 7-rule GGUF structural gate (9/9 fixtures + path sanitizer + 4 fuzz targets), and pure-`std` `tface` CLI (`pack`, `verify-gguf`, `parity-check`).
-- **W3 (`G3` — unlocked):** `tf-probe` first live 40-challenge round and deliberate-deletion failure demonstration.
-- **W4–W6 (`G4`–`G5` — W4/W5 unlocked):** `tf-scanner`, `tf-lazarus` (`D44` vault) + `tf-rescue` (`BUD-07`), quarterly 15-payee Monero settlement path, NIP kind registration, static + `nsyte` Field Guide / Sponsor Kit, and first funded archive.
+- **W1 (`G1` — complete):** `D17` CGNAT reachability measured (`39.0%` top-swarm / `30.4%` long-tail inbound TCP — clears `≥30%`), dated public corpus census ([`docs/G1-EVIDENCE.md`](docs/G1-EVIDENCE.md)), `R* = 3` / `IMMORTAL ≥ 6` calibration, conformance vectors (`spec/vectors/`), and normative `tests/quantities.rs`.
+- **W2 (`G2` — complete, `v0.0.1`):** `tf-manifest` standalone canonical bencode + BEP-52 hybrid packer (`openface pack` 3/3 byte-identical live conformance + PirateFace golden), `M14′` block-transposed Cauchy + full-dispersion tests across all 11 admissible `L ∈ [256 KiB, 256 MiB]`, `M11` 7-rule GGUF structural gate (9/9 fixtures + path sanitizer + 4 fuzz targets), and pure-`std` `tface` CLI (`pack`, `verify-gguf`, `parity-check`).
+- **W4 (`tf-scanner` — complete):** Zero-copy `hf_xet`/Ollama `(dev, inode)` indexer (`redb` cache, streaming 256 KiB BEP-52 root verification), 4-tier Extinction Detector ladder, `M3` HTTP classifier, and hourly-purging `D11` HyperLogLog telemetry guard.
+- **W3 (`G3` — next):** Single-piece (`len ≤ L`) possession proof extension (#12) + `tf-probe` first live 40-challenge round and deliberate-deletion failure demonstration.
+- **W5–W6 (`G4`–`G5` — W5 unlocked):** `tf-lazarus` (`D44` vault) + `tf-rescue` (`BUD-07` + flat `blob_hashes`), quarterly 15-payee Monero settlement path, NIP kind registration, static + `nsyte` Field Guide / Sponsor Kit, and first funded archive (`4–10 GB`).
 
 ## License
 
