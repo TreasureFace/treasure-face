@@ -13,9 +13,11 @@ description = "drand-quicknet challenge derivation, probe scheduling, and edge p
 workspace = true
 
 [dependencies]
+k256 = { version = "0.14", default-features = false, features = ["schnorr"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 sha2 = "0.10"
 tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
 
 [dev-dependencies]
 proptest = "1"
-serde_json = "1"
