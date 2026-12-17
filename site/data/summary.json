@@ -1,0 +1,242 @@
+{
+  "schema": "treasureface.site.census-summary.v1",
+  "measured_date": "2026-12-15",
+  "snapshot_window_utc": "2026-12-16T02:55:14Z..2026-12-16T02:55:22Z",
+  "pre_g5_notice": "0 open CLAIMs — pre-G5 census fixture",
+  "totals": {
+    "archives": 2320,
+    "models": 2084,
+    "datasets": 236,
+    "bytes": 195980612072950,
+    "decimal_tb": 195.981,
+    "decimal_tb_exact": 195.98061207295,
+    "seeders": 1551,
+    "leechers": 4098,
+    "webseed_present": 2300,
+    "pickle": 513
+  },
+  "tier_counts": {
+    "DEAD_proxy": 20,
+    "VULNERABLE_proxy": 1854,
+    "ENDANGERED": 380,
+    "IMMORTAL_threshold": 66
+  },
+  "tier_notes": {
+    "DEAD_proxy": "Census proxy only: 0 seeders and webseed false; not a live M3/ASN auto-wake determination.",
+    "VULNERABLE_proxy": "Census proxy only: 0 seeders and webseed present.",
+    "ENDANGERED": "1-5 seeders in the dated census; declining requires longitudinal observation.",
+    "IMMORTAL_threshold": "Operational threshold tier label only (>=6 reachable seeders at baseline); not literal future availability."
+  },
+  "d46_tiers": {
+    "<16 GiB": 991,
+    "16-64 GiB": 741,
+    ">=64 GiB": 588
+  },
+  "seeder_buckets": {
+    "0": 1874,
+    "1-2": 324,
+    "3-5": 56,
+    "6-10": 44,
+    "11+": 22
+  },
+  "top_licenses": [
+    {
+      "license": "apache-2.0",
+      "count": 957
+    },
+    {
+      "license": "other",
+      "count": 452
+    },
+    {
+      "license": "mit",
+      "count": 332
+    },
+    {
+      "license": "unknown",
+      "count": 252
+    },
+    {
+      "license": "cc-by-nc-4.0",
+      "count": 67
+    },
+    {
+      "license": "odc-by",
+      "count": 52
+    },
+    {
+      "license": "llama2",
+      "count": 28
+    },
+    {
+      "license": "cc-by-4.0",
+      "count": 24
+    },
+    {
+      "license": "gemma",
+      "count": 23
+    },
+    {
+      "license": "(missing)",
+      "count": 20
+    },
+    {
+      "license": "llama3",
+      "count": 16
+    },
+    {
+      "license": "cc-by-nc-sa-4.0",
+      "count": 10
+    },
+    {
+      "license": "creativeml-openrail-m",
+      "count": 10
+    },
+    {
+      "license": "llama3.1",
+      "count": 10
+    },
+    {
+      "license": "cc-by-sa-4.0",
+      "count": 9
+    }
+  ],
+  "d17_reachability": {
+    "top_swarm_pct": 39,
+    "top_swarm_dialable": 39,
+    "top_swarm_tested": 100,
+    "long_tail_pct": 30.4,
+    "long_tail_dialable": 7,
+    "long_tail_tested": 23,
+    "threshold_pct": 30
+  },
+  "shard_manifest": [
+    {
+      "shard": "0",
+      "count": 125,
+      "bytes": 28842
+    },
+    {
+      "shard": "1",
+      "count": 167,
+      "bytes": 38783
+    },
+    {
+      "shard": "2",
+      "count": 119,
+      "bytes": 27558
+    },
+    {
+      "shard": "3",
+      "count": 151,
+      "bytes": 34997
+    },
+    {
+      "shard": "4",
+      "count": 134,
+      "bytes": 31074
+    },
+    {
+      "shard": "5",
+      "count": 168,
+      "bytes": 38927
+    },
+    {
+      "shard": "6",
+      "count": 157,
+      "bytes": 36265
+    },
+    {
+      "shard": "7",
+      "count": 139,
+      "bytes": 32103
+    },
+    {
+      "shard": "8",
+      "count": 132,
+      "bytes": 30439
+    },
+    {
+      "shard": "9",
+      "count": 146,
+      "bytes": 33854
+    },
+    {
+      "shard": "a",
+      "count": 139,
+      "bytes": 32323
+    },
+    {
+      "shard": "b",
+      "count": 138,
+      "bytes": 31924
+    },
+    {
+      "shard": "c",
+      "count": 132,
+      "bytes": 30528
+    },
+    {
+      "shard": "d",
+      "count": 131,
+      "bytes": 30394
+    },
+    {
+      "shard": "e",
+      "count": 156,
+      "bytes": 35866
+    },
+    {
+      "shard": "f",
+      "count": 161,
+      "bytes": 37176
+    },
+    {
+      "shard": "v1-only",
+      "count": 25,
+      "bytes": 3865
+    }
+  ],
+  "provenance": [
+    {
+      "source": "openface_catalog",
+      "endpoint": "/api/v1/snapshot/catalog.jsonl",
+      "fetch_start_utc": "2026-12-16T02:55:14Z",
+      "fetch_end_utc": "2026-12-16T02:55:17Z",
+      "bytes": 41042057,
+      "sha256": "889d968ab32721699d756028d19574d324c81039b64f73a2ce21b165ceb50065"
+    },
+    {
+      "source": "openface_stats",
+      "endpoint": "/api/v1/stats",
+      "fetch_start_utc": "2026-12-16T02:55:17Z",
+      "fetch_end_utc": "2026-12-16T02:55:17Z",
+      "bytes": 448,
+      "sha256": "ad628137d1fc2371b77244d7cd2bc50bc0dd6ce14bda8c76976876b37c393014"
+    },
+    {
+      "source": "nostrface_stats",
+      "endpoint": "/api/stats.json",
+      "fetch_start_utc": "2026-12-16T02:55:17Z",
+      "fetch_end_utc": "2026-12-16T02:55:20Z",
+      "bytes": 2244166,
+      "sha256": "e8b9c173149ec07275b0d6411e8a6a5643bda53904f012e303326719a0a5e825"
+    },
+    {
+      "source": "nostrface_catalog",
+      "endpoint": "/api/catalog.json",
+      "fetch_start_utc": "2026-12-16T02:55:20Z",
+      "fetch_end_utc": "2026-12-16T02:55:21Z",
+      "bytes": 25439695,
+      "sha256": "0dee5b9b12fcfe0ce34ea9ffecdef82eea57e2708efa70bb756bf6693b43a406"
+    },
+    {
+      "source": "nostrface_discover",
+      "endpoint": "/discover",
+      "fetch_start_utc": "2026-12-16T02:55:21Z",
+      "fetch_end_utc": "2026-12-16T02:55:22Z",
+      "bytes": 1837628,
+      "sha256": "6d0423528e0c1438c1df356858e6420ed96550d801e006fdc90e16c37c8c979c"
+    }
+  ]
+}

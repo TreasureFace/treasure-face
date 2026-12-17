@@ -1,0 +1,189 @@
+{
+  "schema": "treasureface.site.lenses.v1",
+  "kind": 30004,
+  "illustrative": true,
+  "published": false,
+  "curator_attribution_notice": "Illustrative third-party editorial fixtures only: these are not published Nostr events, contain no real npub or signature, and are never the TreasureFace board's btmh-only order.",
+  "lenses": [
+    {
+      "id": "illustrative-small-permissive-pilot-candidates",
+      "name": "Illustrative third-party lens: small permissive 4–10 GB non-pickle G5 pilot candidates",
+      "kind": 30004,
+      "illustrative": true,
+      "published": false,
+      "curator_attribution": "Fictional third-party curator fixture; no real npub and no signature are present.",
+      "author_pubkey": null,
+      "signature": null,
+      "selection": "Apache-2.0 or MIT; 4–10 GB decimal; pickle flag false; deterministic 8-item sample in btmh order.",
+      "items": [
+        {
+          "btmh": "122001a30576cca49411f2ea0d09344ac13bd14d98d3cdbd43b15d95ab9ebe476839",
+          "btih": "83a882eb75f02e14652955742d7e052e36ea4ed4",
+          "title": "coder3101/Qwen3-VL-4B-Thinking-heretic",
+          "type": "model",
+          "size_bytes": 8891679286,
+          "seeders": 1,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "122005d640ff60d9136e5e49b185b68d7108582a0efd7977c914bf297f31d95efdac",
+          "btih": "b6ba3991f32c362cd9d08a852d64d705c743f964",
+          "title": "Qwen/Qwen3-ASR-1.7B-hf",
+          "type": "model",
+          "size_bytes": 4087646324,
+          "seeders": 0,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "122006cabc2926d0239cfa4dfe86cb7ad6f14b10975792b25240e8e9606faa60cfd3",
+          "btih": "3dde75b2348cf7f06891b862852ae9fcd5e4a68a",
+          "title": "Qwen/Qwen3-Embedding-4B",
+          "type": "model",
+          "size_bytes": 8059521975,
+          "seeders": 0,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "122008ba1feb712e4ee2b6b73c348c4769ec2c1d0d857b94600e7f2a42dca50f9c23",
+          "btih": "0c10389aacff653e61dcf1c07a73bb926f9bcd0f",
+          "title": "Qwen/Qwen3-4B",
+          "type": "model",
+          "size_bytes": 8060926626,
+          "seeders": 10,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "12200f3fbb5c7d357cb0dd7e97c88d35d6353d6395c699fd55489bbbd376004d643a",
+          "btih": "d2aa3a278e47f4571784dc0c8a5f8313e4d3b50c",
+          "title": "Qwen/Qwen3-VL-Embedding-2B",
+          "type": "model",
+          "size_bytes": 4271068726,
+          "seeders": 0,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "12200fdda8a311e2e54ac17b5a3d12d0dc9dccabfa549b72c3431e2c4f3d95d4095c",
+          "btih": "8e82f4aee4ac232c854527e9458f4612883b5261",
+          "title": "xinsir/controlnet-union-sdxl-1.0",
+          "type": "model",
+          "size_bytes": 5069611061,
+          "seeders": 0,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "122010205c7657b62459dc07d16aadbf9da8eee580c91612eaa336b69434b9081a35",
+          "btih": "ade7ef55f093e4f2c180e7d74af7ddd84209de80",
+          "title": "coder3101/Qwen3-VL-2B-Instruct-heretic",
+          "type": "model",
+          "size_bytes": 4271035711,
+          "seeders": 1,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "1220112129fc171dd7a5b8000c696355b9c45fdd646db57d1211f59143542f41670b",
+          "btih": "c91028bc91b8d95a8206bb3ea469d88f8a97e8a5",
+          "title": "BennyDaBall/MOSS-Image-SFT-NVFP4",
+          "type": "model",
+          "size_bytes": 4517487705,
+          "seeders": 1,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        }
+      ]
+    },
+    {
+      "id": "illustrative-zero-seeder-dataset-sample",
+      "name": "Illustrative third-party lens: zero-seeder dataset sample",
+      "kind": 30004,
+      "illustrative": true,
+      "published": false,
+      "curator_attribution": "Fictional third-party curator fixture; no real npub and no signature are present.",
+      "author_pubkey": null,
+      "signature": null,
+      "selection": "Dataset type; seeders == 0; deterministic 6-item sample in btmh order.",
+      "items": [
+        {
+          "btmh": "1220038c4bf88c74498f7d2cdddba7847ebf3c9d52cf44b7889041e8ec8212af698d",
+          "btih": "07f98e2a370fcd7cd528db6eac90cc93f1aac519",
+          "title": "belebele",
+          "type": "dataset",
+          "size_bytes": 251681904,
+          "seeders": 0,
+          "license": "cc-by-sa-4.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "1220049b90cf16cc5ca8be0711fdc138e73c305c35c97b76d99c75dd3936e765cf9c",
+          "btih": "a72e336172cedb5fa388c9074ee9e7286c77a170",
+          "title": "monology/pile-uncopyrighted",
+          "type": "dataset",
+          "size_bytes": 245839647931,
+          "seeders": 0,
+          "license": "other",
+          "pickle": false,
+          "tier_d46": ">=64 GiB"
+        },
+        {
+          "btmh": "122004e859272f6c1c02cb87cd9dbc0b54f7e465803e83ace0b7b279328795a3eef6",
+          "btih": "69a01e3e88ae5ef7bfd61bad2e5f67ae6aeb5132",
+          "title": "project-numina/NuminaMath-CoT",
+          "type": "dataset",
+          "size_bytes": 1234356624,
+          "seeders": 0,
+          "license": "apache-2.0",
+          "pickle": false,
+          "tier_d46": "<16 GiB"
+        },
+        {
+          "btmh": "1220092eada9608488f1e3fe2a14cb3855004240334ea182fe5254ded7f8c73097ed",
+          "btih": "fd6de1ade2f7237111878a91da09711d6f853615",
+          "title": "commoncrawl/atlantic-cc-v1.0",
+          "type": "dataset",
+          "size_bytes": 249149186258,
+          "seeders": 0,
+          "license": "other",
+          "pickle": false,
+          "tier_d46": ">=64 GiB"
+        },
+        {
+          "btmh": "12200967a025c1df0935044588ed9d2348a64867233d042eb856a6cb8db56111a2dc",
+          "btih": "425a9a8726b96f6edd9bdbf065014c6b86c50d5f",
+          "title": "commoncrawl/atlantic-cc-v1.0",
+          "type": "dataset",
+          "size_bytes": 249527400898,
+          "seeders": 0,
+          "license": "other",
+          "pickle": false,
+          "tier_d46": ">=64 GiB"
+        },
+        {
+          "btmh": "122009a597179bb66a0c484184222a2e1d5a0f18521ed85dd6ac7ad8e4be6e2f9f82",
+          "btih": "bc1bfe540d822db3b887d049df32b860df46778e",
+          "title": "PleIAs/common_corpus",
+          "type": "dataset",
+          "size_bytes": 249883570463,
+          "seeders": 0,
+          "license": "unknown",
+          "pickle": false,
+          "tier_d46": ">=64 GiB"
+        }
+      ]
+    }
+  ]
+}
