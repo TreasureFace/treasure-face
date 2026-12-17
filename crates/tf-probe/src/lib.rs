@@ -1,8 +1,12 @@
-//! `tf-probe` — drand quicknet challenge derivation and edge prober.
+//! `tf-probe` — drand quicknet challenge derivation, probe scheduling, and
+//! edge prober.
 //!
-//! W0 ships only the crate identity. The 40-challenge round, standalone
-//! TCP/QUIC transport (`D3`), transcript signing, and constrained payment
-//! builder land in W3 (SPEC v3.0.3 §5).
+//! W3 starts with the drand quicknet seed derivation and deterministic
+//! 40-challenge schedule (`M5`, `M21`); transport (`D3`), transcript signing,
+//! and the constrained payment builder land in later W3 steps.
+
+pub mod drand;
+pub mod schedule;
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
