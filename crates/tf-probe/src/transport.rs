@@ -727,6 +727,51 @@ mod tests {
     }
 
     #[test]
+    fn wrong_challenge_index_is_miss() -> Result<(), Box<dyn std::error::Error>> {
+        let fixture = fixture_round(false)?;
+        let table = Arc::clone(&fixture.table);
+        let mismatched: Arc<super::ProbeResponder> = Arc::new(move |request: &ProbeRequest| {
+            let mut response = responder(Arc::clone(&table))(request);
+            if response.status == ResponseStatus::Ok {
+                response.challenge_index = response.challenge_index.wrapping_add(1);
+            }
+            response
+        });
+        let mut server = ProbeServer::start(socket(0), server_config()?, mismatched)?;
+        let result = run_probe_round(
+            server.local_addr(),
+            &client_config(Duration::from_secs(2)),
+            &fixture.tasks,
+        )?;
+        assert!(!result.passed());
+        assert_eq!(result.passed_count(), 0);
+        assert_eq!(result.failed_count(), 40);
+        server.shutdown();
+        Ok(())
+    }
+
+    #[test]
+    fn shutdown_and_drop_stop_listener() -> Result<(), Box<dyn std::error::Error>> {
+        let fixture = fixture_round(false)?;
+        let config = server_config()?;
+        let addr;
+        {
+            let server =
+                ProbeServer::start(socket(0), config, responder(Arc::clone(&fixture.table)))?;
+            addr = server.local_addr();
+            let _ = TcpStream::connect_timeout(&addr, Duration::from_millis(200))?;
+        }
+        assert!(TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_err());
+        let mut server =
+            ProbeServer::start(socket(0), config, responder(Arc::clone(&fixture.table)))?;
+        let addr = server.local_addr();
+        assert!(TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_ok());
+        server.shutdown();
+        assert!(TcpStream::connect_timeout(&addr, Duration::from_millis(200)).is_err());
+        Ok(())
+    }
+
+    #[test]
     fn stalled_responder_times_out_as_miss() -> Result<(), Box<dyn std::error::Error>> {
         let fixture = fixture_round(false)?;
         let table = Arc::clone(&fixture.table);

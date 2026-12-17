@@ -152,9 +152,6 @@ pub fn encode_probe_response(response: &ProbeResponse) -> Result<Vec<u8>, WireEr
         + token_len
         + response.block.len()
         + response.branch.len() * HASH_BYTES;
-    if payload_len > MAX_RESPONSE_BYTES - PREFIX_BYTES {
-        return Err(WireError::FrameTooLarge);
-    }
     let mut frame = Vec::with_capacity(PREFIX_BYTES + payload_len);
     frame.extend_from_slice(&(payload_len as u16).to_be_bytes());
     frame.push(response_status_byte(response.status));
@@ -274,51 +271,30 @@ fn decode_request_payload(payload: &[u8]) -> Result<ProbeRequest, WireError> {
     })
 }
 
+struct ResponseHeader {
+    status: ResponseStatus,
+    challenge_index: u8,
+    has_token: bool,
+    block_len: usize,
+    branch_count: usize,
+}
+
 fn decode_response_payload(payload: &[u8]) -> Result<ProbeResponse, WireError> {
-    if payload.len() < RESPONSE_HEADER_BYTES {
-        return Err(WireError::InvalidFrameLength);
-    }
-    let status = parse_response_status(payload[0])?;
-    let challenge_index = payload[1];
-    let flags = payload[2];
-    if flags & !1 != 0 {
-        return Err(WireError::InvalidResponseFlags);
-    }
-    let block_len = usize::from(u16::from_be_bytes([payload[3], payload[4]]));
-    let branch_count = usize::from(payload[5]);
-    if block_len > MAX_BLOCK_BYTES {
-        return Err(WireError::InvalidBlockLength);
-    }
-    if branch_count > MAX_BRANCH_HASHES {
-        return Err(WireError::InvalidBranchLength);
-    }
-    let has_token = flags & 1 == 1;
-    let token_len = if has_token { TOKEN_BYTES } else { 0 };
-    let expected_len = RESPONSE_HEADER_BYTES + token_len + block_len + branch_count * HASH_BYTES;
+    let header = decode_response_header(payload)?;
+    let token_len = if header.has_token { TOKEN_BYTES } else { 0 };
+    let expected_len =
+        RESPONSE_HEADER_BYTES + token_len + header.block_len + header.branch_count * HASH_BYTES;
     if payload.len() != expected_len {
         return Err(WireError::InvalidFrameLength);
     }
     let mut cursor = RESPONSE_HEADER_BYTES;
-    let retry_token = if has_token {
-        let mut token = [0_u8; TOKEN_BYTES];
-        token.copy_from_slice(&payload[cursor..cursor + TOKEN_BYTES]);
-        cursor += TOKEN_BYTES;
-        Some(token)
-    } else {
-        None
-    };
-    let block = payload[cursor..cursor + block_len].to_vec();
-    cursor += block_len;
-    let mut branch = Vec::with_capacity(branch_count);
-    for _ in 0..branch_count {
-        let mut hash = [0_u8; HASH_BYTES];
-        hash.copy_from_slice(&payload[cursor..cursor + HASH_BYTES]);
-        cursor += HASH_BYTES;
-        branch.push(hash);
-    }
+    let retry_token = read_token(payload, &mut cursor, header.has_token);
+    let block = payload[cursor..cursor + header.block_len].to_vec();
+    cursor += header.block_len;
+    let branch = read_branch(payload, &mut cursor, header.branch_count);
     let response = ProbeResponse {
-        status,
-        challenge_index,
+        status: header.status,
+        challenge_index: header.challenge_index,
         retry_token,
         block,
         branch,
@@ -327,37 +303,102 @@ fn decode_response_payload(payload: &[u8]) -> Result<ProbeResponse, WireError> {
     Ok(response)
 }
 
-fn validate_response(response: &ProbeResponse) -> Result<(), WireError> {
-    match response.status {
-        ResponseStatus::Ok => {
-            if response.retry_token.is_some() {
-                return Err(WireError::InvalidResponseShape);
-            }
-            if response.block.is_empty() || response.block.len() > MAX_BLOCK_BYTES {
-                return Err(WireError::InvalidBlockLength);
-            }
-            if response.branch.len() > MAX_BRANCH_HASHES {
-                return Err(WireError::InvalidBranchLength);
-            }
-        }
-        ResponseStatus::Retry => {
-            if response.retry_token.is_none()
-                || !response.block.is_empty()
-                || !response.branch.is_empty()
-            {
-                return Err(WireError::InvalidResponseShape);
-            }
-        }
-        ResponseStatus::Rejected => {
-            if response.retry_token.is_some()
-                || !response.block.is_empty()
-                || !response.branch.is_empty()
-            {
-                return Err(WireError::InvalidResponseShape);
-            }
-        }
+fn decode_response_header(payload: &[u8]) -> Result<ResponseHeader, WireError> {
+    if payload.len() < RESPONSE_HEADER_BYTES {
+        return Err(WireError::InvalidFrameLength);
+    }
+    decode_header_fields(payload)
+}
+
+fn decode_header_fields(payload: &[u8]) -> Result<ResponseHeader, WireError> {
+    let status = parse_response_status(payload[0])?;
+    let flags = payload[2];
+    if flags & !1 != 0 {
+        return Err(WireError::InvalidResponseFlags);
+    }
+    let block_len = usize::from(u16::from_be_bytes([payload[3], payload[4]]));
+    let branch_count = usize::from(payload[5]);
+    validate_response_header_bounds(block_len, branch_count)?;
+    Ok(ResponseHeader {
+        status,
+        challenge_index: payload[1],
+        has_token: flags & 1 == 1,
+        block_len,
+        branch_count,
+    })
+}
+
+fn validate_response_header_bounds(block_len: usize, branch_count: usize) -> Result<(), WireError> {
+    if block_len > MAX_BLOCK_BYTES {
+        return Err(WireError::InvalidBlockLength);
+    }
+    if branch_count > MAX_BRANCH_HASHES {
+        return Err(WireError::InvalidBranchLength);
     }
     Ok(())
+}
+
+fn read_token(payload: &[u8], cursor: &mut usize, has_token: bool) -> Option<[u8; TOKEN_BYTES]> {
+    if !has_token {
+        return None;
+    }
+    let mut token = [0_u8; TOKEN_BYTES];
+    token.copy_from_slice(&payload[*cursor..*cursor + TOKEN_BYTES]);
+    *cursor += TOKEN_BYTES;
+    Some(token)
+}
+
+fn read_branch(payload: &[u8], cursor: &mut usize, branch_count: usize) -> Vec<[u8; HASH_BYTES]> {
+    let mut branch = Vec::with_capacity(branch_count);
+    for _ in 0..branch_count {
+        let mut hash = [0_u8; HASH_BYTES];
+        hash.copy_from_slice(&payload[*cursor..*cursor + HASH_BYTES]);
+        *cursor += HASH_BYTES;
+        branch.push(hash);
+    }
+    branch
+}
+
+fn validate_response(response: &ProbeResponse) -> Result<(), WireError> {
+    match response.status {
+        ResponseStatus::Ok => validate_ok_response(response),
+        ResponseStatus::Retry => validate_retry_response(response),
+        ResponseStatus::Rejected => validate_rejected_response(response),
+    }
+}
+
+fn empty_payload(response: &ProbeResponse) -> bool {
+    response.block.is_empty() && response.branch.is_empty()
+}
+
+fn validate_ok_response(response: &ProbeResponse) -> Result<(), WireError> {
+    if response.retry_token.is_some() {
+        return Err(WireError::InvalidResponseShape);
+    }
+    let valid_len = !response.block.is_empty() && response.block.len() <= MAX_BLOCK_BYTES;
+    if !valid_len {
+        return Err(WireError::InvalidBlockLength);
+    }
+    if response.branch.len() > MAX_BRANCH_HASHES {
+        return Err(WireError::InvalidBranchLength);
+    }
+    Ok(())
+}
+
+fn validate_retry_response(response: &ProbeResponse) -> Result<(), WireError> {
+    if response.retry_token.is_some() && empty_payload(response) {
+        Ok(())
+    } else {
+        Err(WireError::InvalidResponseShape)
+    }
+}
+
+fn validate_rejected_response(response: &ProbeResponse) -> Result<(), WireError> {
+    if response.retry_token.is_none() && empty_payload(response) {
+        Ok(())
+    } else {
+        Err(WireError::InvalidResponseShape)
+    }
 }
 
 fn response_status_byte(status: ResponseStatus) -> u8 {
@@ -383,7 +424,7 @@ mod tests {
         MAX_BLOCK_BYTES, MAX_BRANCH_HASHES, MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, ProbeRequest,
         ProbeResponse, ResponseStatus, WIRE_VERSION, WireError, decode_probe_request,
         decode_probe_response, encode_probe_request, encode_probe_response, read_probe_request,
-        read_probe_response, write_probe_request, write_probe_response,
+        read_probe_response, split_frame, write_probe_request, write_probe_response,
     };
     use proptest::prelude::*;
     use std::io::Cursor;
@@ -756,6 +797,53 @@ mod tests {
         assert_eq!(
             read_probe_response(&mut prefix_eof),
             Err(WireError::Io(io::ErrorKind::UnexpectedEof))
+        );
+    }
+
+    #[test]
+    fn frame_boundaries_accept_exact_max_and_reject_one_over() {
+        let max_request_payload = MAX_REQUEST_BYTES - 2;
+        let mut exact_request = vec![0_u8; MAX_REQUEST_BYTES];
+        let exact_prefix = (max_request_payload as u16).to_be_bytes();
+        exact_request[0] = exact_prefix[0];
+        exact_request[1] = exact_prefix[1];
+        assert_eq!(
+            split_frame(&exact_request, MAX_REQUEST_BYTES).map(|payload| payload.len()),
+            Ok(max_request_payload)
+        );
+        assert_eq!(
+            read_probe_request(&mut Cursor::new(exact_request.clone())),
+            Err(WireError::InvalidFrameLength)
+        );
+        let mut over_request = exact_request;
+        let over_prefix = (MAX_REQUEST_BYTES as u16 - 1).to_be_bytes();
+        over_request[0] = over_prefix[0];
+        over_request[1] = over_prefix[1];
+        assert_eq!(
+            split_frame(&over_request, MAX_REQUEST_BYTES),
+            Err(WireError::FrameTooLarge)
+        );
+
+        let max_response_payload = MAX_RESPONSE_BYTES - 2;
+        let mut exact_response = vec![0_u8; MAX_RESPONSE_BYTES];
+        let response_prefix = (max_response_payload as u16).to_be_bytes();
+        exact_response[0] = response_prefix[0];
+        exact_response[1] = response_prefix[1];
+        assert_eq!(
+            split_frame(&exact_response, MAX_RESPONSE_BYTES).map(|payload| payload.len()),
+            Ok(max_response_payload)
+        );
+        assert_eq!(
+            read_probe_response(&mut Cursor::new(exact_response.clone())),
+            Err(WireError::InvalidFrameLength)
+        );
+        let mut over_response = exact_response;
+        let over_response_prefix = (MAX_RESPONSE_BYTES as u16 - 1).to_be_bytes();
+        over_response[0] = over_response_prefix[0];
+        over_response[1] = over_response_prefix[1];
+        assert_eq!(
+            split_frame(&over_response, MAX_RESPONSE_BYTES),
+            Err(WireError::FrameTooLarge)
         );
     }
 

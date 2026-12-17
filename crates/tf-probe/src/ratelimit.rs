@@ -21,6 +21,9 @@ pub const DEFAULT_RETRY_BUCKET_MS: u64 = 1_000;
 /// Default RETRY token validity window in milliseconds.
 pub const DEFAULT_RETRY_VALIDITY_MS: u64 = 10_000;
 
+/// Maximum RETRY validity window in buckets, bounding verification work.
+pub const MAX_RETRY_WINDOW_BUCKETS: u64 = 1_024;
+
 /// Default per-IP bucket capacity.
 pub const DEFAULT_BUCKET_CAPACITY: u64 = 256;
 
@@ -59,7 +62,8 @@ impl RetryConfig {
     /// `bucket_ms` must be positive and `validity_ms` must be at least one
     /// bucket wide.
     pub fn new(key: [u8; 32], bucket_ms: u64, validity_ms: u64) -> Result<Self, RateLimitError> {
-        if bucket_ms == 0 || validity_ms < bucket_ms {
+        let max_validity = bucket_ms.saturating_mul(MAX_RETRY_WINDOW_BUCKETS);
+        if bucket_ms == 0 || validity_ms < bucket_ms || validity_ms > max_validity {
             return Err(RateLimitError::InvalidConfig);
         }
         Ok(Self {
@@ -111,15 +115,16 @@ impl RetryConfig {
     ) -> bool {
         let current_bucket = now_ms / self.bucket_ms;
         let lower_ms = now_ms.saturating_sub(self.validity_ms);
-        let mut bucket = lower_ms.div_ceil(self.bucket_ms);
+        let oldest_bucket = lower_ms.div_ceil(self.bucket_ms);
+        let span = current_bucket
+            .saturating_sub(oldest_bucket)
+            .min(MAX_RETRY_WINDOW_BUCKETS);
+        let start = current_bucket.saturating_sub(span);
         let mut matched = 0_u8;
-        loop {
+        for offset in 0..=span {
+            let bucket = start.saturating_add(offset);
             let expected = retry_digest(&self.key, peer, bucket, nonce);
             matched |= u8::from(constant_time_eq(token, &expected));
-            if bucket == current_bucket {
-                break;
-            }
-            bucket += 1;
         }
         matched != 0
     }
@@ -281,8 +286,8 @@ fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
 mod tests {
     use super::{
         BucketConfig, DEFAULT_BUCKET_CAPACITY, DEFAULT_MAX_TRACKED_IPS, DEFAULT_REFILL_INTERVAL_MS,
-        DEFAULT_RETRY_BUCKET_MS, DEFAULT_RETRY_VALIDITY_MS, RETRY_TOKEN_BYTES, RateLimitError,
-        RetryConfig, TokenBucketLimiter, constant_time_eq,
+        DEFAULT_RETRY_BUCKET_MS, DEFAULT_RETRY_VALIDITY_MS, MAX_RETRY_WINDOW_BUCKETS,
+        RETRY_TOKEN_BYTES, RateLimitError, RetryConfig, TokenBucketLimiter, constant_time_eq,
     };
     use proptest::prelude::*;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
@@ -361,6 +366,11 @@ mod tests {
         );
         assert_eq!(
             RetryConfig::new([0; 32], 2_000, 1_999),
+            Err(RateLimitError::InvalidConfig)
+        );
+        assert!(RetryConfig::new([0; 32], 1, MAX_RETRY_WINDOW_BUCKETS).is_ok());
+        assert_eq!(
+            RetryConfig::new([0; 32], 1, MAX_RETRY_WINDOW_BUCKETS + 1),
             Err(RateLimitError::InvalidConfig)
         );
         Ok(())
