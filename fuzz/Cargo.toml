@@ -16,6 +16,16 @@ path = "../crates/tf-manifest"
 [dependencies.tf-probe]
 path = "../crates/tf-probe"
 
+[dependencies.tf-lazarus]
+path = "../crates/tf-lazarus"
+
+[[bin]]
+name = "cold_range"
+path = "fuzz_targets/cold_range.rs"
+test = false
+doc = false
+bench = false
+
 [[bin]]
 name = "canonical_btmh"
 path = "fuzz_targets/canonical_btmh.rs"

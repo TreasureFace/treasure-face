@@ -1,8 +1,26 @@
-//! `tf-lazarus` — cold-storage custody proofs, reconstruction, and re-quorum.
+//! D44 cold custody for local staging and proofs (SPEC §3.7).
 //!
-//! W0 ships only the crate identity. The pluggable cold-storage drivers
-//! (`local`, S3-compatible, `rclone crypt` per `D44`) and the `DEAD` restore
-//! path land in W5 (SPEC v3.0.3 §3.7, §4).
+//! Use [`Placement::personal`] for zero-retainer insurance or [`Placement::paid`]
+//! for best-effort replicas on distinct providers and ASNs. Keep the trusted
+//! [`Archive`] index and a dedicated random 32-byte key outside the stores.
+//! The key, provider attestations and index persistence belong to the operator.
+//! The drivers handle ciphertext only. There is no live swarm serving path.
+//! A staging caller must still verify restored bytes against the manifest.
+//!
+//! This is a private vault layout, independent of torrent and sidecar identities.
+mod archive;
+mod chunk;
+mod local;
+mod memory;
+mod placement;
+mod store;
+
+pub use archive::{Archive, CHUNK_BYTES};
+pub use chunk::Chunk;
+pub use local::LocalStore;
+pub use memory::{Backend, MemoryStore};
+pub use placement::{Placement, Posture, Replica};
+pub use store::{ColdStore, RANGE_BYTES};
 
 /// Crate version compiled from the workspace manifest.
 pub const CRATE_VERSION: &str = env!("CARGO_PKG_VERSION");
