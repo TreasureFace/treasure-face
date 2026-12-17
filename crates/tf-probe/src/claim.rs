@@ -443,8 +443,8 @@ mod tests {
             &ClaimArgs {
                 created_at: 1_693_103_364,
                 archive: ARCHIVE,
-                superblock: 1,
-                shard: 2,
+                superblock: 3,
+                shard: 4,
                 piece_range: "0-22",
                 root: ROOT,
                 payout: "monero:8TestSubaddress0000000000000000000000000000000000000000000000000000000000",
@@ -459,8 +459,8 @@ mod tests {
         let event = valid_claim()?;
         let claim: VerifiedClaim = verify_claim(&event)?;
         assert_eq!(claim.archive_btmh(), ARCHIVE);
-        assert_eq!(claim.superblock_index(), 1);
-        assert_eq!(claim.shard_index(), 2);
+        assert_eq!(claim.superblock_index(), 3);
+        assert_eq!(claim.shard_index(), 4);
         assert_eq!(claim.piece_range(), (0, 22));
         assert_eq!(claim.commitment_root(), [0xA3; 32]);
         assert_eq!(claim.rate_accepted_micro_usd(), 2_625_000);
