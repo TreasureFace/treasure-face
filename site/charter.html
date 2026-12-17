@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TreasureFace Charter — six constitutional rules, two trust roots, what you do not have to trust, and what TreasureFace will never do.">
+  <title>Charter · TreasureFace</title>
+  <link rel="icon" href="./assets/treasure-face.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="charter">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <span>TreasureFace<small>Field Guide</small></span>
+      </a>
+      <nav class="nav" aria-label="Field Guide pages">
+        <a href="./index.html">Board</a>
+        <a href="./lenses.html">Lenses</a>
+        <a href="./sponsor.html">Sponsor Kit</a>
+        <a href="./lazarus.html">Lazarus Run</a>
+        <a href="./charter.html" aria-current="page">Charter</a>
+        <a href="./operators.html">Operators</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <p class="eyebrow">TreasureFace Charter · plain-language tests for the protocol</p>
+      <h1>Six Constitutional Rules</h1>
+      <p class="lead">TreasureFace is an economic long-term retention and rescue layer for open-weight AI. It funds other people's storage directly — nothing more, and nothing hidden. Each rule is written so a stranger can test it, not merely admire it.</p>
+    </section>
+
+    <section class="section" aria-labelledby="rules-heading">
+      <div class="section-head">
+        <h2 id="rules-heading">The six rules</h2>
+        <p>If a future version breaks one of these rules, it is a different project.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="tier-label">Rule 1</span>
+          <h3>No party keeps sponsor funds</h3>
+          <p class="small">Not a foundation, not a DAO, not a multisig, not a bond, not a shared balance, and not a middle party. The entire economic layer is three objects: an operator-signed <strong>CLAIM</strong> (<code>kind:32031</code>), a public <strong>ATTESTATION</strong> transcript (<code>kind:2032</code>), and a direct <strong>PAYMENT</strong> from sponsor to operator in quarterly arrears. There is no fourth object.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Rule 2</span>
+          <h3>No global exclusion list</h3>
+          <p class="small">Nothing is globally removed and nothing is globally mandated. Every storage operator publishes and enforces their own NIP-32 <code>kind:1985</code> policy and chooses which archives they are willing to store.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Rule 3</span>
+          <h3>No ordering by popularity, size, or preference</h3>
+          <p class="small">The TreasureFace board publishes its set of claims, attestations, and open quorum gaps sorted by <strong><code>btmh</code> only</strong> — an arbitrary, stable hash order uncorrelated with popularity, size, recency, or maintainer preference. Anyone who wants a curated view subscribes to an attributed third-party <code>kind:30004</code> list and inherits that curator's disclosed editorial choices.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Rule 4</span>
+          <h3>No token</h3>
+          <p class="small">Not for access, not for governance, not for staking, and not for signalling. Sponsors pay in existing money (Monero by default; Lightning opt-in).</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Rule 5</span>
+          <h3>No promise about removal outcomes</h3>
+          <p class="small">TreasureFace preserves bytes an operator chooses to store and a funder chooses to pay for. It takes no position on why an archive became unavailable, makes no promise of future availability, and offers one narrower operational commitment: <strong>funded redundancy targets are met, or the funding stops.</strong></p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Rule 6 · M20</span>
+          <h3>No maintainer storage claims or protocol fee</h3>
+          <ul class="small">
+            <li><strong>Zero paid storage claims by maintainers:</strong> the set of maintainer public keys and the set of paid CLAIM public keys remain disjoint.</li>
+            <li><strong>Zero protocol fee:</strong> <code>protocol_fee_bps == 0</code> on every payment.</li>
+            <li><strong>Zero admin control keys:</strong> no relay, board, or client exposes a key that can alter or steer a CLAIM.</li>
+            <li>Before first public publish (G5), maintainers adopt a named and boring public posture (<code>D33</code>) so these claims are verifiable by anyone rather than unfalsifiable slogans.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="trust-heading">
+      <div class="section-head">
+        <h2 id="trust-heading">Two Trust Roots</h2>
+        <p>You trust exactly two things, and nothing else.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <span class="tier-label">Trust root 1</span>
+          <h3>The manifest hash</h3>
+          <p class="small">The <code>btmh</code>, <code>pieces_root</code>, and <code>parity_roots</code> commitment — witness-cosigned and daily-anchored via OpenTimestamps, not operated by anyone.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Trust root 2</span>
+          <h3>drand quicknet</h3>
+          <p class="small">A public, unpredictable, offline-verifiable randomness beacon used to derive 40-challenge probe rounds. The challenge seed is <code>SHA-256(signature_r)</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="not-trust-heading">
+      <div class="section-head">
+        <h2 id="not-trust-heading">What You Do Not Have To Trust</h2>
+        <p>Verified local checks replace trust in operators, relays, maintainers, and optional curators.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Party</th>
+              <th scope="col">Why you do not have to trust them</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Operators</strong></td>
+              <td>Your own client probes random 16 KiB leaves against committed roots and pays only in quarterly arrears after passing rounds (<code>M15</code>, <code>D47</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>The board or relays</strong></td>
+              <td>They publish a <code>btmh</code>-sorted set with visible gaps; they cannot alter or steer funds, and no popularity order is applied.</td>
+            </tr>
+            <tr>
+              <td><strong>Maintainers</strong></td>
+              <td><code>M20</code> is a CI-enforced check, not an honor system.</td>
+            </tr>
+            <tr>
+              <td><strong>Third-party curators or attestors</strong></td>
+              <td>Strictly optional, disclosed delegation; clients must state when they rely on a third-party transcript or <code>kind:30004</code> list.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="never-heading">
+      <div class="section-head">
+        <h2 id="never-heading">What TreasureFace Will Never Do</h2>
+        <p>Scope boundaries stated plainly.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Will not train models, serve inference, or host original uploads</h3>
+          <p class="small">TreasureFace backs up and rescues mirrors; it does not replace model hubs.</p>
+        </article>
+        <article class="card">
+          <h3>Will not store sponsor money in a shared balance or operate a central treasury</h3>
+          <p class="small">Surplus money stays in the sponsor's wallet, redirects at payment time to an unfunded shard, or pays a named infrastructure provider's invoice directly — never a protocol balance (<code>D41</code>).</p>
+        </article>
+        <article class="card">
+          <h3>Will not pay rescue jackpots</h3>
+          <p class="small">Waking a <code>DEAD</code> archive from cold storage is an included SLA duty (up to 4 wake-ups per slab-year, <code>M12</code>), removing the incentive to let a swarm starve to trigger a payout.</p>
+        </article>
+        <article class="card">
+          <h3>Will not keep a peer surveillance ledger</h3>
+          <p class="small">Swarm telemetry is aggregate cardinality only (HyperLogLog), retained for at most one hour and auto-purged (<code>D11</code>).</p>
+        </article>
+        <article class="card">
+          <h3>Will not treat consumer cloud accounts as a single point of failure</h3>
+          <p class="small">Optional encrypted cold vaults (<code>tf-lazarus</code>, <code>D44</code>) are cloud-agnostic personal insurance; any paid consumer-cloud slot is labeled best-effort (<code>C3</code>), never serves live swarms directly, and must satisfy multi-provider diversity (<code>D10</code>, <code>M4</code>: at least 2 distinct providers/ASNs).</p>
+        </article>
+        <article class="card">
+          <h3>Will not run a mint or central payment processor</h3>
+          <p class="small">Operators who want to charge for on-demand downloads, excess egress (<code>M12</code> tail), or commercial hosting may use standard Nostr <strong>Blossom BUD-07 (HTTP 402)</strong> directly on their own servers (<code>D50</code>), while verifiable long-term storage retention stays direct quarterly arrears (<code>M17</code>). TreasureFace never operates a mint and never keeps a central balance.</p>
+        </article>
+        <article class="card">
+          <h3>Will not claim legal or financial sufficiency</h3>
+          <p class="small">Nothing in TreasureFace is legal or financial advice.</p>
+        </article>
+        <article class="card">
+          <h3>Will not hide caveats or undated figures</h3>
+          <p class="small">Public proof assets include an explicit “What this does not prove” block, catalog figures carry their measurement date, and IMMORTAL is always shown as a thresholded operational tier label.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>TreasureFace Field Guide · census baseline measured 2026-12-15 · 2,320 archives · 195.981 decimal TB · 0 open CLAIMs — pre-G5 census fixture.</p>
+      <p>Nothing in this repository is legal or financial advice. Funded redundancy targets are met, or the funding stops.</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TreasureFace Sponsor Kit — exact BigInt pilot preflight and quarterly settlement calculator, verified-CLAIM-only payout lock, auto-pilot safety constraints, and opt-in sponsor badge.">
+  <title>Sponsor Kit &amp; Calculator · TreasureFace</title>
+  <link rel="icon" href="./assets/treasure-face.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="sponsor">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <span>TreasureFace<small>Field Guide</small></span>
+      </a>
+      <nav class="nav" aria-label="Field Guide pages">
+        <a href="./index.html">Board</a>
+        <a href="./lenses.html">Lenses</a>
+        <a href="./sponsor.html" aria-current="page">Sponsor Kit</a>
+        <a href="./lazarus.html">Lazarus Run</a>
+        <a href="./charter.html">Charter</a>
+        <a href="./operators.html">Operators</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <p class="eyebrow">TreasureFace Sponsor Kit · direct quarterly arrears</p>
+      <h1>Sponsor Kit &amp; Exact BigInt Calculator</h1>
+      <p class="lead">Sponsors pay independent storage operators directly in quarterly arrears for verifiable backups of open-weight AI archives. There is no token, no protocol fee (<code>0 bps</code>), no shared balance, and no fourth object. This page mirrors the integer micro-USD math in <code>crates/tf-probe/src/payment.rs</code> using JavaScript BigInt.</p>
+    </section>
+
+    <section class="section" aria-labelledby="what-buys">
+      <div class="section-head">
+        <h2 id="what-buys">What 25.375 cents buys</h2>
+        <p>Reference economics from <code>tests/quantities.rs</code> · decimal TB (M23) = 1000 GB = 10<sup>12</sup> bytes · not a live quote.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card">
+          <span class="tier-label">Weighted archive-month</span>
+          <p class="tier-count">25.375¢</p>
+          <p class="small muted">Exact intermediate: 3 parity shards × 2.625¢ + 10 systematic shards × 1.75¢ = 25.375¢ (not 3 × 2.63¢).</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Full reference corpus</span>
+          <p class="tier-count">$304.50/mo</p>
+          <p class="small muted">1,200 archives × 25.375¢ per archive-month; reference model only.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Annual storage</span>
+          <p class="tier-count">$3,654/yr</p>
+          <p class="small muted">$304.50/month × 12 months of direct storage retainers.</p>
+        </article>
+        <article class="card">
+          <span class="tier-label">Annual all-in</span>
+          <p class="tier-count">$4,842/yr</p>
+          <p class="small muted">Annual storage plus $99/month overhead ($1,188/year), from <code>tests/quantities.rs</code>.</p>
+        </article>
+      </div>
+      <div class="callout">
+        <p><strong>What the payment is:</strong> one 25.375 cent archive-month pays for an average 113.75 GB decimal archive across 13 shards (3 parity at $3/decimal TB-month and 10 systematic at $2/decimal TB-month; floor tier $1.28/decimal TB-month). Payment settles after the quarter, pro-rata by passing rounds, only when <code>passed_rounds * 10 &gt;= total_rounds * 9</code> (at least 90% D47 floor). It is a direct storage retainer, not a token, not a financial product, and not a warranty of future availability.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="calculator-heading">
+      <div class="section-head">
+        <h2 id="calculator-heading">Interactive pilot preflight &amp; quarterly settlement calculator</h2>
+        <p>Exact BigInt micro-USD math · wired to <code>./calculator.js</code>. No dust output is ever emitted; there is no carry-over IOU or balance.</p>
+      </div>
+      <div class="calc-grid">
+        <form id="sponsor-calculator" class="card" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="calc-archive-gb">Archive size (decimal GB; 1 GB = 10<sup>9</sup> bytes)</label>
+              <input id="calc-archive-gb" name="archiveGb" type="text" inputmode="decimal" value="2" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="calc-rate-tier">Rate tier (per decimal TB-month)</label>
+              <select id="calc-rate-tier" name="rateTier">
+                <option value="systematic" selected>Systematic — $2.00</option>
+                <option value="parity">Parity — $3.00</option>
+                <option value="floor">Floor — $1.28</option>
+                <option value="custom">Custom rate</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row hidden" id="custom-rate-field">
+            <div class="field">
+              <label for="calc-custom-rate">Custom rate (USD per decimal TB-month)</label>
+              <input id="calc-custom-rate" name="customRate" type="text" inputmode="decimal" value="2.625" autocomplete="off">
+            </div>
+          </div>
+          <div class="form-row three">
+            <div class="field">
+              <label for="calc-passed">Passed rounds</label>
+              <input id="calc-passed" name="passedRounds" type="text" inputmode="numeric" value="9" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="calc-total">Total rounds</label>
+              <input id="calc-total" name="totalRounds" type="text" inputmode="numeric" value="10" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="calc-cap">Monthly cap (USD)</label>
+              <input id="calc-cap" name="monthlyCap" type="text" inputmode="decimal" value="1.00" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="calc-policy">Sub-minimum policy</label>
+            <select id="calc-policy" name="policy">
+              <option value="RoundUpWithinCap" selected>RoundUpWithinCap (default)</option>
+              <option value="SkipStrictCap">SkipStrictCap</option>
+            </select>
+          </div>
+          <p id="calc-error" class="callout danger hidden" role="alert"></p>
+          <div class="btn-row">
+            <button class="btn" type="submit">Recalculate</button>
+            <button id="preset-2gb" class="btn secondary" type="button">2 GB @ 90% shortfall</button>
+            <button id="preset-4gb" class="btn secondary" type="button">4 GB @ 90% clears</button>
+          </div>
+          <p class="small muted">Default view: 2 GB at $2/TB-mo and 9/10 rounds earns $0.0108 ($0.0092 below the $0.02 floor); RoundUpWithinCap emits $0.02 within cap, while SkipStrictCap skips with a warning. 4 GB at 90% earns $0.0216 and clears the floor. The G5 pilot range is 4–10 GB decimal.</p>
+        </form>
+
+        <div class="output-box" aria-live="polite" aria-label="Calculator results">
+          <div class="output-row"><span>Applied rate</span><strong id="out-rate">—</strong></div>
+          <div class="output-row"><span>Preflight lowest qualifying payout (9/10 floor)</span><strong id="out-lowest">—</strong></div>
+          <div class="output-row"><span>Preflight shortfall below $0.02</span><strong id="out-shortfall">—</strong></div>
+          <div class="output-row"><span>Clears $0.02 floor</span><strong id="out-clears">—</strong></div>
+          <div class="output-row"><span>Preflight warning</span><strong id="out-preflight-warning">—</strong></div>
+          <div class="output-row"><span>Earned payout at entered rounds (D47)</span><strong id="out-earned">—</strong></div>
+          <div class="output-row"><span>Settlement decision (cap + policy)</span><strong id="out-settlement">—</strong></div>
+          <div class="output-row"><span>Policy</span><strong id="out-policy">—</strong></div>
+          <div class="output-row"><span>Monthly cap</span><strong id="out-cap">—</strong></div>
+          <div class="output-row"><span>Exact units</span><strong id="out-utils">—</strong></div>
+        </div>
+      </div>
+      <p class="small muted">Exact Rust rules mirrored: a zero-round quarter returns 0; <code>passedRounds &gt; totalRounds</code> is invalid; below <code>passed * 10 &lt; total * 9</code> pays 0; otherwise floor <code>(rate * bytes * 3 * passed) / (10^12 * total)</code> in integer micro-USD. <code>MIN_OUTPUT_MICROUSD = 20,000</code> ($0.02). Dust outputs 1..19,999 micro-USD are never emitted; rounding up is at most to $0.02 within the cap, otherwise the claim is skipped with an explicit warning and zero carry-over IOU.</p>
+    </section>
+
+    <section class="section" aria-labelledby="autopilot-heading">
+      <div class="section-head">
+        <h2 id="autopilot-heading">All four §5.6 auto-pilot safety constraints</h2>
+        <p><code>build_payment_batch</code> enforces every constraint before producing a batch; each fails closed.</p>
+      </div>
+      <div class="grid grid-4">
+        <article class="card">
+          <span class="tag teal">1 · cap</span>
+          <h3>Monthly spend-asset cap</h3>
+          <p class="small">Total emitted outputs, including round-ups, must stay <code>&lt;= monthly_spend_cap_micro_usd</code>. An overrun stops with <code>SpendCapExceeded</code>.</p>
+        </article>
+        <article class="card">
+          <span class="tag teal">2 · rate band</span>
+          <h3>Published rate band</h3>
+          <p class="small">Each claim's accepted rate is clamped to <code>[min_rate_micro_usd, max_rate_micro_usd]</code> and paid at the clamped rate; an invalid band returns <code>InvalidPolicy</code>.</p>
+        </article>
+        <article class="card">
+          <span class="tag teal">3 · human tap</span>
+          <h3>First-pairing human tap</h3>
+          <p class="small">Payment requires the exact <code>(archive_btmh, operator_pubkey)</code> pairing in the sponsor's approved set. Automatic first payments stop with <code>HumanTapRequired</code>.</p>
+        </article>
+        <article class="card">
+          <span class="tag teal">4 · quorum</span>
+          <h3>M13 quorum</h3>
+          <p class="small">Each archive needs the configured minimum distinct operator ASNs and providers from settlement facts. Missing quorum stops with <code>QuorumIncomplete</code>.</p>
+        </article>
+      </div>
+      <p class="small muted">Supporting M17 rules: at most 15 payees per transaction (16-output consensus cap including change), distinct recipients are never merged, and <code>protocol_fee_bps == 0</code> on every payment.</p>
+    </section>
+
+    <section class="section" aria-labelledby="claim-lock">
+      <div class="section-head">
+        <h2 id="claim-lock">Signed-CLAIM-only payout address lock</h2>
+        <p>Payout destinations come only from verified operator-signed <code>kind:32031</code> <code>CLAIM</code> events.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3><code>verify_claim</code> is the sole constructor</h3>
+          <p class="small"><code>PayoutAddress</code> and <code>VerifiedClaim</code> have private fields; <code>verify_claim</code> checks the canonical NIP-01 event id and BIP-340 Schnorr signature over the event id using the event public key before constructing either type.</p>
+          <p class="small">Required tags include <code>d = &lt;btmh&gt;:&lt;superblock_index&gt;:&lt;shard_index&gt;</code>, <code>archive</code>, <code>superblock</code>, <code>shard</code>, <code>piece_range</code>, <code>commitment_root</code>, <code>payout</code>, <code>rate_accepted</code> (positive exact decimal), <code>funded_through_round</code>, and <code>t=claim</code>; content must be empty.</p>
+        </article>
+        <article class="card">
+          <h3>Payment builder accepts only verified claims</h3>
+          <p class="small"><code>build_payment_batch(claims: &amp;[VerifiedClaim], facts: &amp;[ClaimFacts], policy)</code> consumes only verified claims plus non-address settlement facts. There is no API that accepts a raw payout address string.</p>
+          <p class="small">Unsigned, forged, tampered, or wrong-signer claims are rejected. <code>funded_through_round</code> is an operator assertion coarsened to 1,000-round buckets (<code>M19</code>: 99,600 → bucket 99), not a proof. <code>protocol_fee_bps == 0</code> and maintainer keys are disjoint from paid CLAIM keys (<code>M20</code>).</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="badge-heading">
+      <div class="section-head">
+        <h2 id="badge-heading">Opt-in sponsor badge (verified-CLAIM provenance)</h2>
+        <p>Static, neutral, offline-readable badge snippet for sponsors to copy onto their own site. No scripts, tracking pixels, or remote calls.</p>
+      </div>
+      <div class="card">
+        <p class="small">Display only if the sponsor's configured payment flow consumes <code>tf-probe</code>-verified <code>CLAIM</code> outputs for payout destinations and accepts no raw payout address. The badge discloses verified-CLAIM provenance, <code>0 bps</code> protocol fee, and direct sponsor-to-operator settlement. It is not a directory entry, not an editorial list, and not a certification of archive health or operator performance.</p>
+        <pre id="badge-snippet"><code>&lt;a class="tf-sponsor-badge"
+   data-tf-badge="verified-claim-only"
+   data-tf-spec="docs/SPONSOR-KIT.md"
+   href="docs/SPONSOR-KIT.md"&gt;TreasureFace sponsor · verified-CLAIM payments only&lt;/a&gt;</code></pre>
+        <div class="btn-row">
+          <button id="copy-badge" class="btn secondary" type="button">Copy badge snippet</button>
+          <span id="copy-status" class="small muted" role="status" aria-live="polite"></span>
+        </div>
+        <p class="small muted">Required badge text or exact equivalent: “TreasureFace sponsor · verified-CLAIM payments only”. Keep the <code>data-tf-spec</code> link visible. Remove the badge if the sponsor stops using verified-CLAIM-only payouts. Do not combine with token, yield, or future-availability language.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>TreasureFace Field Guide · census baseline measured 2026-12-15 · 2,320 archives · 195.981 decimal TB · 0 open CLAIMs — pre-G5 census fixture.</p>
+      <p>Nothing in this repository is legal or financial advice. Funded redundancy targets are met, or the funding stops.</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

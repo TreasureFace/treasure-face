@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TreasureFace Lazarus Run — G3 drand round 100000 real input, synthetic local 40/40 passing replay and 39/40 deliberate-deletion proof, with G4 cold reconstruction pending W5/G4.">
+  <title>Lazarus Run &amp; G3 Replay · TreasureFace</title>
+  <link rel="icon" href="./assets/treasure-face.jpg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-page="lazarus">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <span>TreasureFace<small>Field Guide</small></span>
+      </a>
+      <nav class="nav" aria-label="Field Guide pages">
+        <a href="./index.html">Board</a>
+        <a href="./lenses.html">Lenses</a>
+        <a href="./sponsor.html">Sponsor Kit</a>
+        <a href="./lazarus.html" aria-current="page">Lazarus Run</a>
+        <a href="./charter.html">Charter</a>
+        <a href="./operators.html">Operators</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-intro">
+      <p class="eyebrow">TreasureFace Lazarus Run · W3 G3 proof replay</p>
+      <h1>Lazarus Run &amp; G3 Replay</h1>
+      <p class="lead">A run-of-show view of the W3 G3 probe proof: one real <code>drand</code> Quicknet round 100000 input drives 40 deterministic challenges over a standalone loopback TCP server with stateless <code>RETRY</code> and a per-IP token bucket. The local archive, proofs, signing keys, and pass/deletion replay views are synthetic test fixtures; they are separated from the real public drand input below.</p>
+    </section>
+
+    <aside class="callout warn" id="not-prove" aria-labelledby="not-prove-heading" role="note">
+      <h2 id="not-prove-heading">What this does not prove</h2>
+      <ul>
+        <li>The drand round 100000 beacon and pinned 40-challenge schedule are real public inputs; the archive bytes, blocks, proofs, loopback TCP server, and operator signing keys are synthetic local test fixtures.</li>
+        <li>No live relay publish and no live storage custody occurred yet; no public CLAIM or wire event was broadcast and no live operator retention was proven.</li>
+        <li>The payment builder produced an offline payment instruction only; no Monero or Lightning transaction was settled or broadcast.</li>
+        <li>G4 DEAD reconstruction is pending W5/G4: <code>tf-lazarus</code> and <code>tf-rescue</code> are stubs on this branch and no cold-vault restore or re-quorum run occurred.</li>
+        <li>Nothing here is legal or financial advice.</li>
+      </ul>
+    </aside>
+
+    <p id="lazarus-status" class="callout" role="status" aria-live="polite">Loading pinned drand and schedule vectors…</p>
+
+    <section class="section" aria-labelledby="drand-heading">
+      <div class="section-head">
+        <h2 id="drand-heading">Real public input · drand Quicknet round 100000</h2>
+        <p>Pinned public beacon vector from <code>spec/vectors/wire/drand-quicknet-round-100000.json</code>; the challenge seed is <code>SHA-256(signature)</code>.</p>
+      </div>
+      <div class="card">
+        <dl class="kv-grid">
+          <dt>Beacon</dt><dd id="drand-beacon">quicknet</dd>
+          <dt>Round</dt><dd id="drand-round">100000</dd>
+          <dt>Chain hash</dt><dd id="drand-chain-hash">52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971</dd>
+          <dt>Round time</dt><dd id="drand-round-time">1693103364 (2023-08-27T02:29:24Z)</dd>
+          <dt>Signature hex</dt><dd id="drand-signature">b389ee950d02e062419be63c5c71aecc7b2751edb81743927488bc74738af69e84d9d13b4b87e09e39ec97ec35f98968</dd>
+          <dt>Seed SHA-256 hex</dt><dd id="drand-seed">81e264f1ef3f8bb9ffacffa8c28ec64b59717e3c127998934b08a3883d95813b</dd>
+          <dt>Source vector</dt><dd id="drand-source">spec/vectors/wire/drand-quicknet-round-100000.json</dd>
+          <dt>Pinned schedule</dt><dd id="schedule-summary">40 challenges · 32 sweep + 8 spot · piece length 262,144 B · source spec/vectors/wire/probe-schedule-round-100000.json</dd>
+        </dl>
+        <p class="small muted">The drand beacon is a real public randomness input. The schedule and replay machinery are deterministic local fixtures; nothing on this page is a live public network event.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="replay-heading">
+      <div class="section-head">
+        <h2 id="replay-heading">Synthetic Local G3 Replay</h2>
+        <p id="lazarus-fixture-note">Passing and deliberate-deletion replay views are synthetic local loopback test fixtures from <code>crates/tf-probe/tests/probe.rs</code>; they are not live relay events or public operator claims.</p>
+      </div>
+
+      <div class="callout brass">
+        <div class="tag-row">
+          <span class="tag brass">synthetic local loopback</span>
+          <span class="tag">RETRY + per-IP token bucket</span>
+          <span class="tag">multi-piece + single-piece + M14′ parity</span>
+          <span class="tag teal">10.25 ms &lt;= 5 s deadline</span>
+        </div>
+        <div class="btn-row" role="group" aria-label="Synthetic local replay mode">
+          <button id="replay-pass" class="btn secondary" type="button" aria-pressed="true">40/40 PASS · 10.25 ms · $0.0315</button>
+          <button id="replay-delete" class="btn secondary" type="button" aria-pressed="false">39/40 DELIBERATE DELETION · 1 failed · $0.00</button>
+        </div>
+        <h3 id="replay-label">Synthetic local G3 loopback passing replay</h3>
+        <p class="small"><span id="replay-execution">Local loopback TCP ProbeServer with stateless RETRY + per-IP token bucket; not a live relay or public operator.</span></p>
+        <div class="grid grid-4">
+          <div class="card">
+            <span class="tier-label">Round result</span>
+            <p class="tier-count"><span id="replay-result-status">40/40 PASS</span></p>
+            <p class="small"><span id="replay-result" class="status-ok">PASS — 40/40</span> · <span id="replay-timeout">5000 ms deadline</span></p>
+          </div>
+          <div class="card">
+            <span class="tier-label">Challenge counts</span>
+            <p class="tier-count"><span id="replay-passed">40</span> passed</p>
+            <p class="small"><span id="replay-failed">0</span> failed</p>
+          </div>
+          <div class="card">
+            <span class="tier-label">Recorded round time</span>
+            <p class="tier-count" id="replay-elapsed">10.25 ms</p>
+            <p class="small">D23 deadline: 5000 ms</p>
+          </div>
+          <div class="card">
+            <span class="tier-label">Payment instruction</span>
+            <p class="tier-count" id="replay-payout">$0.0315</p>
+            <p class="small"><span id="replay-payout-micro">31500 micro-USD</span> · min output $0.02</p>
+          </div>
+        </div>
+        <p class="small muted" id="replay-attestation">kind:2032 · passed 40 · round_passed true · replay_verified true</p>
+        <p class="small muted" id="replay-claim">kind:32031 · verified true</p>
+      </div>
+
+      <div class="card">
+        <h3>40-challenge replay table</h3>
+        <p class="small muted" id="replay-table-note">Synthetic local G3 passing replay: all 40 challenges PASS (40 passed, 0 failed).</p>
+        <div class="table-wrap replay-table-wrap">
+          <table>
+            <caption class="sr-only">40 challenges from the pinned round 100000 schedule with synthetic local replay outcomes</caption>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Kind</th>
+                <th scope="col">File</th>
+                <th scope="col">Piece</th>
+                <th scope="col">Block</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody id="replay-table-body">
+              <tr><td colspan="6" class="table-empty">Loading 40-challenge schedule from <code>./data/lazarus-g3.json</code>…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="g4-heading">
+      <div class="callout brass" id="g4">
+        <div class="tag-row">
+          <span class="tag brass" id="g4-status-chip">Pending W5/G4</span>
+          <span class="tag">G4 DEAD reconstruction</span>
+        </div>
+        <h2 id="g4-heading">G4 DEAD Reconstruction — Pending W5/G4</h2>
+        <p><strong>Status: Pending W5/G4.</strong> <code>tf-lazarus</code> (<code>D44</code> cloud-agnostic encrypted cold vault, restore, re-quorum) and <code>tf-rescue</code> (<code>BUD-07</code> adapter) are crate stubs on this branch and the W5 implementation is active. No cold-vault restore, staging-SSD reconstruction, <code>M12</code> wake-up SLA run, or re-quorum result is shown or claimed today.</p>
+        <p class="small muted">When W5 lands, this beat will show a <code>DEAD</code> fixture reconstructing from cold storage, verifying against <code>pieces_root</code>, exercising the 4 wake-up per slab-year SLA counter, and re-entering quorum.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <p class="callout warn">Enable JavaScript to load <code>./data/lazarus-g3.json</code> and interact with the synthetic pass/deletion replay toggle; the pinned vectors remain readable in the JSON file.</p>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>TreasureFace Field Guide · census baseline measured 2026-12-15 · 2,320 archives · 195.981 decimal TB · 0 open CLAIMs — pre-G5 census fixture.</p>
+      <p>Nothing in this repository is legal or financial advice. Funded redundancy targets are met, or the funding stops.</p>
+    </div>
+  </footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
