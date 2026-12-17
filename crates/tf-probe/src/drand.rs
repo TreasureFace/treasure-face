@@ -64,7 +64,7 @@ impl DrandBeacon {
         for (output, pair) in signature.iter_mut().zip(bytes.as_chunks::<2>().0) {
             let high = nibble(pair[0]).ok_or(DrandError::InvalidSignatureHex)?;
             let low = nibble(pair[1]).ok_or(DrandError::InvalidSignatureHex)?;
-            *output = (high << 4) | low;
+            *output = (high << 4) + low;
         }
         Ok(Self { round, signature })
     }

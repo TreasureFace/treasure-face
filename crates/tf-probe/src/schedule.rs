@@ -16,6 +16,7 @@ pub const MAX_ARCHIVE_MONTHLY_BYTES: u64 = 200_000_000;
 
 const SWEEP_CHALLENGES: usize = 32;
 const ROUND_CHALLENGES: usize = PROBES_PER_ROUND as usize;
+const MAX_DRAW_ATTEMPTS: usize = 8;
 
 /// One non-empty real piece eligible for probing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -67,6 +68,8 @@ pub enum ScheduleError {
     BudgetExceeded,
     /// The input file count does not fit in a `u32` file index.
     TooManyFiles,
+    /// The deterministic PRNG could not produce an accepted draw.
+    PrngRejectionExhausted,
 }
 
 impl fmt::Display for ScheduleError {
@@ -152,8 +155,8 @@ impl ScheduleState {
         let mut prng = CounterPrng::new(seed);
         let sweep_count = self.unswept.len().min(SWEEP_CHALLENGES);
         let mut challenges = Vec::with_capacity(ROUND_CHALLENGES);
-        self.draw_sweep(&mut prng, sweep_count, &mut challenges);
-        self.draw_spot(&mut prng, &mut challenges);
+        self.draw_sweep(&mut prng, sweep_count, &mut challenges)?;
+        self.draw_spot(&mut prng, &mut challenges)?;
         Ok(challenges)
     }
 
@@ -174,13 +177,13 @@ impl ScheduleState {
         prng: &mut CounterPrng,
         sweep_count: usize,
         challenges: &mut Vec<Challenge>,
-    ) {
+    ) -> Result<(), ScheduleError> {
         for position in 0..sweep_count {
             let remaining = self.unswept.len() - position;
-            let offset = prng.next_below(remaining as u64) as usize;
+            let offset = prng.next_below(remaining as u64)? as usize;
             self.unswept.swap(position, position + offset);
             let piece = self.unswept[position];
-            let block_index = prng.next_below(piece.real_blocks);
+            let block_index = prng.next_below(piece.real_blocks)?;
             let index = challenges.len() as u8;
             challenges.push(Challenge {
                 index,
@@ -193,13 +196,18 @@ impl ScheduleState {
         let tail = self.unswept.split_off(sweep_count);
         let selected = std::mem::replace(&mut self.unswept, tail);
         self.swept.extend(selected);
+        Ok(())
     }
 
-    fn draw_spot(&mut self, prng: &mut CounterPrng, challenges: &mut Vec<Challenge>) {
+    fn draw_spot(
+        &mut self,
+        prng: &mut CounterPrng,
+        challenges: &mut Vec<Challenge>,
+    ) -> Result<(), ScheduleError> {
         while challenges.len() < ROUND_CHALLENGES {
-            let slot = prng.next_below(self.swept.len() as u64) as usize;
+            let slot = prng.next_below(self.swept.len() as u64)? as usize;
             let piece = self.swept[slot];
-            let block_index = prng.next_below(piece.real_blocks);
+            let block_index = prng.next_below(piece.real_blocks)?;
             let index = challenges.len() as u8;
             challenges.push(Challenge {
                 index,
@@ -209,6 +217,7 @@ impl ScheduleState {
                 block_index,
             });
         }
+        Ok(())
     }
 }
 
@@ -310,14 +319,22 @@ impl CounterPrng {
         ])
     }
 
-    fn next_below(&mut self, bound: u64) -> u64 {
-        loop {
-            let value = self.next_u64();
-            if let Some(sample) = sample_below(value, bound) {
-                return sample;
-            }
+    fn next_below(&mut self, bound: u64) -> Result<u64, ScheduleError> {
+        bounded_below(|| self.next_u64(), bound)
+    }
+}
+
+fn bounded_below<F>(mut next: F, bound: u64) -> Result<u64, ScheduleError>
+where
+    F: FnMut() -> u64,
+{
+    for _ in 0..MAX_DRAW_ATTEMPTS {
+        let value = next();
+        if let Some(sample) = sample_below(value, bound) {
+            return Ok(sample);
         }
     }
+    Err(ScheduleError::PrngRejectionExhausted)
 }
 
 fn sample_below(value: u64, bound: u64) -> Option<u64> {
@@ -360,8 +377,8 @@ fn validate_piece_spec(piece: &PieceSpec, per_piece: u64) -> Result<(), Schedule
 mod tests {
     use super::{
         BudgetTracker, Challenge, ChallengeKind, CounterPrng, MAX_ARCHIVE_MONTHLY_BYTES, PieceSpec,
-        ScheduleError, ScheduleState, checked_file_index, hybrid_monthly_bytes, pieces_from_files,
-        sample_below,
+        ScheduleError, ScheduleState, bounded_below, checked_file_index, hybrid_monthly_bytes,
+        pieces_from_files, sample_below,
     };
     use proptest::prelude::*;
     use serde_json::Value;
@@ -628,6 +645,10 @@ mod tests {
         );
         assert_eq!(ScheduleError::BudgetExceeded.to_string(), "BudgetExceeded");
         assert_eq!(ScheduleError::TooManyFiles.to_string(), "TooManyFiles");
+        assert_eq!(
+            ScheduleError::PrngRejectionExhausted.to_string(),
+            "PrngRejectionExhausted"
+        );
         let _: &dyn std::error::Error = &ScheduleError::EmptyArchive;
     }
 
@@ -794,11 +815,24 @@ mod tests {
             assert_eq!(second.next_u64(), value);
         }
         let mut bound_one = CounterPrng::new(&[0_u8; 32]);
-        assert_eq!(bound_one.next_below(1), 0);
+        assert_eq!(bound_one.next_below(1), Ok(0));
         let mut bound_three = CounterPrng::new(&[0_u8; 32]);
-        assert_eq!(bound_three.next_below(3), expected[0] % 3);
+        assert_eq!(bound_three.next_below(3), Ok(expected[0] % 3));
         let _ = first.next_below(1);
         let _ = second.next_below(u64::MAX);
+        let values = [u64::MAX, u64::MAX, 0];
+        let mut cursor = 0_usize;
+        let accepted = bounded_below(
+            || {
+                let value = values[cursor.min(2)];
+                cursor += 1;
+                value
+            },
+            3,
+        );
+        assert_eq!(accepted, Ok(0));
+        let exhausted = bounded_below(|| u64::MAX, 3);
+        assert_eq!(exhausted, Err(ScheduleError::PrngRejectionExhausted));
     }
 
     #[test]
