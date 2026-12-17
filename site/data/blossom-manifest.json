@@ -1,0 +1,167 @@
+{
+  "schema": "treasureface.site.blossom-manifest.v1",
+  "root": "site",
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "app.js",
+      "bytes": 28183,
+      "sha256": "491edd9ed4ea762719709eee7004c8c2e8e7a4a09b6e64173f8f5b7e9aca72db"
+    },
+    {
+      "path": "assets/treasure-banner.jpg",
+      "bytes": 56024,
+      "sha256": "e4ef2354950fa17e945c6947c892d66616230718f25f4451533004eaa0977b21"
+    },
+    {
+      "path": "assets/treasure-face.jpg",
+      "bytes": 71338,
+      "sha256": "9f9aa79a61d086ec431935078b2e7cab38fc2e09de63ba69585e5ad2ab07ab0d"
+    },
+    {
+      "path": "calculator.js",
+      "bytes": 3716,
+      "sha256": "2464e721eeaf8951f6a96f06219974c7ba9ab4db9907c9739efa21cc6eaac4e9"
+    },
+    {
+      "path": "charter.html",
+      "bytes": 11201,
+      "sha256": "91546494d36f63c2c058634b4b6e81e8f72574a28377ee21029565b8e7c59588"
+    },
+    {
+      "path": "data/lazarus-g3.json",
+      "bytes": 18379,
+      "sha256": "e0891e498bb615b564437d3d41ff8e4f26902f271b67b463aaab644ded884097"
+    },
+    {
+      "path": "data/lenses.json",
+      "bytes": 7064,
+      "sha256": "58f43b9c1949b141b16cc157fe35708c9b5b30848a5b3faaa18b730c70b337b4"
+    },
+    {
+      "path": "data/shards/0.json",
+      "bytes": 28842,
+      "sha256": "f355607e4d3687bac233b335febc0bb7377f562869e887b165e8c83ee8266c5e"
+    },
+    {
+      "path": "data/shards/1.json",
+      "bytes": 38783,
+      "sha256": "e89b43755a7ca9dc9d98336ad360bb777150687a9bb6042f6cdfcf26ea878952"
+    },
+    {
+      "path": "data/shards/2.json",
+      "bytes": 27558,
+      "sha256": "43ac2d354744a0778b0f9965e000449f6185c81fe80217f21f48c7cc7033365e"
+    },
+    {
+      "path": "data/shards/3.json",
+      "bytes": 34997,
+      "sha256": "1af9240d8dac145393b237f7e69b7289a59d50936e677aeec4e39cf62ab0f422"
+    },
+    {
+      "path": "data/shards/4.json",
+      "bytes": 31074,
+      "sha256": "e9bc2f4e05980899b1fd06e11e0b1ad0aa5eb366ef11a52fdb83dee9d8d70f28"
+    },
+    {
+      "path": "data/shards/5.json",
+      "bytes": 38927,
+      "sha256": "b831477e46cc8707e392841a9fe7d11b80b19498aa95c3725665118d2444c490"
+    },
+    {
+      "path": "data/shards/6.json",
+      "bytes": 36265,
+      "sha256": "8b7f2662229db22f60661868cfd689e885a3517e9499b2827e86172353498a17"
+    },
+    {
+      "path": "data/shards/7.json",
+      "bytes": 32103,
+      "sha256": "a92aaf0f6d03be4f3557185e76fba7f5869cb5c1a4d2c0f8b0420b50513b69d2"
+    },
+    {
+      "path": "data/shards/8.json",
+      "bytes": 30439,
+      "sha256": "21e4f493b1ed96a31f885b2c4c81a61e61845340de6a5a3c68820b3b5fca6b62"
+    },
+    {
+      "path": "data/shards/9.json",
+      "bytes": 33854,
+      "sha256": "4b6b3923c1accf14343d684cefb64527ebf77c2ff25d95ef468daaadce13fa39"
+    },
+    {
+      "path": "data/shards/a.json",
+      "bytes": 32323,
+      "sha256": "a8ec6aa84899ee7f887f2c8a6f1a7492769e42f595ba35055a9fb9207e2c8258"
+    },
+    {
+      "path": "data/shards/b.json",
+      "bytes": 31924,
+      "sha256": "a07e22319bbfd27a92269d10a6434e5c0531ec004426f550e3d560dc470aff0d"
+    },
+    {
+      "path": "data/shards/c.json",
+      "bytes": 30528,
+      "sha256": "316d9a1778824848fa39819390ccc772fee702a61a5b23d1723497dfae240984"
+    },
+    {
+      "path": "data/shards/d.json",
+      "bytes": 30394,
+      "sha256": "12f1e570cde5cba8d31bc243bca52c1fb10fabee9b2cdde43d7ea695c9350c79"
+    },
+    {
+      "path": "data/shards/e.json",
+      "bytes": 35866,
+      "sha256": "7c6f9895abf5a00876d6e25bb7d3a6780c9dbcbcbe8894d686198761786ea075"
+    },
+    {
+      "path": "data/shards/f.json",
+      "bytes": 37176,
+      "sha256": "394ebe22a5d0a7a0754f80cac16b7f80d5c3ef7933508adb76bd526e5772406c"
+    },
+    {
+      "path": "data/shards/v1-only.json",
+      "bytes": 3865,
+      "sha256": "d2f50868e412e91afe4201b23ce08e92155fede7e7b233ffaa0ef650d4546f9c"
+    },
+    {
+      "path": "data/summary.json",
+      "bytes": 5176,
+      "sha256": "1e646fb2ef6be909b378cb919c4e0faaa831663eb9a6c60f802d88071f8fa22e"
+    },
+    {
+      "path": "index.html",
+      "bytes": 15042,
+      "sha256": "1d58f64b7deeaea47efd1ee4acbdd5e678337690439cfb24cc9d3c9bb27b9cfe"
+    },
+    {
+      "path": "lazarus.html",
+      "bytes": 10076,
+      "sha256": "93d68d91a6279ed50f2360bd265d081d8264aaf435ed6841cdf95ed6cc2838e0"
+    },
+    {
+      "path": "lenses.html",
+      "bytes": 4543,
+      "sha256": "8b4a77d96ea25ecf3806c757e229a61bcb828924acfccda69353cb08d0be7a25"
+    },
+    {
+      "path": "nsyte.json",
+      "bytes": 372,
+      "sha256": "c37d3fd286f41c3a9010f9a9a5d33070be894c9cfc9996096c02b07f7bdde3e8"
+    },
+    {
+      "path": "operators.html",
+      "bytes": 12295,
+      "sha256": "ad136f5090574ba9118e9440842716ab9cc01f3178fd2af4d55884959338e94d"
+    },
+    {
+      "path": "sponsor.html",
+      "bytes": 15061,
+      "sha256": "df6f15cf8df86e5ca24f08020bf72392797a991cf8f1d050aad0acdcfe5b531b"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 15305,
+      "sha256": "9be06ab017fa76af4f29be09a19705a34e7fbaeaadc22e32a9243af1a895aa27"
+    }
+  ]
+}

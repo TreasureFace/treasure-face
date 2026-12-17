@@ -1,0 +1,11 @@
+{
+  "schema": "treasureface.site.nsyte-config.v1",
+  "published": false,
+  "pubkey": null,
+  "root": "site",
+  "entry": "index.html",
+  "manifest": "data/blossom-manifest.json",
+  "relays": [],
+  "blossom_servers": [],
+  "hard_gate_rule_3_notice": "Live Nostr/Blossom publishing is blocked until D33 named maintainer posture and D43 NIP kind registration are complete."
+}
