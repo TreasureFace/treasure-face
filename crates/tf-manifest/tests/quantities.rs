@@ -541,7 +541,7 @@ fn every_vector_json_parses_and_declares_a_known_schema() -> TestResult {
     let mut files = Vec::new();
     collect_files(&root, "json", &mut files)?;
     files.sort();
-    assert_eq!(files.len(), 13);
+    assert_eq!(files.len(), 14);
 
     let expected_schemas: BTreeSet<String> = [
         "treasureface.gguf-m11.manifest.v1",
@@ -554,6 +554,7 @@ fn every_vector_json_parses_and_declares_a_known_schema() -> TestResult {
         "treasureface.wire.drand-seed-input.v1",
         "treasureface.wire.ladder-transitions.v1",
         "treasureface.wire.parity-sidecar.v1",
+        "treasureface.wire.probe-schedule.v1",
     ]
     .into_iter()
     .map(str::to_string)

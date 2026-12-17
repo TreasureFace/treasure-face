@@ -474,6 +474,12 @@ dependencies = [
 [[package]]
 name = "tf-probe"
 version = "0.0.1"
+dependencies = [
+ "proptest",
+ "serde_json",
+ "sha2",
+ "tf-manifest",
+]
 
 [[package]]
 name = "tf-rescue"
