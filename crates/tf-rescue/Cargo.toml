@@ -7,12 +7,17 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 publish.workspace = true
-description = "Blossom blob addressing and verification against TreasureFace file and parity commitments."
+description = "Verified Blossom downloads with optional operator-authorized BUD-07 retries."
 
 [lints]
 workspace = true
 
 [dependencies]
+base64 = "0.22"
+bech32 = "0.11"
+ciborium = "0.2"
+http = "1"
+k256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 sha2 = "0.10"
 tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
 
