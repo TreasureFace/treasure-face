@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TreasureFace storage CLAIM offer (kind:32031)",
+  "description": "NIP-01 event schema for a signature-verified addressable TreasureFace CLAIM offer. Pinned wire fixtures are synthetic and use zero signature placeholders.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "pubkey",
+    "created_at",
+    "kind",
+    "tags",
+    "content",
+    "sig"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Canonical NIP-01 event id (SHA-256 of serialized [0,pubkey,created_at,kind,tags,content])."
+    },
+    "pubkey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex x-only public key of the event author."
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "const": 32031
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "d"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}:(?:0|[1-9][0-9]*):(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "archive"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "superblock"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "shard"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "piece_range"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)-(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "commitment_root"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "payout"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:monero:\\S+|lno1\\S+|lightning:lno1\\S+)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "rate_accepted"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!(?:0+(?:\\.0+)?)$)(?:0|[1-9][0-9]*)(?:\\.[0-9]{1,6})?$",
+                "description": "Positive decimal micro-USD per decimal TB-month with up to six fractional digits; zero is rejected."
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "funded_through_round"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "t"
+              },
+              {
+                "const": "claim"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      ]
+    },
+    "content": {
+      "type": "string",
+      "const": ""
+    },
+    "sig": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$",
+      "description": "Lowercase hex BIP-340 Schnorr signature over the 32-byte event id; all-zero placeholders occur only in synthetic wire vectors."
+    }
+  },
+  "$defs": {
+    "content": {
+      "type": "string",
+      "const": ""
+    }
+  }
+}
