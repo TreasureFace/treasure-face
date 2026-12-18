@@ -217,6 +217,18 @@ impl Archive {
         len: usize,
     ) -> io::Result<Vec<u8>> {
         check_range(len)?;
+        self.read_span(store, key, offset, len)
+    }
+
+    // Callers bound the allocation to one public range or one validated piece.
+    // Walk each intersecting authenticated frame once, even for unaligned pieces.
+    pub(crate) fn read_span(
+        &self,
+        store: &dyn ColdStore,
+        key: &[u8; 32],
+        offset: u64,
+        len: usize,
+    ) -> io::Result<Vec<u8>> {
         let end = offset
             .checked_add(len as u64)
             .filter(|&n| n <= self.bytes)

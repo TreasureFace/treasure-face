@@ -93,13 +93,28 @@ impl Piece {
         self.length
     }
 
+    /// Returns the validated tree commitment for a cold block proof.
+    #[must_use]
+    pub fn proof_target(self) -> ProofTarget {
+        self.target
+    }
+
+    /// Checks an exact file slice or full parity payload against its commitment.
+    /// Use [`Self::verify`] for Blossom responses, which also require an address.
+    ///
+    /// # Errors
+    /// Rejects an incorrect length or a mismatched Merkle commitment.
+    pub fn verify_content(self, bytes: &[u8]) -> Result<(), BlobError> {
+        self.check_length(bytes)?;
+        self.check_root(bytes)
+    }
+
     /// Computes the flat sidecar address of a payload after checking its commitment.
     ///
     /// # Errors
     /// Rejects truncated, extended, or incorrectly committed bytes.
     pub fn blob_hash(self, bytes: &[u8]) -> Result<BlobHash, BlobError> {
-        self.check_length(bytes)?;
-        self.check_root(bytes)?;
+        self.verify_content(bytes)?;
         Ok(BlobHash::digest(bytes))
     }
 

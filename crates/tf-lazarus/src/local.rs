@@ -61,7 +61,15 @@ impl ColdStore for LocalStore {
                 path.display().to_string(),
             ));
         }
-        let mut file = File::open(&path).map_err(at_path)?;
+        let mut options = File::options();
+        options.read(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            // The final entry may have changed since the metadata check.
+            options.custom_flags(libc::O_NOFOLLOW);
+        }
+        let mut file = options.open(&path).map_err(at_path)?;
         file.seek(SeekFrom::Start(offset)).map_err(at_path)?;
         file.read_exact(out).map_err(at_path)
     }

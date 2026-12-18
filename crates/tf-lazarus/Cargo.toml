@@ -7,7 +7,7 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 publish.workspace = true
-description = "Encrypted cold storage and bounded staging reads."
+description = "Encrypted cold storage, verified recovery and possession checks."
 
 [lints]
 workspace = true
@@ -17,6 +17,12 @@ chacha20poly1305 = { version = "0.11", default-features = false, features = ["al
 getrandom = "0.4"
 sha2 = "0.10"
 tempfile = "3"
+tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
+tf-rescue = { version = "0.0.1", path = "../tf-rescue" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [dev-dependencies]
 proptest = "1"
+tf-scanner = { version = "0.0.1", path = "../tf-scanner" }
