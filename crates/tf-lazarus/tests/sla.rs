@@ -101,12 +101,11 @@ fn only_a_verified_restore_consumes_duty_and_retries_cannot_charge_twice() -> Te
     let err = sla.wake(YEAR, Duration::ZERO, allowed(), Excess::Pending, || {
         restore(&[9; 32])
     });
-    assert_eq!(
-        err.err().map(|e| e.kind()),
-        Some(io::ErrorKind::InvalidData)
-    );
+    let failure = err.err().ok_or("wrong key accepted")?.kind();
+    assert_eq!(failure, io::ErrorKind::InvalidData);
     assert_eq!(sla.included_used(), 0);
     assert_eq!(sla.window(), Window::Idle);
+    let after_failure = sla.clone();
     let Wake::Included(staged) =
         sla.wake(YEAR, DAY, allowed(), Excess::Funded, || restore(&key))?
     else {
@@ -119,6 +118,26 @@ fn only_a_verified_restore_consumes_duty_and_retries_cannot_charge_twice() -> Te
         Wake::Active
     );
     assert_eq!(sla.included_used(), 1);
+    assert_eq!(sla.observe(DAY * 2..DAY * 8, 3)?, Window::Serving);
+
+    // Rebuild the same history from the recorded outcomes, without opening the vault.
+    let mut replay = slab();
+    let failed = replay.wake::<()>(YEAR, Duration::ZERO, allowed(), Excess::Pending, || {
+        Err(failure.into())
+    });
+    assert_eq!(failed.err().map(|e| e.kind()), Some(failure));
+    assert_eq!(replay, after_failure);
+    assert_eq!(
+        replay.wake(YEAR, DAY, allowed(), Excess::Funded, || Ok(()))?,
+        Wake::Included(())
+    );
+    assert_eq!(
+        replay.wake(YEAR, DAY * 2, allowed(), Excess::Decline, unexpected)?,
+        Wake::Active
+    );
+    assert_eq!(replay.observe(DAY * 2..DAY * 8, 3)?, Window::Serving);
+    assert_eq!(replay, sla);
+    assert_eq!(replay.observe(DAY * 8..DAY * 9, 3)?, Window::Idle);
     assert_eq!(std::fs::read_dir(dir.path())?.count(), 1);
     Ok(())
 }
@@ -298,7 +317,12 @@ proptest! {
         } else {
             Window::Serving
         };
+        let mut forecast = sla.clone();
+        prop_assert_eq!(forecast.observe(middle..Duration::MAX, u64::MAX)?, expected);
+        prop_assert_ne!(&sla, &forecast);
+        prop_assert_eq!(sla.window(), Window::Serving);
         prop_assert_eq!(sla.observe(middle..Duration::MAX, u64::MAX)?, expected);
+        prop_assert_eq!(sla, forecast);
     }
 
     #[test]

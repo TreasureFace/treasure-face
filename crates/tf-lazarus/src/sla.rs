@@ -60,11 +60,18 @@ pub enum Wake<T> {
 
 /// One slab's in-memory wake history on a monotonic clock.
 ///
-/// Keep separate histories per custodian and slab. Supply monotonically
-/// increasing contract-year identifiers at renewal. A new year refreshes
-/// the allowance without interrupting service. The caller retains the
-/// history across requests and owns durable accounting across restarts.
-#[derive(Debug)]
+/// Keep one authoritative history per custodian and slab. A clone can be
+/// advanced independently for simulations. Supply increasing contract-year
+/// identifiers at renewal to refresh the allowance without interrupting service.
+///
+/// To resume after a restart, persist the original year and target plus an
+/// ordered log of [`Self::wake`] and [`Self::observe`] inputs. Retain the
+/// scanner evidence needed to reproduce each decision, including blocked
+/// scans, and each staging outcome, including failures. Replay the log from
+/// [`Self::new`] on the same time axis, returning recorded outcomes from the
+/// callback without repeating staging or other side effects. Leave any
+/// unverified downtime as a gap in service coverage.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WakeSla {
     year: u64,
     used: u8,
