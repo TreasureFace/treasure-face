@@ -5,21 +5,29 @@
 //! [`Archive`] index and a dedicated random 32-byte key outside the stores.
 //! The key, provider attestations and index persistence belong to the operator.
 //! The drivers handle ciphertext only. There is no live swarm serving path.
-//! A staging caller must still verify restored bytes against the manifest.
+//! [`Archive::restore_replica`] reads a whole replica. [`restore`] reconstructs
+//! coded stripes against witnessed parity roots. Both check staged files against
+//! an authenticated manifest. [`ColdPiece`] verifies a requested block using a
+//! precomputed branch. No operation initiates an automatic wake.
 //!
 //! This is a private vault layout, independent of torrent and sidecar identities.
 mod archive;
 mod chunk;
 mod local;
 mod memory;
+mod piece;
 mod placement;
+mod restore;
 mod store;
+mod stripe;
 
 pub use archive::{Archive, CHUNK_BYTES};
 pub use chunk::Chunk;
 pub use local::LocalStore;
 pub use memory::{Backend, MemoryStore};
+pub use piece::ColdPiece;
 pub use placement::{Placement, Posture, Replica};
+pub use restore::restore;
 pub use store::{ColdStore, RANGE_BYTES};
 
 /// Crate version compiled from the workspace manifest.

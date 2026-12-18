@@ -36,7 +36,7 @@ impl fmt::Display for BlobError {
             Self::AddressMismatch(hash) => {
                 write!(f, "Blossom digest mismatch for /{hash}")
             }
-            _ => write!(f, "Blossom piece rejected ({self:?})"),
+            _ => write!(f, "piece rejected ({self:?})"),
         }
     }
 }

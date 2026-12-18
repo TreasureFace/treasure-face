@@ -24,6 +24,13 @@ path = "../crates/tf-probe"
 path = "../crates/tf-lazarus"
 
 [[bin]]
+name = "cold_proof"
+path = "fuzz_targets/cold_proof.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "cold_range"
 path = "fuzz_targets/cold_range.rs"
 test = false
