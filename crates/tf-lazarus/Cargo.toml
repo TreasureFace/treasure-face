@@ -19,10 +19,10 @@ sha2 = "0.10"
 tempfile = "3"
 tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
 tf-rescue = { version = "0.0.1", path = "../tf-rescue" }
+tf-scanner = { version = "0.0.1", path = "../tf-scanner" }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
 [dev-dependencies]
 proptest = "1"
-tf-scanner = { version = "0.0.1", path = "../tf-scanner" }
