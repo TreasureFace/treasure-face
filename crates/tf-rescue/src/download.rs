@@ -6,30 +6,67 @@
 //!
 //! The supported profile uses one header per method, at most 8 KiB each.
 //! It accepts priced BOLT-11 invoices and in-band NUT-24 requests with
-//! explicit HTTPS mints. Out-of-band transports and locking conditions are
-//! rejected. Cashu checking covers the envelope, mint, unit and proof sum.
+//! explicit HTTPS mints. Out-of-band transports, locking conditions and
+//! mint melt-method restrictions are rejected. Cashu checking covers the
+//! envelope, mint, unit and gross proof sum.
 //! Only the wallet and mint can establish spendability.
 //! See [BUD-07](https://github.com/hzrd149/blossom/blob/master/buds/07.md).
 
 use crate::{BlobHash, Piece, cashu, lightning};
-use http::{HeaderMap, HeaderValue, Request, Response, StatusCode, Uri, uri::Authority};
+use bech32::Checksum;
+use http::{HeaderMap, HeaderValue, StatusCode, Uri};
 use sha2::{Digest, Sha256, digest::Output};
 use std::{
+    fmt,
     io::{self, ErrorKind, Read},
     time::Duration,
 };
+
+/// HTTP types for implementing the caller's transport.
+pub use http::{Request, Response, uri::Authority};
 
 const LIGHTNING: &str = "x-lightning";
 const CASHU: &str = "x-cashu";
 const LIMIT: usize = 8192;
 
+// BOLT-11 limits each tagged field to 1023 words. Accept complete messages
+// up to our header limit while preserving the Bech32/Bech32m checksums.
+pub(crate) struct HeaderEncoding<C>(std::marker::PhantomData<C>);
+
+impl<C: Checksum> Checksum for HeaderEncoding<C> {
+    type MidstateRepr = C::MidstateRepr;
+    const CODE_LENGTH: usize = LIMIT;
+    const CHECKSUM_LENGTH: usize = C::CHECKSUM_LENGTH;
+    const GENERATOR_SH: [Self::MidstateRepr; 5] = C::GENERATOR_SH;
+    const TARGET_RESIDUE: Self::MidstateRepr = C::TARGET_RESIDUE;
+}
+
 /// Validated in-band offers from one server for one GET. Pass the original
 /// encoded values to a trusted wallet for final validation and approval.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Offers<'a> {
+    lightning: Option<&'a str>,
+    cashu: Option<&'a str>,
+}
+
+impl<'a> Offers<'a> {
     /// Signed BOLT-11 invoice.
-    pub lightning: Option<&'a str>,
+    #[must_use]
+    pub fn lightning(self) -> Option<&'a str> {
+        self.lightning
+    }
+
     /// NUT-24 payment request (creqA or Bech32m creqB).
-    pub cashu: Option<&'a str>,
+    #[must_use]
+    pub fn cashu(self) -> Option<&'a str> {
+        self.cashu
+    }
+}
+
+impl fmt::Debug for Offers<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Offers([redacted])")
+    }
 }
 
 /// Operator-supplied bearer material. Keep it out of logs.
@@ -41,6 +78,18 @@ pub enum Proof {
     Cashu(String),
 }
 
+impl fmt::Debug for Proof {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Proof([redacted])")
+    }
+}
+
+pub(crate) fn valid_authority(server: &Authority) -> bool {
+    !server.as_str().contains('@')
+        && !server.host().is_empty()
+        && (server.as_str() == server.host() || server.port_u16().is_some())
+}
+
 /// Downloads a complete piece from the given HTTPS authority.
 ///
 /// Supply the witnessed flat address, the independent commitment, and the
@@ -49,9 +98,14 @@ pub enum Proof {
 /// sensitive headers out of diagnostics. It receives only GET requests.
 ///
 /// A valid 402 invokes `authorize` once. The operator's wallet must validate
-/// the original request, including payee, network, amount, features, expiry
-/// at payment time and mint policy. Return `None` to decline. A payment can
-/// be lost if the server fails to deliver. Never retry automatically.
+/// the original request, including payee, network, amount, description hash,
+/// features, expiry at payment time, mint policy and net amount after input
+/// fees. Return `None` to decline. A payment can be lost if the server fails
+/// to deliver. Never retry automatically.
+///
+/// An HTTP 400 after payment signals a rejected proof. To provide further
+/// feedback, the transport can inspect `X-Reason` before returning a response.
+/// Treat it as untrusted and potentially secret. Errors report only the status.
 ///
 /// # Errors
 /// Returns transport or read errors, refusal, invalid challenge or proof,
@@ -64,7 +118,7 @@ pub fn fetch<R: Read>(
     mut send: impl FnMut(Request<()>) -> io::Result<Response<R>>,
     authorize: impl FnOnce(Offers<'_>) -> Option<Proof>,
 ) -> io::Result<Vec<u8>> {
-    if server.as_str().contains('@') || server.host().is_empty() {
+    if !valid_authority(server) {
         return Err(io::Error::new(
             ErrorKind::InvalidInput,
             "invalid Blossom authority",
@@ -122,7 +176,7 @@ fn offer<'a>(headers: &'a HeaderMap, name: &str) -> io::Result<Option<&'a str>> 
     value
         .to_str()
         .map(Some)
-        .map_err(|_| invalid("non-ASCII BUD-07 offer"))
+        .map_err(|e| io::Error::new(ErrorKind::InvalidData, e))
 }
 
 fn payment(

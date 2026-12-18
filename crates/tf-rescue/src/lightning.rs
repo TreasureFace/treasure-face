@@ -1,12 +1,13 @@
 //! BOLT-11 envelope checks for a priced GET. Routing and feature negotiation
 //! stay with the wallet. Return only the hash needed to bind the retry.
+use crate::download::HeaderEncoding;
 use bech32::{Bech32, ByteIterExt, Fe32, Fe32IterExt, primitives::decode::CheckedHrpstring};
 use k256::ecdsa::{RecoveryId, Signature, VerifyingKey, signature::hazmat::PrehashVerifier};
 use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, time::Duration};
 
 pub(crate) fn payment_hash(invoice: &str, now: Duration) -> Option<[u8; 32]> {
-    let checked = CheckedHrpstring::new::<Bech32>(invoice).ok()?;
+    let checked = CheckedHrpstring::new::<HeaderEncoding<Bech32>>(invoice).ok()?;
     let hrp = checked.hrp().as_str().to_ascii_lowercase();
     price(&hrp)?;
     let words = checked

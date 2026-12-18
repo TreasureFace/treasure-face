@@ -183,9 +183,12 @@ fn choose_one_offer_retry_once_and_redact() -> Test {
             delivered()?,
             NOW + Duration::from_secs(59),
             |offers| {
-                assert_eq!(offers.lightning, Some(invoice.as_str()));
-                assert_eq!(offers.cashu, Some(request.as_str()));
-                Some(Proof::Lightning([0xab; 32]))
+                assert_eq!(offers.lightning(), Some(invoice.as_str()));
+                assert_eq!(offers.cashu(), Some(request.as_str()));
+                assert_eq!(format!("{offers:?}"), "Offers([redacted])");
+                let proof = Proof::Lightning([0xab; 32]);
+                assert_eq!(format!("{proof:?}"), "Proof([redacted])");
+                Some(proof)
             },
         )?;
         assert_eq!(body?, DATA);
@@ -218,8 +221,10 @@ fn nut24_in_band_both_request_encodings() -> Test {
         let proof = token(MINT, "sat", 8)?;
         let first = challenge(&[(CASH, &offer), (LN, INVOICE)])?;
         let (body, calls) = exchange(first, delivered()?, NOW, |q| {
-            assert_eq!(q.cashu, Some(offer.as_str()));
-            Some(Proof::Cashu(proof.clone()))
+            assert_eq!(q.cashu(), Some(offer.as_str()));
+            let payment = Proof::Cashu(proof.clone());
+            assert_eq!(format!("{payment:?}"), "Proof([redacted])");
+            Some(payment)
         })?;
         assert_eq!(body?, DATA);
         let paid = calls.last().ok_or("missing retry")?;
@@ -333,18 +338,23 @@ fn both_commitments_and_the_exact_length_survive_a_paid_retry() -> Test {
 proptest! {
     #[test]
     fn arbitrary_amounts_require_matching_unit_mint_and_sufficient_value(
-        amount in 1u64..=u64::MAX, paid in 1u64..=u64::MAX, other_mint in any::<bool>(), other_unit in any::<bool>()
-    ){
-        let fail = |err:Box<dyn std::error::Error>| TestCaseError::fail(err.to_string());
+        amount in 1u64..=u64::MAX,
+        paid in 1u64..=u64::MAX,
+        other_mint in any::<bool>(),
+        other_unit in any::<bool>(),
+    ) {
+        let fail = |err: Box<dyn std::error::Error>| TestCaseError::fail(err.to_string());
         let req = quote(amount).map_err(fail)?;
         let mint = if other_mint { "https://other.test" } else { MINT };
         let unit = if other_unit { "usd" } else { "sat" };
         let proof = token(mint, unit, paid).map_err(fail)?;
-        let first = challenge(&[(CASH,&req)]).map_err(fail)?;
-        let (result,calls) = exchange(first, delivered().map_err(fail)?, NOW, |_| Some(Proof::Cashu(proof))).map_err(fail)?;
-        let expected=!other_mint && !other_unit && paid>=amount;
-        prop_assert_eq!(result.is_ok(),expected);
-        prop_assert_eq!(calls.len(),if expected{2}else{1});
+        let first = challenge(&[(CASH, &req)]).map_err(fail)?;
+        let (result, calls) = exchange(first, delivered().map_err(fail)?, NOW, |_| {
+            Some(Proof::Cashu(proof))
+        }).map_err(fail)?;
+        let expected = !other_mint && !other_unit && paid >= amount;
+        prop_assert_eq!(result.is_ok(), expected);
+        prop_assert_eq!(calls.len(), if expected { 2 } else { 1 });
     }
 }
 
@@ -380,6 +390,9 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         "https://bad mint",
         "https://mint.test/",
         "https://mint.test?secret",
+        "https://mint.test:xyz",
+        "https://mint.test:65536",
+        "https://mint.test:",
     ] {
         rejected(
             &[(CASH, &creqb(&[base[0], base[1], (5, mint.as_bytes())])?)],
@@ -435,19 +448,26 @@ fn cashu_rejects_duplicate_proofs_overflow_and_trailing_bytes() -> Test {
 #[test]
 fn credentials_stay_out_of_urls_and_streams_are_bounded() -> Test {
     let (piece, address) = fixture()?;
-    let invalid = "user@blossom.test".parse::<Authority>()?;
-    let error = fetch(
-        &invalid,
-        piece,
-        address,
-        NOW,
-        |_| -> io::Result<Reply> { panic!("untrusted endpoint") },
-        no_wallet,
-    );
-    assert_eq!(
-        error.err().map(|e| e.kind()),
-        Some(io::ErrorKind::InvalidInput)
-    );
+    for endpoint in [
+        "user@blossom.test",
+        "blossom.test:99999",
+        "blossom.test:xyz",
+        "blossom.test:",
+    ] {
+        let invalid = endpoint.parse::<Authority>()?;
+        let error = fetch(
+            &invalid,
+            piece,
+            address,
+            NOW,
+            |_| -> io::Result<Reply> { panic!("untrusted endpoint") },
+            no_wallet,
+        );
+        assert_eq!(
+            error.err().map(|e| e.kind()),
+            Some(io::ErrorKind::InvalidInput)
+        );
+    }
     let mut body = Cursor::new(vec![0; 4096]);
     let mut stream = Some(&mut body);
     let result = fetch(
@@ -532,12 +552,14 @@ fn invoice_with_hashed_description() -> Test {
 
 proptest! {
     #[test]
-    fn arbitrary_preimages_cannot_unlock_different_invoices(preimage in any::<[u8;32]>()){
-        let fail = |err:Box<dyn std::error::Error>| TestCaseError::fail(err.to_string());
-        let first=challenge(&[(LN,NAMED)]).map_err(fail)?;
-        let (result,calls)=exchange(first,delivered().map_err(fail)?,NOW,|_|Some(Proof::Lightning(preimage))).map_err(fail)?;
-        prop_assert_eq!(result.is_ok(),preimage==[0xab;32]);
-        prop_assert_eq!(calls.len(),if preimage==[0xab;32]{2}else{1});
+    fn arbitrary_preimages_cannot_unlock_different_invoices(preimage in any::<[u8; 32]>()) {
+        let fail = |err: Box<dyn std::error::Error>| TestCaseError::fail(err.to_string());
+        let first = challenge(&[(LN, NAMED)]).map_err(fail)?;
+        let (result, calls) = exchange(first, delivered().map_err(fail)?, NOW, |_| {
+            Some(Proof::Lightning(preimage))
+        }).map_err(fail)?;
+        prop_assert_eq!(result.is_ok(), preimage == [0xab; 32]);
+        prop_assert_eq!(calls.len(), if preimage == [0xab; 32] { 2 } else { 1 });
     }
 }
 
@@ -591,7 +613,10 @@ fn unknown_request_extensions_preserve_the_quote() -> Test {
         (1, b"id"),
         (2, &1u64.to_be_bytes()),
         (3, &[0]),
+        (4, &[1]),
         (5, MINT.as_bytes()),
+        (6, b"description"),
+        (9, &[0]),
         (254, b"a"),
         (254, b"b"),
     ])?;
@@ -601,5 +626,103 @@ fn unknown_request_extensions_preserve_the_quote() -> Test {
     })?;
     assert_eq!(result?, DATA);
     assert_eq!(calls.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn signed_long_description_fits_the_header_limit() -> Test {
+    // lightning-invoice 0.34.9, a 600-byte description of repeated 'b',
+    // explicit payee, testnet, expiry 60 seconds, same preimage as NAMED.
+    let invoice = format!(
+        "lntb10u1pj48ugqd7q{}pp5ngkm9c3lz5zv6ptxqe2n4szfchn3368ee6fr8pmd7xn6rqs6lzzssp5q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs2pg9q5zs9qrsgqcqpjnp4qft7kd3c7505m3wg6knnyj68m7v7s9k0e3d4avfyt0yvnqpfl8n8gxqzpuuum7lzh8p322rf7wqrj9kgjexapph2azenjtrc0kdywe6xl9k5trj637ac5v8gauwe2kjjfg0d2p8xqzfj59nmv6y3dph84pmraeyzgq09u9xn",
+        "vf3xycnz".repeat(120)
+    );
+    let first = challenge(&[(LN, &invoice)])?;
+    let (body, calls) = exchange(first, delivered()?, NOW, |_| {
+        Some(Proof::Lightning([0xab; 32]))
+    })?;
+    assert_eq!(body?, DATA);
+    assert_eq!(calls.len(), 2);
+    rejected(&[(LN, &invoice)], NOW + Duration::from_secs(60))
+}
+
+#[test]
+fn unsupported_method_constraints_and_invalid_metadata_never_prompt() -> Test {
+    let amount = 1u64.to_be_bytes();
+    let method = b"\x01\x00\x06bolt11";
+    let repeated = method.repeat(2);
+    for extra in [
+        (10, repeated.as_slice()),
+        (10, method.as_slice()),
+        (4, &[2]),
+        (9, &[]),
+        (1, &[0xff]),
+        (6, &[0xff]),
+    ] {
+        let offer = creqb(&[(2, &amount), (3, &[0]), (5, MINT.as_bytes()), extra])?;
+        rejected(&[(CASH, &offer)], NOW)?;
+    }
+    for invalid in [
+        cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"sm"=>[{"mn"=>"bolt11"}]})?,
+        cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"s"=>0})?,
+        cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"d"=>false})?,
+        cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"mp"=>"false"})?,
+        cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"i"=>[]})?,
+    ] {
+        rejected(&[(CASH, &cbor("creqA", invalid)?)], NOW)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn invalid_header_encoding_preserves_a_safe_cause() -> Test {
+    let first = Response::builder()
+        .status(402)
+        .header(LN, &b"secret\xff"[..])
+        .body(Cursor::new(vec![]))?;
+    let (result, calls) = exchange(first, delivered()?, NOW, no_wallet)?;
+    let error = result.err().ok_or("bad header delivered")?;
+    assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    assert!(
+        error
+            .get_ref()
+            .is_some_and(|e| e.is::<http::header::ToStrError>())
+    );
+    assert!(!format!("{error:?}").contains("secret"));
+    assert_eq!(calls.len(), 1);
+    Ok(())
+}
+
+#[test]
+fn long_bech32m_request_and_cbor_metadata_preserve_in_band_terms() -> Test {
+    use bech32::{ByteIterExt, Fe32IterExt};
+    let mut fields = vec![2, 0, 8];
+    fields.extend(1u64.to_be_bytes());
+    fields.extend([3, 0, 1, 0, 5, 0, u8::try_from(MINT.len())?]);
+    fields.extend(MINT.bytes());
+    fields.extend([6, 2, 128]);
+    fields.extend([b'a'; 640]);
+    let request: String = fields
+        .into_iter()
+        .bytes_to_fes()
+        .with_checksum::<Bech32m>(&Hrp::parse("creqb")?)
+        .chars()
+        .collect();
+    assert!(request.len() > 1023);
+    let a = cbor(
+        "creqA",
+        cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"i"=>"order","s"=>true,"mp"=>false,"d"=>"test"})?,
+    )?;
+    for q in [request, a] {
+        let payment = token(MINT, "sat", 1)?;
+        let first = challenge(&[(CASH, &q)])?;
+        let (body, calls) = exchange(first, delivered()?, NOW, |offers| {
+            assert_eq!(offers.lightning(), None);
+            assert_eq!(offers.cashu(), Some(q.as_str()));
+            Some(Proof::Cashu(payment))
+        })?;
+        assert_eq!(body?, DATA);
+        assert_eq!(calls.len(), 2);
+    }
     Ok(())
 }

@@ -1,5 +1,6 @@
 //! In-band NUT-24 terms and NUT-00 token envelopes. Only the wallet and
 //! mint can attest spendability. Never dereference a server-provided URL.
+use crate::download::{HeaderEncoding, valid_authority};
 use base64::{
     Engine,
     engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD},
@@ -33,11 +34,12 @@ impl Terms {
 
     fn from_cbor(value: &Value) -> Option<Self> {
         let fields = map(value)?;
-        // Reject out-of-band transports and locks we cannot enforce.
-        if fields
-            .keys()
-            .any(|k| matches!(*k, "t" | "nut10" | "nutroot"))
-        {
+        if !fields.iter().all(|(&key, value)| match key {
+            "t" | "nut10" | "nutroot" | "sm" => false,
+            "s" | "mp" => value.is_bool(),
+            "i" | "d" => value.is_text(),
+            _ => true,
+        }) {
             return None;
         }
         let mints = fields
@@ -54,7 +56,7 @@ impl Terms {
     }
 
     fn from_tlv(raw: &str) -> Option<Self> {
-        let req = CheckedHrpstring::new::<Bech32m>(raw).ok()?;
+        let req = CheckedHrpstring::new::<HeaderEncoding<Bech32m>>(raw).ok()?;
         if !req.hrp().as_str().eq_ignore_ascii_case("creqb") {
             return None;
         }
@@ -100,7 +102,7 @@ fn valid_mint(mint: &str) -> bool {
         return false;
     };
     uri.scheme_str() == Some("https")
-        && uri.host().is_some_and(|h| !h.is_empty())
+        && uri.authority().is_some_and(valid_authority)
         && !mint.contains(['@', '?', '#'])
         && !mint.ends_with('/')
 }
@@ -112,8 +114,10 @@ fn tlv<'a>(mut bytes: &'a [u8], mints: &mut Vec<String>) -> Option<BTreeMap<u8, 
         let (value, tail) = rest.split_at_checked(u16::from_be_bytes([hi, lo]).into())?;
         match tag {
             5 => mints.push(str::from_utf8(value).ok()?.to_owned()),
-            7 | 8 | 11 => return None,
+            // Reject transports, locks and unsupported melt-method constraints.
+            7 | 8 | 10 | 11 => return None,
             1..=4 | 6 | 9 => {
+                validate_field(tag, value)?;
                 let None = fields.insert(tag, value) else {
                     return None;
                 };
@@ -123,6 +127,14 @@ fn tlv<'a>(mut bytes: &'a [u8], mints: &mut Vec<String>) -> Option<BTreeMap<u8, 
         bytes = tail;
     }
     Some(fields)
+}
+
+fn validate_field(tag: u8, value: &[u8]) -> Option<()> {
+    match tag {
+        1 | 6 => str::from_utf8(value).ok().map(|_| ()),
+        4 | 9 => matches!(value, [0 | 1]).then_some(()),
+        _ => Some(()),
+    }
 }
 
 fn decode(payload: &str) -> Option<Value> {
