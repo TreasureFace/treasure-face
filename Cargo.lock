@@ -803,7 +803,11 @@ dependencies = [
 name = "tface"
 version = "0.0.1"
 dependencies = [
+ "serde",
+ "serde_json",
  "tf-manifest",
+ "tf-probe",
+ "tf-scanner",
 ]
 
 [[package]]

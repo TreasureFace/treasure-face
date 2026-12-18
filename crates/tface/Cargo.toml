@@ -22,4 +22,8 @@ name = "tface"
 path = "src/main.rs"
 
 [dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 tf-manifest = { version = "0.0.1", path = "../tf-manifest" }
+tf-probe = { version = "0.0.1", path = "../tf-probe" }
+tf-scanner = { version = "0.0.1", path = "../tf-scanner" }
