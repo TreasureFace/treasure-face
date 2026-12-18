@@ -14,6 +14,8 @@
 //! - [`claim`] verifies BIP-340 Schnorr `kind:32031` claims without any
 //!   unverified payout-address construction path.
 //! - [`payment`] builds constrained integer micro-USD quarterly payments.
+//! - [`monero_addr`] validates CryptoNote base58 Monero subaddresses.
+//! - [`monero`] converts and builds fail-closed 15-payee wallet-RPC transfers.
 //!
 //! Core types and entry points are re-exported at the crate root for downstream
 //! callers; module paths remain available for full access to constants and
@@ -21,6 +23,8 @@
 
 pub mod claim;
 pub mod drand;
+pub mod monero;
+pub mod monero_addr;
 pub mod payment;
 pub mod ratelimit;
 pub mod schedule;
@@ -29,18 +33,30 @@ pub mod transport;
 pub mod wire;
 
 pub use claim::{
-    CLAIM_KIND, ClaimError, ClaimEvent, M19_BUCKET_ROUNDS, PayoutAddress, VerifiedClaim,
-    funded_through_bucket, parse_rate_micro_usd, verify_claim,
+    CLAIM_KIND, ClaimError, ClaimEvent, M19_BUCKET_ROUNDS, PayoutAddress, PayoutRail, RailError,
+    VerifiedClaim, funded_through_bucket, parse_rate_micro_usd, verify_claim,
 };
 pub use drand::{
     DrandBeacon, DrandError, QUICKNET_CHAIN_HASH, QUICKNET_GENESIS_TIME, QUICKNET_PERIOD_SECONDS,
     QUICKNET_SIG_LEN, derive_seed, round_time,
 };
+pub use monero::{
+    DEFAULT_RPC_TIMEOUT, MAX_RPC_RESPONSE_BYTES, MoneroError, PICONERO_PER_XMR, TransferConfig,
+    TransferResponse, build_transfer_requests, execute_transfer_requests, fee_drag_bps,
+    micro_usd_to_piconero, parse_http_response, parse_rpc_transfer_result, parse_transfer_response,
+    send_transfer_request,
+};
+pub use monero_addr::{
+    ADDRESS_BYTES_LEN, ADDRESS_ENCODED_LEN, MoneroAddressError, MoneroNetwork,
+    decode_base58_address, keccak256, validate_subaddress,
+};
 pub use payment::{
     BYTES_PER_DECIMAL_TB, ClaimFacts, MAX_PAYEES_PER_TX, MICRO_USD_PER_USD, MIN_OUTPUT_MICROUSD,
-    MONTHS_PER_QUARTER, PaymentBatch, PaymentError, PaymentOutput, PaymentTransaction,
-    PreflightReport, QuorumRequirement, SponsorPolicy, SubMinimumPolicy, build_payment_batch,
-    preflight_pilot, quarterly_payout_micro_usd,
+    MONTHS_PER_QUARTER, MaintainerRegistry, PROTOCOL_FEE_BPS, PaymentBatch, PaymentError,
+    PaymentOutput, PaymentTransaction, PreflightReport, QuorumRequirement, SponsorPolicy,
+    SubMinimumPolicy, assert_m20_disjoint, build_payment_batch,
+    build_payment_batch_with_maintainers, filter_unfunded_claims, preflight_pilot,
+    quarterly_payout_micro_usd, select_lottery_winner,
 };
 pub use ratelimit::{
     BucketConfig, DEFAULT_BUCKET_CAPACITY, DEFAULT_MAX_TRACKED_IPS, DEFAULT_REFILL_INTERVAL_MS,
