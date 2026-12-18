@@ -1,0 +1,1076 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TreasureFace probe ATTESTATION transcript (kind:2032)",
+  "description": "NIP-01 regular immutable event schema for a 40-challenge TreasureFace probe transcript. The inner JSON text payload is described by $defs.content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "pubkey",
+    "created_at",
+    "kind",
+    "tags",
+    "content",
+    "sig"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Canonical NIP-01 event id (SHA-256 of serialized [0,pubkey,created_at,kind,tags,content])."
+    },
+    "pubkey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex x-only public key of the event author."
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "const": 2032
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "d"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}:(?:0|[1-9][0-9]*):(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "archive"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "shard"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "round"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "drand_round"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "t"
+              },
+              {
+                "const": "attestation"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      ]
+    },
+    "content": {
+      "type": "string",
+      "description": "JSON text encoded per $defs.content; validate the parsed inner object separately."
+    },
+    "sig": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$",
+      "description": "Lowercase hex BIP-340 Schnorr signature over the 32-byte event id; all-zero placeholders occur only in synthetic wire vectors."
+    }
+  },
+  "$defs": {
+    "content": {
+      "title": "treasureface.attestation-transcript.v1 content",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archive_btmh",
+        "challenge_count",
+        "challenges",
+        "drand_round",
+        "operator_signature",
+        "passed_challenges",
+        "round",
+        "round_passed",
+        "schema",
+        "seed_sha256_hex",
+        "shard_index"
+      ],
+      "properties": {
+        "archive_btmh": {
+          "type": "string",
+          "pattern": "^1220[0-9a-f]{64}$"
+        },
+        "challenge_count": {
+          "type": "integer",
+          "const": 40
+        },
+        "challenges": {
+          "type": "array",
+          "minItems": 40,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/challenge"
+          },
+          "allOf": [
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 0
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 1
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 2
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 3
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 4
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 5
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 6
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 7
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 8
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 9
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 10
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 11
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 12
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 13
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 14
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 15
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 16
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 17
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 18
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 19
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 20
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 21
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 22
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 23
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 24
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 25
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 26
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 27
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 28
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 29
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 30
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 31
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 32
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 33
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 34
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 35
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 36
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 37
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 38
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "contains": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/challenge"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "index": {
+                        "const": 39
+                      }
+                    },
+                    "required": [
+                      "index"
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "description": "Exactly 40 challenges with indices 0..39 each appearing once; pass-count consistency with round_passed is enforced by the verifier."
+        },
+        "drand_round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operator_signature": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128}$",
+          "description": "Lowercase hex operator transcript signature field; synthetic vectors use all-zero placeholders."
+        },
+        "passed_challenges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "Count of passed challenges; must equal the number of challenges with passed == true."
+        },
+        "round": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "round_passed": {
+          "type": "boolean",
+          "description": "True only when passed_challenges == 40 (40/40 binary M15 round result)."
+        },
+        "schema": {
+          "const": "treasureface.attestation-transcript.v1"
+        },
+        "seed_sha256_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "shard_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "challenge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block",
+        "index",
+        "kind",
+        "passed",
+        "piece",
+        "response_time_ms"
+      ],
+      "properties": {
+        "block": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 39
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "sweep",
+            "spot"
+          ]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "piece": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "response_time_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        }
+      }
+    }
+  }
+}

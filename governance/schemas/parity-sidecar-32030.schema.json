@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TreasureFace witnessed parity sidecar (kind:32030)",
+  "description": "NIP-01 event schema for an addressable TreasureFace parity sidecar. The inner JSON text payload is described by $defs.content; optional D50 blob_hashes are separated from BEP-52 Merkle commitments.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "pubkey",
+    "created_at",
+    "kind",
+    "tags",
+    "content",
+    "sig"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Canonical NIP-01 event id (SHA-256 of serialized [0,pubkey,created_at,kind,tags,content])."
+    },
+    "pubkey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex x-only public key of the event author."
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "const": 32030
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "d"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}:[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "archive"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "witness"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "t"
+              },
+              {
+                "const": "parity-sidecar"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      ]
+    },
+    "content": {
+      "type": "string",
+      "description": "JSON text encoded per $defs.content; validate the parsed inner object separately."
+    },
+    "sig": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$",
+      "description": "Lowercase hex BIP-340 Schnorr signature over the 32-byte event id; all-zero placeholders occur only in synthetic wire vectors."
+    }
+  },
+  "$defs": {
+    "content": {
+      "title": "treasureface.parity-sidecar.v1 content",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "btmh",
+        "parity_matrix",
+        "parity_piece_layers",
+        "parity_roots",
+        "piece_layout"
+      ],
+      "properties": {
+        "schema": {
+          "const": "treasureface.parity-sidecar.v1"
+        },
+        "btmh": {
+          "type": "string",
+          "pattern": "^1220[0-9a-f]{64}$"
+        },
+        "parity_matrix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "form",
+            "k",
+            "m",
+            "primitive_polynomial",
+            "cell_bytes_by_L"
+          ],
+          "properties": {
+            "field": {
+              "const": "GF(2^8)"
+            },
+            "form": {
+              "const": "block-transposed Cauchy (M14′)"
+            },
+            "primitive_polynomial": {
+              "const": "0x11d"
+            },
+            "k": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "m": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
+            },
+            "cell_bytes_by_L": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "262144": {
+                  "const": 1024
+                },
+                "524288": {
+                  "const": 512
+                },
+                "1048576": {
+                  "const": 256
+                },
+                "2097152": {
+                  "const": 128
+                },
+                "4194304": {
+                  "const": 64
+                },
+                "8388608": {
+                  "const": 32
+                },
+                "16777216": {
+                  "const": 16
+                },
+                "33554432": {
+                  "const": 8
+                },
+                "67108864": {
+                  "const": 4
+                },
+                "134217728": {
+                  "const": 2
+                },
+                "268435456": {
+                  "const": 1
+                }
+              },
+              "description": "Admissible power-of-two piece lengths L (256 KiB..256 MiB) mapped to M14′ cell_bytes = 16,384 / (L / 16,384)."
+            }
+          }
+        },
+        "parity_piece_layers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entries",
+            "piece_length"
+          ],
+          "properties": {
+            "entries": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "piece_length": {
+              "type": "integer",
+              "enum": [
+                262144,
+                524288,
+                1048576,
+                2097152,
+                4194304,
+                8388608,
+                16777216,
+                33554432,
+                67108864,
+                134217728,
+                268435456
+              ]
+            }
+          }
+        },
+        "parity_roots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "description": "Ordered BEP-52 Merkle roots, one per parity row (length m); not flat blob digests."
+        },
+        "piece_layout": {
+          "const": "per-file piece-aligned sequence (D45); final partial piece of each file zero-padded to L before RS encode"
+        },
+        "blob_hashes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "uniqueItems": false,
+          "description": "Optional D50 flat SHA-256(raw_bytes) digests for Blossom BUD-01 GET /<sha256> serving. These are separated from BEP-52 Merkle piece layers and parity_roots; duplicate digests can occur for identical raw bytes."
+        }
+      }
+    }
+  }
+}
