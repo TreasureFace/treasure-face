@@ -85,9 +85,16 @@ impl fmt::Debug for Proof {
 }
 
 pub(crate) fn valid_authority(server: &Authority) -> bool {
-    !server.as_str().contains('@')
-        && !server.host().is_empty()
-        && (server.as_str() == server.host() || server.port_u16().is_some())
+    let host = server.host();
+    let Some(suffix) = server.as_str().strip_prefix(host) else {
+        return false;
+    };
+    // A URI port contains only decimal digits. u16 alone accepts a '+'.
+    !host.is_empty()
+        && (suffix.is_empty()
+            || suffix.strip_prefix(':').is_some_and(|port| {
+                port.bytes().all(|b| b.is_ascii_digit()) && port.parse::<u16>().is_ok()
+            }))
 }
 
 /// Downloads a complete piece from the given HTTPS authority.

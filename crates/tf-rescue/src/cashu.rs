@@ -35,7 +35,9 @@ impl Terms {
     fn from_cbor(value: &Value) -> Option<Self> {
         let fields = map(value)?;
         if !fields.iter().all(|(&key, value)| match key {
-            "t" | "nut10" | "nutroot" | "sm" => false,
+            // NUT-18 treats an explicit empty transport list as in-band.
+            "t" => value.as_array().is_some_and(Vec::is_empty),
+            "nut10" | "nutroot" | "sm" => false,
             "s" | "mp" => value.is_bool(),
             "i" | "d" => value.is_text(),
             _ => true,

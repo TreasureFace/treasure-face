@@ -390,6 +390,7 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         "https://bad mint",
         "https://mint.test/",
         "https://mint.test?secret",
+        "https://mint.test:+443",
         "https://mint.test:xyz",
         "https://mint.test:65536",
         "https://mint.test:",
@@ -450,7 +451,10 @@ fn credentials_stay_out_of_urls_and_streams_are_bounded() -> Test {
     let (piece, address) = fixture()?;
     for endpoint in [
         "user@blossom.test",
+        "blossom.test:443@blossom.test",
+        ":443",
         "blossom.test:99999",
+        "blossom.test:+443",
         "blossom.test:xyz",
         "blossom.test:",
     ] {
@@ -724,5 +728,26 @@ fn long_bech32m_request_and_cbor_metadata_preserve_in_band_terms() -> Test {
         assert_eq!(body?, DATA);
         assert_eq!(calls.len(), 2);
     }
+    Ok(())
+}
+
+#[test]
+fn only_an_empty_transport_list_is_in_band() -> Test {
+    let mint = "https://[::1]:0443";
+    let offer = |t: Value| -> Test<String> {
+        cbor("creqA", cbor!({"a"=>1,"u"=>"sat","m"=>[mint],"t"=>t})?)
+    };
+    for transport in [
+        cbor!(null)?,
+        cbor!("")?,
+        cbor!([{"type"=>"post","target"=>mint}])?,
+    ] {
+        rejected(&[(CASH, &offer(transport)?)], NOW)?;
+    }
+    let payment = token(mint, "sat", 1)?;
+    let first = challenge(&[(CASH, &offer(cbor!([])?)?)])?;
+    let (body, calls) = exchange(first, delivered()?, NOW, |_| Some(Proof::Cashu(payment)))?;
+    assert_eq!(body?, DATA);
+    assert_eq!(calls.len(), 2);
     Ok(())
 }
