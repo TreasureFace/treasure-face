@@ -392,6 +392,7 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         "https://mint.test?secret",
         "https://mint.test:+443",
         "https://[banana]:443",
+        "https://mint[invalid].test",
         "https://[fe80::1%25eth0]:443",
         "https://mint.test/tenant%4",
         "https://mint.test/%zz",
@@ -460,6 +461,7 @@ fn credentials_stay_out_of_urls_and_streams_are_bounded() -> Test {
         "blossom.test:99999",
         "blossom.test:+443",
         "[banana]:443",
+        "blossom[invalid].test",
         "[fe80::1%25eth0]:443",
         "blossom.test:xyz",
         "blossom.test:",
@@ -772,5 +774,39 @@ fn mint_path_is_separate_from_the_authority() -> Test {
         assert_eq!(body?, DATA);
         assert_eq!(calls.len(), 2);
     }
+    Ok(())
+}
+
+#[test]
+fn mint_paths_require_uri_characters_or_valid_escapes() -> Test {
+    // RFC 3986 §3.3. Exercise both request encodings at the wallet boundary.
+    for bad in [
+        "[x]",
+        "\\archive",
+        "|",
+        "{x}",
+        "^",
+        "\"",
+        "🎁",
+        "%",
+        "%4",
+        "%4G",
+        "%41%4!",
+    ] {
+        let mint = format!("https://mint.example/@tenant{bad}");
+        let a = cbor("creqA", cbor!({"a"=>1,"u"=>"sat","m"=>[&mint]})?)?;
+        let b = creqb(&[(2, &1u64.to_be_bytes()), (3, &[0]), (5, mint.as_bytes())])?;
+        for offer in [a, b] {
+            rejected(&[(CASH, &offer)], NOW)?;
+        }
+    }
+    let mint = "https://mint.example/@tenant%5Bx%5D/a-._~!$&'()*+,;=:%5c%F0%9F%8E%81";
+    let offer = creqb(&[(2, &1u64.to_be_bytes()), (3, &[0]), (5, mint.as_bytes())])?;
+    let proof = token(mint, "sat", 1)?;
+    let (body, calls) = exchange(challenge(&[(CASH, &offer)])?, delivered()?, NOW, |_| {
+        Some(Proof::Cashu(proof))
+    })?;
+    assert_eq!(body?, DATA);
+    assert_eq!(calls.len(), 2);
     Ok(())
 }

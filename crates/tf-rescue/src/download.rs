@@ -7,7 +7,7 @@
 //! The supported profile uses one header per method, at most 8 KiB each.
 //! It accepts priced BOLT-11 invoices and in-band NUT-24 requests with
 //! explicit HTTPS mints. Bracketed hosts must be unscoped IPv6 literals.
-//! Mint paths can contain `@`, but credentials, query strings, fragments
+//! Mint paths follow RFC 3986 §3.3. Credentials, query strings, fragments
 //! and trailing slashes are excluded. Out-of-band transports, locks and
 //! mint melt-method restrictions are rejected. Cashu checking covers the
 //! envelope, mint, unit and gross proof sum.
@@ -104,7 +104,7 @@ fn valid_host(host: &str) -> bool {
         Some(literal) => literal
             .strip_suffix(']')
             .is_some_and(|ip| ip.parse::<std::net::Ipv6Addr>().is_ok()),
-        None => !host.is_empty(),
+        None => !host.is_empty() && !host.contains(['[', ']']),
     }
 }
 
