@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TreasureFace maintainers manifest (D33/M20)",
+  "description": "Strict Draft 2020-12 schema for governance/MAINTAINERS.json. The pre-ceremony manifest is fail-closed: publish_ready true requires status active, at least one named maintainer entry, and a non-null D43 NIP pull-request URL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "status",
+    "publish_ready",
+    "maintainers",
+    "d43_nip_pr_url",
+    "protocol_fee_bps",
+    "hard_gate_rule_3"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "treasureface.maintainers.v1"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending-key-ceremony",
+        "active"
+      ]
+    },
+    "publish_ready": {
+      "type": "boolean"
+    },
+    "maintainers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/maintainer"
+      }
+    },
+    "d43_nip_pr_url": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^https://\\S+$"
+        }
+      ]
+    },
+    "protocol_fee_bps": {
+      "type": "integer",
+      "const": 0
+    },
+    "hard_gate_rule_3": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requires_named_maintainer",
+        "requires_d43_nip_pr"
+      ],
+      "properties": {
+        "requires_named_maintainer": {
+          "type": "boolean",
+          "const": true
+        },
+        "requires_d43_nip_pr": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "publish_ready": {
+            "const": true
+          }
+        },
+        "required": [
+          "publish_ready"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "active"
+          },
+          "maintainers": {
+            "type": "array",
+            "minItems": 1
+          },
+          "d43_nip_pr_url": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^https://\\S+$"
+          }
+        },
+        "required": [
+          "status",
+          "maintainers",
+          "d43_nip_pr_url"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "maintainer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legal_or_public_name",
+        "github_handle",
+        "pubkey_hex",
+        "npub",
+        "contact",
+        "effective_date"
+      ],
+      "properties": {
+        "legal_or_public_name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "github_handle": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^@?[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$"
+        },
+        "pubkey_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "npub": {
+          "type": "string",
+          "pattern": "^npub1[ac-hj-np-z02-9]{58}$"
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+$"
+        },
+        "effective_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        }
+      }
+    }
+  }
+}

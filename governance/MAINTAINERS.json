@@ -1,0 +1,12 @@
+{
+  "schema": "treasureface.maintainers.v1",
+  "status": "pending-key-ceremony",
+  "publish_ready": false,
+  "maintainers": [],
+  "d43_nip_pr_url": null,
+  "protocol_fee_bps": 0,
+  "hard_gate_rule_3": {
+    "requires_named_maintainer": true,
+    "requires_d43_nip_pr": true
+  }
+}

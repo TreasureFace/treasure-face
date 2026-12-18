@@ -1,0 +1,16 @@
+{
+  "schema": "treasureface.relay-manifest.v1",
+  "admin_override_keys": [],
+  "supports_claim_mutation": false,
+  "global_exclusion_list": false,
+  "ranking_enabled": false,
+  "sort_order": "btmh-asc",
+  "protocol_fee_bps": 0,
+  "supported_kinds": [
+    1985,
+    2032,
+    30004,
+    32030,
+    32031
+  ]
+}
