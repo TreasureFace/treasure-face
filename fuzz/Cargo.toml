@@ -71,3 +71,10 @@ path = "fuzz_targets/blossom_piece.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "monero_rpc"
+path = "fuzz_targets/monero_rpc.rs"
+test = false
+doc = false
+bench = false
