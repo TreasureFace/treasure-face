@@ -27,11 +27,16 @@ def argv-line [args: list<string>] {
 }
 
 def git-run [args: list<string>] {
-  let command = (argv-line (["git"] ++ $args))
+  # The command shown holds paths relative to --path, so `-C <path>` reads `-C .`.
+  let shown = if ($args | first) == "-C" { ["-C" "."] ++ ($args | skip 2) } else { $args }
+  let command = (argv-line (["git"] ++ $shown))
   if not (have git) {
     return {ok: false, command: $command, error: "git: command not found", exit: 127}
   }
   let r = (^git ...$args | complete)
+  if ($r.stdout | describe) == "binary" {
+    return {ok: false, command: $command, error: "git output is not valid UTF-8", exit: $r.exit_code}
+  }
   if $r.exit_code == 0 {
     {ok: true, command: $command, exit: 0, stdout: $r.stdout}
   } else {
@@ -127,8 +132,21 @@ def fail [command: string, error: string] {
   {ok: false, command: $command, error: ($error | str trim | str substring 0..<400)} | to json
 }
 
-def minor [v: string] {
-  $v | split row "." | first 2 | str join "."
+# [major minor patch] of a version string, or null.
+def semver [v: string] {
+  let m = ($v | parse --regex '^(?<a>\d+)\.(?<b>\d+)(?:\.(?<c>\d+))?')
+  if ($m | is-empty) { return null }
+  let p = ($m | first)
+  [($p.a | into int) ($p.b | into int) (if ($p.c | is-empty) { 0 } else { $p.c | into int })]
+}
+
+# The same major, and not older than the lock asks.
+def nu-ok [required: string, found: string] {
+  let r = (semver $required)
+  let f = (semver $found)
+  if $r == null or $f == null { return false }
+  if $f.0 != $r.0 { return false }
+  $f.1 > $r.1 or ($f.1 == $r.1 and $f.2 >= $r.2)
 }
 
 def find-lock [start: string] {
@@ -142,13 +160,13 @@ def find-lock [start: string] {
   }
 }
 
-# The error text when this nu is not the pinned minor, else null.
+# The error text when this nu cannot stand in for the pinned one, else null.
 def nu-mismatch [start: string] {
   let lock = (find-lock $start)
   let doc = if $lock == null { {} } else { try { open --raw $lock | from toml } catch { {} } }
   let required = ($doc | get -o tools.nushell | default $DEFAULT_NU)
   let found = (version | get version)
-  if (minor $required) != (minor $found) { $"nu ($required) required, found ($found)" } else { null }
+  if (nu-ok $required $found) { null } else { $"nu ($required) required, found ($found)" }
 }
 
 def style-dir [] {
@@ -164,15 +182,21 @@ def changed-ranges [diff: string] {
   mut cur = ""
   mut rows = []
   for l in ($diff | lines) {
-    if ($l | str starts-with "+++ ") {
-      let p = ($l | str substring 4..)
+    # Only the first +++ after a file boundary is a header. Added text can start with ++.
+    if ($l | str starts-with "diff --git ") {
+      $cur = ""
+    } else if $cur == "" and ($l | str starts-with "+++ ") {
+      let raw = ($l | str substring 4.. | str trim --right --char "\t")
+      # Git still quotes tabs, backslashes and quotes with core.quotePath=false.
+      let p = if ($raw | str starts-with '"') { try { $raw | from json --strict } catch { null } } else { $raw }
+      if $p == null { return null }
       $cur = if $p == "/dev/null" { "" } else if ($p | str starts-with "b/") { $p | str substring 2.. } else { $p }
     } else if $cur != "" and ($l | str starts-with "@@ ") {
       let m = ($l | parse --regex '^@@ -\d+(?:,\d+)? \+(?<start>\d+)(?:,(?<count>\d+))? @@')
       if not ($m | is-empty) {
         let h = ($m | first)
         let start = ($h.start | into int)
-        let count = if $h.count == "" { 1 } else { $h.count | into int }
+        let count = if ($h.count | is-empty) { 1 } else { $h.count | into int }
         if $count > 0 {
           $rows = ($rows | append {file: $cur, start: $start, end: ($start + $count - 1)})
         }
@@ -186,6 +210,21 @@ def in-ranges [f: record, ranges: list] {
   $ranges | any {|r| $r.file == $f.file and $f.line >= $r.start and $f.line <= $r.end }
 }
 
+# `--committed-only` takes line numbers from HEAD, but clippy and the probes read
+# the working tree, so tracked edits would move hits off their lines. Untracked
+# files cannot. {command, error}: `error` is null for a clean tree.
+const CLEAN_ARGS = ["status" "--porcelain" "--untracked-files=no"]
+const DIRTY = "--committed-only needs a clean tree: commit or stash the tracked changes, or drop --committed-only"
+
+def clean-tree [root: string] {
+  let command = (["git" "-C" "."] ++ $CLEAN_ARGS | str join " ")
+  let r = (^git -C $root ...$CLEAN_ARGS | complete)
+  let error = if $r.exit_code != 0 {
+    $r.stderr | str replace --all ($root | path expand) "."
+  } else if not ($r.stdout | str trim | is-empty) { $DIRTY } else { null }
+  {command: $command, error: $error}
+}
+
 def "main style" [--base: string = "origin/main", --path: string = ".", --committed-only] {
   let own = "nu rust-tops-review.nu style"
   let wrong = (nu-mismatch $path)
@@ -195,22 +234,39 @@ def "main style" [--base: string = "origin/main", --path: string = ".", --commit
   let script = (style-dir | path join "rust-tops-style.nu")
   if not ($script | path exists) { return (fail $own "rust-tops-style.nu is missing beside this skill") }
 
+  mut checked = ""
+  if $committed_only {
+    let tree = (clean-tree $path)
+    if $tree.error != null { return (fail $tree.command $tree.error) }
+    $checked = $"($tree.command) && "
+  }
+
   let child = (^$nu.current-exe $script check --path $path | complete)
   let doc = (try { $child.stdout | from json } catch { null })
   if $doc == null { return (fail $"nu rust-tops-style.nu check" $"the style check printed no JSON: ($child.stderr)") }
   if ($doc | get -o error) != null { return $child.stdout }
 
-  let committed = (git-run ["-C" $path "-c" "core.quotePath=false" "diff" "-U0" "--no-renames" "--no-color" "--relative" $"($base)...HEAD"])
-  if not $committed.ok { return (fail $"git -C . diff -U0 ($base)...HEAD" $committed.error) }
-  mut command = $"($doc.command) && git -C . diff -U0 ($base)...HEAD"
-  mut ranges = (changed-ranges $committed.stdout)
+  # Clippy sees the current file. A later edit can move a committed line,
+  # so take a single diff from the merge base to the version being checked.
+  let revisions = if $committed_only {
+    ["--end-of-options" $"($base)...HEAD"]
+  } else {
+    ["--merge-base" "--end-of-options" $base]
+  }
+  let diff = (git-run ([
+    "-C" $path "-c" "core.quotePath=false" "diff" "-U0" "--no-renames" "--no-color" "--relative" "--no-ext-diff" "--no-textconv"
+    "--src-prefix=a/" "--dst-prefix=b/"
+  ] ++ $revisions ++ ["--"]))
+  if not $diff.ok { return (fail $diff.command $diff.error) }
+  mut command = $"($checked)($doc.command) && ($diff.command)"
+  mut ranges = (changed-ranges $diff.stdout)
+  if $ranges == null { return (fail $diff.command "cannot decode a quoted path in git diff") }
   if not $committed_only {
-    let work = (git-run ["-C" $path "-c" "core.quotePath=false" "diff" "-U0" "--no-renames" "--no-color" "--relative" "HEAD"])
-    if not $work.ok { return (fail "git -C . diff -U0 HEAD" $work.error) }
-    let extra = (git-run ["-C" $path "ls-files" "--others" "--exclude-standard"])
-    if not $extra.ok { return (fail "git -C . ls-files --others --exclude-standard" $extra.error) }
-    $ranges = ($ranges ++ (changed-ranges $work.stdout) ++ (names $extra.stdout | each {|f| {file: $f, start: 1, end: 2147483647} }))
-    $command = $"($command) && git -C . diff -U0 HEAD && git -C . ls-files --others --exclude-standard"
+    let extra = (git-run ["-C" $path "ls-files" "-z" "--others" "--exclude-standard"])
+    if not $extra.ok { return (fail $extra.command $extra.error) }
+    let files = ($extra.stdout | split row (char nul) | where {|f| $f != "" })
+    $ranges = ($ranges ++ ($files | each {|f| {file: $f, start: 1, end: 2147483647} }))
+    $command = $"($command) && ($extra.command)"
   }
   let findings = ($doc.data.findings | where {|f| in-ranges $f $ranges })
   let judgment = (
@@ -231,8 +287,9 @@ def "main style" [--base: string = "origin/main", --path: string = ".", --commit
 
 # `<file>` is TOML: [answers] "<ID>" = { status = "ok" | "finding" | "n/a", note = "..." }
 def "main answers" [file: string] {
-  let own = $"nu rust-tops-review.nu answers ($file)"
-  let wrong = (nu-mismatch ".")
+  let shown = (try { $file | path expand | path relative-to (pwd) } catch { $file })
+  let own = $"nu rust-tops-review.nu answers ($shown)"
+  let wrong = (nu-mismatch ($file | path expand | path dirname))
   if $wrong != null { return (fail "nu --version" $wrong) }
   let rules = (catalog)
   if $rules == null { return (fail "open rules.toml" "rules.toml is missing or not a rule catalog") }
@@ -272,5 +329,5 @@ def "main answers" [file: string] {
 }
 
 def main [] {
-  {ok: false, command: "git diff", error: "pass files or diff", exit: 2} | to json
+  {ok: false, command: "nu rust-tops-review.nu", error: "pass files, diff, style or answers", exit: 2} | to json
 }
