@@ -105,8 +105,13 @@ fn valid_mint(mint: &str) -> bool {
     };
     uri.scheme_str() == Some("https")
         && uri.authority().is_some_and(valid_authority)
-        && !mint.contains(['@', '?', '#'])
+        && !mint.contains(['?', '#'])
         && !mint.ends_with('/')
+        && uri.path().split('%').skip(1).all(|tail| {
+            tail.as_bytes()
+                .first_chunk::<2>()
+                .is_some_and(|hex| hex.iter().all(u8::is_ascii_hexdigit))
+        })
 }
 
 fn tlv<'a>(mut bytes: &'a [u8], mints: &mut Vec<String>) -> Option<BTreeMap<u8, &'a [u8]>> {

@@ -391,6 +391,10 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         "https://mint.test/",
         "https://mint.test?secret",
         "https://mint.test:+443",
+        "https://[banana]:443",
+        "https://[fe80::1%25eth0]:443",
+        "https://mint.test/tenant%4",
+        "https://mint.test/%zz",
         "https://mint.test:xyz",
         "https://mint.test:65536",
         "https://mint.test:",
@@ -455,6 +459,8 @@ fn credentials_stay_out_of_urls_and_streams_are_bounded() -> Test {
         ":443",
         "blossom.test:99999",
         "blossom.test:+443",
+        "[banana]:443",
+        "[fe80::1%25eth0]:443",
         "blossom.test:xyz",
         "blossom.test:",
     ] {
@@ -749,5 +755,22 @@ fn only_an_empty_transport_list_is_in_band() -> Test {
     let (body, calls) = exchange(first, delivered()?, NOW, |_| Some(Proof::Cashu(payment)))?;
     assert_eq!(body?, DATA);
     assert_eq!(calls.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn mint_path_is_separate_from_the_authority() -> Test {
+    for mint in [
+        "https://mint.example/@tenant",
+        "https://[2001:db8::1]/user%40example",
+    ] {
+        let offer = cbor("creqA", cbor!({"a"=>1,"u"=>"sat","m"=>[mint]})?)?;
+        let proof = token(mint, "sat", 1)?;
+        let (body, calls) = exchange(challenge(&[(CASH, &offer)])?, delivered()?, NOW, |_| {
+            Some(Proof::Cashu(proof))
+        })?;
+        assert_eq!(body?, DATA);
+        assert_eq!(calls.len(), 2);
+    }
     Ok(())
 }

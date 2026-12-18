@@ -6,7 +6,9 @@
 //!
 //! The supported profile uses one header per method, at most 8 KiB each.
 //! It accepts priced BOLT-11 invoices and in-band NUT-24 requests with
-//! explicit HTTPS mints. Out-of-band transports, locking conditions and
+//! explicit HTTPS mints. Bracketed hosts must be unscoped IPv6 literals.
+//! Mint paths can contain `@`, but credentials, query strings, fragments
+//! and trailing slashes are excluded. Out-of-band transports, locks and
 //! mint melt-method restrictions are rejected. Cashu checking covers the
 //! envelope, mint, unit and gross proof sum.
 //! Only the wallet and mint can establish spendability.
@@ -90,11 +92,20 @@ pub(crate) fn valid_authority(server: &Authority) -> bool {
         return false;
     };
     // A URI port contains only decimal digits. u16 alone accepts a '+'.
-    !host.is_empty()
+    valid_host(host)
         && (suffix.is_empty()
             || suffix.strip_prefix(':').is_some_and(|port| {
                 port.bytes().all(|b| b.is_ascii_digit()) && port.parse::<u16>().is_ok()
             }))
+}
+
+fn valid_host(host: &str) -> bool {
+    match host.strip_prefix('[') {
+        Some(literal) => literal
+            .strip_suffix(']')
+            .is_some_and(|ip| ip.parse::<std::net::Ipv6Addr>().is_ok()),
+        None => !host.is_empty(),
+    }
 }
 
 /// Downloads a complete piece from the given HTTPS authority.
