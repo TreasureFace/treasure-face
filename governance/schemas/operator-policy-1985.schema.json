@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TreasureFace per-operator kind:1985 policy label (D2/Rule 2)",
+  "description": "Strict Draft 2020-12 NIP-32 kind:1985 label event for an operator-local TreasureFace storage policy. The signing operator's pubkey is the entire scope: no extra target tags, no global exclusion list, no global allowlist, and no admin override fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "pubkey",
+    "created_at",
+    "kind",
+    "tags",
+    "content",
+    "sig"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Canonical NIP-01 event id (SHA-256 of serialized [0,pubkey,created_at,kind,tags,content])."
+    },
+    "pubkey": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Operator x-only public key. This event's policy applies only to the signing operator's own pubkey."
+    },
+    "created_at": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "type": "integer",
+      "const": 1985
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "anyOf": [
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          }
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "L"
+              },
+              {
+                "const": "treasureface.operator-policy"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "l"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "store",
+                  "skip",
+                  "review"
+                ]
+              },
+              {
+                "const": "treasureface.operator-policy"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        {
+          "contains": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "btmh"
+              },
+              {
+                "type": "string",
+                "pattern": "^1220[0-9a-f]{64}$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      ]
+    },
+    "content": {
+      "type": "string",
+      "const": "",
+      "description": "Empty by policy. Policy meaning lives only in the three validated tags."
+    },
+    "sig": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{128}$",
+      "description": "Lowercase hex BIP-340 Schnorr signature over the 32-byte event id by the operator pubkey."
+    }
+  }
+}

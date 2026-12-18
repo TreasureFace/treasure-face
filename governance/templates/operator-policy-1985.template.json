@@ -1,0 +1,23 @@
+{
+  "id": "<64-lowercase-hex-sha256-of-canonical-nip01-event>",
+  "pubkey": "<64-lowercase-hex-operator-x-only-pubkey>",
+  "created_at": "<unix-timestamp-seconds>",
+  "kind": 1985,
+  "tags": [
+    [
+      "L",
+      "treasureface.operator-policy"
+    ],
+    [
+      "l",
+      "<store|skip|review>",
+      "treasureface.operator-policy"
+    ],
+    [
+      "btmh",
+      "<1220-plus-64-lowercase-hex-archive-btmh>"
+    ]
+  ],
+  "content": "",
+  "sig": "<128-lowercase-hex-bip340-schnorr-signature>"
+}
