@@ -1,10 +1,13 @@
 //! `tface` — TreasureFace pure-`std` command-line interface.
 //!
 //! Subcommands cover canonical hybrid packing (`pack`), the `M11` GGUF
-//! structural gate (`verify-gguf`), and `M14′`/`D45` parity checks
-//! (`parity-check`). Argument parsing is hand-rolled with only `std` and
-//! `tf-manifest`.
+//! structural gate (`verify-gguf`), `M14′`/`D45` parity checks
+//! (`parity-check`), local scanning/classification (`scan`), probe schedule
+//! and transcript verification (`probe`), and dry-run settlement (`pay`).
+//! Argument parsing is hand-rolled in pure standard Rust.
 
+use serde::Serialize;
+use serde_json::Value;
 use std::cmp::Ordering;
 use std::env;
 use std::fmt;
@@ -18,6 +21,10 @@ use tf_manifest::{
     verify_full_dispersion_geometry,
 };
 
+mod pay;
+mod probe;
+mod scan;
+
 const DEFAULT_PIECE_LENGTH: u64 = 16 * 1024 * 1024;
 const LEAF_BYTES: u64 = 16_384;
 
@@ -29,11 +36,19 @@ Usage:
   tface pack <dir> [--profile canonical|openface-v1.0|openface-v1.1] [--name <name>] [--out <torrent_path>]
   tface verify-gguf <file> [--weights-only] [--base-template <text>]
   tface parity-check [--piece-length <bytes>] [--k <k>] [--m <m>] [--tier small|mid|large] [--dir <dir>]
+  tface scan <dir> [--index <db_path>] [--classify <observations.json>]
+  tface probe schedule --beacon <json> --manifest <json>
+  tface probe verify-claim <json>
+  tface probe verify-attestation <json>
+  tface pay --claims <json> --facts <json> --policy <json> --xmr-rate-usd <decimal> [--network stagenet|testnet|mainnet] [--maintainers <json>] [--rpc <host:port>] [--dry-run]
 
 Commands:
   pack          Pack a directory into a canonical hybrid v1+v2 manifest
   verify-gguf   Run the M11 seven-rule GGUF v3 structural gate
   parity-check  Validate M14' Cauchy parity geometry and optional D45 layout
+  scan          Scan a local directory and optionally classify observations
+  probe         Derive schedules or verify signed claims/attestations
+  pay           Build a dry-run Monero batch (requires --dry-run)
 
 Options:
   -h, --help     Print this help
@@ -41,17 +56,17 @@ Options:
 ";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-enum CliError {
+pub(crate) enum CliError {
     Usage(String),
     Runtime(String),
 }
 
 impl CliError {
-    fn usage(message: impl Into<String>) -> Self {
+    pub(crate) fn usage(message: impl Into<String>) -> Self {
         Self::Usage(message.into())
     }
 
-    fn runtime(message: impl Into<String>) -> Self {
+    pub(crate) fn runtime(message: impl Into<String>) -> Self {
         Self::Runtime(message.into())
     }
 }
@@ -92,10 +107,23 @@ fn dispatch(args: &[String]) -> Result<String, CliError> {
     let Some(command) = args.first().map(String::as_str) else {
         return Ok(help_text());
     };
+    dispatch_command(command, &args[1..])
+}
+
+fn dispatch_command(command: &str, args: &[String]) -> Result<String, CliError> {
     match command {
-        "pack" => pack_command(&args[1..]),
-        "verify-gguf" => verify_gguf_command(&args[1..]),
-        "parity-check" => parity_check_command(&args[1..]),
+        "pack" => pack_command(args),
+        "verify-gguf" => verify_gguf_command(args),
+        "parity-check" => parity_check_command(args),
+        _ => dispatch_extension(command, args),
+    }
+}
+
+fn dispatch_extension(command: &str, args: &[String]) -> Result<String, CliError> {
+    match command {
+        "scan" => scan::scan_command(args),
+        "probe" => probe::probe_command(args),
+        "pay" => pay::pay_command(args),
         _ => dispatch_global(command),
     }
 }
@@ -111,7 +139,7 @@ fn dispatch_global(command: &str) -> Result<String, CliError> {
     }
 }
 
-fn split_option(arg: &str) -> Option<(&str, Option<&str>)> {
+pub(crate) fn split_option(arg: &str) -> Option<(&str, Option<&str>)> {
     let rest = arg.strip_prefix("--")?;
     match rest.split_once('=') {
         Some((name, value)) => Some((name, Some(value))),
@@ -119,7 +147,7 @@ fn split_option(arg: &str) -> Option<(&str, Option<&str>)> {
     }
 }
 
-fn option_value<'a>(
+pub(crate) fn option_value<'a>(
     iter: &mut Iter<'a, String>,
     inline: Option<&'a str>,
     name: &str,
@@ -133,11 +161,23 @@ fn option_value<'a>(
     }
 }
 
-fn reject_inline(inline: Option<&str>, name: &str) -> Result<(), CliError> {
+pub(crate) fn reject_inline(inline: Option<&str>, name: &str) -> Result<(), CliError> {
     if inline.is_some() {
         return Err(CliError::usage(format!("--{name} does not take a value")));
     }
     Ok(())
+}
+
+pub(crate) fn read_json_file(path: &str, label: &str) -> Result<Value, CliError> {
+    let text = fs::read_to_string(path)
+        .map_err(|error| CliError::runtime(format!("read {label} {path}: {error}")))?;
+    serde_json::from_str(&text)
+        .map_err(|error| CliError::runtime(format!("parse {label} {path}: {error}")))
+}
+
+pub(crate) fn format_json<T: Serialize>(value: &T) -> Result<String, CliError> {
+    serde_json::to_string_pretty(value)
+        .map_err(|error| CliError::runtime(format!("serialize output: {error}")))
 }
 
 fn parse_profile(value: &str) -> Result<PackingProfile, CliError> {
@@ -523,7 +563,7 @@ fn compare_paths(left: &str, right: &str) -> Ordering {
     left.split('/').cmp(right.split('/'))
 }
 
-fn collect_directory_files(root: &Path) -> Result<Vec<(String, u64)>, CliError> {
+pub(crate) fn collect_directory_files(root: &Path) -> Result<Vec<(String, u64)>, CliError> {
     let mut files = Vec::new();
     walk_directory_files(root, Path::new(""), &mut files)?;
     files.sort_by(|left, right| compare_paths(&left.0, &right.0));
@@ -1196,6 +1236,18 @@ mod tests {
             ])))
             .contains("tier-matching")
         );
+    }
+
+    #[test]
+    fn w6_subcommands_dispatch_help_and_usage_errors() {
+        let help = ok(dispatch(&strings(&["--help"])));
+        assert!(help.contains("tface scan <dir>"));
+        assert!(help.contains("tface probe schedule"));
+        assert!(help.contains("tface pay --claims"));
+        assert!(err(dispatch(&strings(&["scan"]))).contains("missing <dir>"));
+        assert!(err(dispatch(&strings(&["probe"]))).contains("missing subcommand"));
+        assert!(err(dispatch(&strings(&["pay"]))).contains("pay requires --dry-run"));
+        assert!(err(dispatch(&strings(&["unknown"]))).contains("unknown argument"));
     }
 
     #[test]
