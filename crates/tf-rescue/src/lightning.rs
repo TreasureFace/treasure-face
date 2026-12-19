@@ -132,6 +132,7 @@ fn signer(
         .chain_update(hrp)
         .chain_update(padded)
         .finalize();
+    // BOLT-11 requires low-S for a named payee. Verify the original signature.
     if let Some(key) = payee {
         let key = VerifyingKey::from_sec1_bytes(&fixed::<33>(key)?).ok()?;
         key.verify_prehash(&digest, &sig).ok()?;
@@ -149,14 +150,14 @@ mod tests {
 
     #[test]
     fn units_are_whole_millisatoshis() {
-        for (amount, expected) in [
-            ("10p", 1),
-            ("1n", 100),
-            ("1u", 100_000),
-            ("1m", 100_000_000),
-            ("1", 100_000_000_000),
+        for (hrp, expected) in [
+            ("lnbc10p", 1),
+            ("lntb1n", 100),
+            ("lntbs1u", 100_000),
+            ("lnbcrt1m", 100_000_000),
+            ("lnbc1", 100_000_000_000),
         ] {
-            assert_eq!(price(&format!("lnbc{amount}")), Some(expected));
+            assert_eq!(price(hrp), Some(expected), "{hrp}");
         }
     }
 
@@ -177,9 +178,18 @@ mod tests {
     }
 
     #[test]
-    fn both_signature_forms_recover_the_same_wallet() -> Result<(), Box<dyn std::error::Error>> {
+    fn signature_policy_depends_on_whether_the_payee_is_named()
+    -> Result<(), Box<dyn std::error::Error>> {
         use k256::ecdsa::SigningKey;
         let wallet = SigningKey::from_slice(&[7; 32])?;
+        let payee = wallet
+            .verifying_key()
+            .to_sec1_point(true)
+            .as_bytes()
+            .iter()
+            .copied()
+            .bytes_to_fes()
+            .collect::<Vec<_>>();
         // Eight five-bit words occupy five bytes. Exercise both parity bits.
         for byte in 0..8 {
             let data = [byte; 5];
@@ -200,6 +210,11 @@ mod tests {
                 assert_eq!(
                     signer("lntb1n", &body, &words, None).as_ref(),
                     Some(wallet.verifying_key())
+                );
+                let named = signer("lntb1n", &body, &words, Some(&payee));
+                assert_eq!(
+                    named.as_ref(),
+                    (signature == low).then_some(wallet.verifying_key())
                 );
             }
         }

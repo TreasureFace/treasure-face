@@ -7,6 +7,7 @@
 //! The supported profile uses one header per method, at most 8 KiB each.
 //! It accepts priced BOLT-11 invoices and in-band NUT-24 requests with
 //! explicit HTTPS mints. Bracketed hosts must be unscoped IPv6 literals.
+//! Explicit ports on servers and mints must be decimal and in `1..=65535`.
 //! Mint paths follow RFC 3986 §3.3. Credentials, query strings, fragments
 //! and trailing slashes are excluded. Out-of-band transports, locks and
 //! mint melt-method restrictions are rejected. Cashu checking covers the
@@ -21,6 +22,7 @@ use sha2::{Digest, Sha256, digest::Output};
 use std::{
     fmt,
     io::{self, ErrorKind, Read},
+    num::NonZeroU16,
     time::Duration,
 };
 
@@ -91,11 +93,11 @@ pub(crate) fn valid_authority(server: &Authority) -> bool {
     let Some(suffix) = server.as_str().strip_prefix(host) else {
         return false;
     };
-    // A URI port contains only decimal digits. u16 alone accepts a '+'.
+    // Require decimal digits and a port in 1..=65535. NonZeroU16 alone accepts a '+'.
     valid_host(host)
         && (suffix.is_empty()
             || suffix.strip_prefix(':').is_some_and(|port| {
-                port.bytes().all(|b| b.is_ascii_digit()) && port.parse::<u16>().is_ok()
+                port.bytes().all(|b| b.is_ascii_digit()) && port.parse::<NonZeroU16>().is_ok()
             }))
 }
 

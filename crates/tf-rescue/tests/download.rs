@@ -370,6 +370,10 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         cbor("creqA", cbor!({"a"=>1,"u"=>"","m"=>[MINT]})?)?,
         cbor(
             "creqA",
+            cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"nut10"=>{"k"=>"P2PK"}})?,
+        )?,
+        cbor(
+            "creqA",
             cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"nutroot"=>{}})?,
         )?,
         creqb(&[base[0], base[1], base[2], base[0]])?,
@@ -379,6 +383,23 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         creqb(&[(2, &[1]), base[1], base[2]])?,
         bech32::encode::<Bech32m>(Hrp::parse("other")?, &[0])?,
         bech32::encode::<Bech32m>(Hrp::parse("creqb")?, &[3, 0, 2, 1])?,
+        {
+            use bech32::{ByteIterExt, Fe32, Fe32IterExt};
+            let mut raw = Vec::new();
+            for (tag, v) in [base[0], base[1], base[2], (6, b"x")] {
+                raw.push(tag);
+                raw.extend(u16::try_from(v.len())?.to_be_bytes());
+                raw.extend(v);
+            }
+            let mut words: Vec<Fe32> = raw.into_iter().bytes_to_fes().collect();
+            let last = words.last_mut().ok_or("missing word")?;
+            *last = Fe32::try_from(last.to_u8() ^ 1)?;
+            words
+                .into_iter()
+                .with_checksum::<Bech32m>(&Hrp::parse("creqb")?)
+                .chars()
+                .collect()
+        },
     ] {
         rejected(&[(CASH, &request)], NOW)?;
     }
@@ -397,6 +418,8 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         "https://mint.test/tenant%4",
         "https://mint.test/%zz",
         "https://mint.test:xyz",
+        "https://mint.test:0",
+        "https://mint.test:000",
         "https://mint.test:65536",
         "https://mint.test:",
     ] {
@@ -464,6 +487,8 @@ fn credentials_stay_out_of_urls_and_streams_are_bounded() -> Test {
         "blossom[invalid].test",
         "[fe80::1%25eth0]:443",
         "blossom.test:xyz",
+        "blossom.test:0",
+        "blossom.test:000",
         "blossom.test:",
     ] {
         let invalid = endpoint.parse::<Authority>()?;
@@ -545,9 +570,46 @@ fn checksums_alone_never_authorize_an_invoice() -> Test {
         rejected(&[(LN, &reencode("lntb100n", &changed)?)], NOW)?;
     }
     // The first field after the 7-word timestamp is the direct description.
-    let mut changed = words;
+    let mut changed = words.clone();
     *changed.get_mut(7).ok_or("missing field")? = Fe32::Q;
     rejected(&[(LN, &reencode("lntb100n", &changed)?)], NOW)?;
+    // Strip the payment secret `s` tag (re-signed with a valid key).
+    {
+        use bech32::ByteIterExt;
+        use k256::ecdsa::SigningKey;
+        let wallet = SigningKey::from_slice(&[7; 32])?;
+        let mut body = words.get(..7).ok_or("timestamp")?.to_vec();
+        let mut tail = words.get(7..split).ok_or("tags")?;
+        while !tail.is_empty() {
+            let (&[tag, hi, lo], rest) = tail.split_first_chunk::<3>().ok_or("tag header")?;
+            let count = usize::from(hi.to_u8()) * 32 + usize::from(lo.to_u8());
+            let (field, next) = rest.split_at_checked(count).ok_or("tag body")?;
+            if tag != Fe32::S {
+                body.extend([tag, hi, lo]);
+                body.extend_from_slice(field);
+            }
+            tail = next;
+        }
+        let padded: Vec<u8> = body
+            .iter()
+            .copied()
+            .chain([Fe32::Q; 2])
+            .fes_to_bytes()
+            .take((body.len() * 5).div_ceil(8))
+            .collect();
+        let digest = Sha256::new()
+            .chain_update(b"lntb100n")
+            .chain_update(&padded)
+            .finalize();
+        let (sig, rid) = wallet.sign_prehash_recoverable(&digest);
+        body.extend(
+            sig.to_bytes()
+                .into_iter()
+                .chain([rid.to_byte()])
+                .bytes_to_fes(),
+        );
+        rejected(&[(LN, &reencode("lntb100n", &body)?)], NOW)?;
+    }
     Ok(())
 }
 
@@ -581,13 +643,34 @@ fn boundary_sized_offer_and_proof() -> Test {
         "creqA",
         cbor!({"a"=>1,"u"=>"sat","m"=>[MINT],"d"=>"x".repeat(6104)})?,
     )?;
-    let proof = token(MINT, "sat", 1)?;
+    let make_proof = |memo_len: usize| -> Test<String> {
+        cbor(
+            "cashuB",
+            cbor!({"m"=>MINT,"u"=>"sat","d"=>"d".repeat(memo_len),"t"=>[{
+                "i"=>Value::Bytes(vec![0;8]),"p"=>[{
+                    "a"=>1,"s"=>"offline-only","c"=>Value::Bytes(vec![2;33])
+                }]
+            }]})?,
+        )
+    };
+    let proof = make_proof(6033)?;
     assert_eq!(offer.len(), 8192);
+    assert_eq!(proof.len(), 8192);
     let (result, calls) = exchange(challenge(&[(CASH, &offer)])?, delivered()?, NOW, |_| {
         Some(Proof::Cashu(proof))
     })?;
     assert_eq!(result?, DATA);
     assert_eq!(calls.len(), 2);
+    let oversized_proof = make_proof(6034)?;
+    assert_eq!(oversized_proof.len(), 8193);
+    let (over, calls) = exchange(challenge(&[(CASH, &offer)])?, delivered()?, NOW, |_| {
+        Some(Proof::Cashu(oversized_proof))
+    })?;
+    assert_eq!(
+        over.err().map(|e| e.kind()),
+        Some(io::ErrorKind::InvalidData)
+    );
+    assert_eq!(calls.len(), 1);
     rejected(&[(CASH, &format!("{offer}A"))], NOW)?;
     Ok(())
 }
@@ -764,6 +847,9 @@ fn only_an_empty_transport_list_is_in_band() -> Test {
 fn mint_path_is_separate_from_the_authority() -> Test {
     for mint in [
         "https://mint.example/@tenant",
+        "https://mint.example:1/@tenant",
+        "https://mint.example:8080/@tenant",
+        "https://mint.example:65535/@tenant",
         "https://[2001:db8::1]/user%40example",
     ] {
         let offer = cbor("creqA", cbor!({"a"=>1,"u"=>"sat","m"=>[mint]})?)?;
