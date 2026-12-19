@@ -8,7 +8,9 @@
 //! [`Archive::restore_replica`] reads a whole replica. [`restore`] reconstructs
 //! coded stripes against witnessed parity roots. Both check staged files against
 //! an authenticated manifest. [`ColdPiece`] verifies a requested block using a
-//! precomputed branch. No operation initiates an automatic wake.
+//! precomputed branch. For automatic restoration, pass the staging operation
+//! to [`WakeSla::wake`] with the current scanner decision for that archive.
+//! Manual staging remains independent of the paid SLA.
 //!
 //! This is a private vault layout, independent of torrent and sidecar identities.
 mod archive;
@@ -18,6 +20,7 @@ mod memory;
 mod piece;
 mod placement;
 mod restore;
+mod sla;
 mod store;
 mod stripe;
 
@@ -28,6 +31,7 @@ pub use memory::{Backend, MemoryStore};
 pub use piece::ColdPiece;
 pub use placement::{Placement, Posture, Replica};
 pub use restore::restore;
+pub use sla::{Excess, Wake, WakeSla, Window};
 pub use store::{ColdStore, RANGE_BYTES};
 
 /// Crate version compiled from the workspace manifest.
