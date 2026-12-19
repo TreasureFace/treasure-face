@@ -337,6 +337,38 @@ fn both_commitments_and_the_exact_length_survive_a_paid_retry() -> Test {
 
 proptest! {
     #[test]
+    fn arbitrary_ports_gate_the_get_and_the_mint_offer(
+        port in prop_oneof![Just(0u32), 1u32..=65535, 65536u32..=u32::MAX],
+        width in 1usize..=12,
+        plus in any::<bool>(),
+    ) {
+        let fail = |err: Box<dyn std::error::Error>| TestCaseError::fail(err.to_string());
+        let sign = if plus { "+" } else { "" };
+        let host = format!("blossom.test:{sign}{port:0width$}");
+        let valid = !plus && (1..=65535).contains(&port);
+
+        let (piece, address) = fixture().map_err(fail)?;
+        let mut sent = false;
+        let result = fetch(&host.parse()?, piece, address, NOW, |_| {
+            sent = true;
+            Ok(Response::new(Cursor::new(DATA)))
+        }, no_wallet);
+        prop_assert_eq!(sent, valid);
+        prop_assert_eq!(result.is_ok(), valid);
+
+        let mint = format!("https://{host}");
+        let offer = creqb(&[(2, &1u64.to_be_bytes()), (3, b"sat"), (5, mint.as_bytes())]).map_err(fail)?;
+        let first = challenge(&[(CASH, &offer)]).map_err(fail)?;
+        let mut prompted = false;
+        let (_, calls) = exchange(first, delivered().map_err(fail)?, NOW, |_| {
+            prompted = true;
+            None
+        }).map_err(fail)?;
+        prop_assert_eq!(prompted, valid);
+        prop_assert_eq!(calls.len(), 1);
+    }
+
+    #[test]
     fn arbitrary_amounts_require_matching_unit_mint_and_sufficient_value(
         amount in 1u64..=u64::MAX,
         paid in 1u64..=u64::MAX,
