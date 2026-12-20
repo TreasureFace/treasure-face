@@ -14,7 +14,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2AB5A5?style=flat&colorA=0E1A2B" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Spec-v3.0.5-C9894B?style=flat&colorA=0E1A2B" alt="Specification v3.0.5">
-  <img src="https://img.shields.io/badge/Status-G0%E2%80%93G3%20%2B%20W4%20Complete-2AB5A5?style=flat&colorA=0E1A2B" alt="G0–G3 and W4 Complete">
+  <img src="https://img.shields.io/badge/Status-G0%E2%80%93G4%20%2B%20W4%E2%80%93W5%20Complete-2AB5A5?style=flat&colorA=0E1A2B" alt="G0–G4, W4 and W5 Complete">
   <img src="https://img.shields.io/badge/Language-Rust-F46623?style=flat&colorA=0E1A2B&logo=rust&logoColor=white" alt="Rust">
 </p>
 
@@ -50,7 +50,7 @@ Anyone with unused cloud storage they already pay for—whether Google One, Drop
 
 For public downloads and web hosting, TreasureFace plugs straight into **Blossom**—the open Nostr file-hosting standard where anyone can run a storage server on their own terms, free or pay-per-download, with no central foundation. That way, TreasureFace handles verifiable long-term backup storage in arrears while Blossom handles open piece mirrors, optional paid downloads, and decentralized static hosting for the Field Guide and Census.
 
-> **Status:** **G0** (workspace + Rust-TOPS `parser-codec` + CI), **G1** (`D17` reachability + dated corpus census), **G2** (`tf-manifest` conformance + `tface` CLI, released as **`v0.0.1`**), **G3** (`tf-probe` single-piece proofs + live 40-challenge loopback round, PRs #21–#25; Issues #12 and #15 closed), and **W4** (`tf-scanner`) are complete (specification **v3.0.5**); **W5 (`tf-lazarus` + `tf-rescue`)** and **W7 (product & narrative)** are active. No storage funding is live yet, and Nostr wire kinds freeze only at first publish after NIP registration. Nothing in this repository is legal or financial advice.
+> **Status:** **G0** (workspace + Rust-TOPS `parser-codec` + CI), **G1** (`D17` reachability + dated corpus census), **G2** (`tf-manifest` conformance + `tface` CLI, released as **`v0.0.1`**), **G3** (`tf-probe` single-piece proofs + live 40-challenge loopback round, PRs #21–#25; Issues #12 and #15 closed), **G4** (`tf-lazarus` + `tf-rescue` local deterministic rescue drill, PRs #44–#45), and **W4** (`tf-scanner`) are complete (specification **v3.0.5**); **W5 (`tf-lazarus` + `tf-rescue`)** is done and **W7 (product & narrative)** continues against local fixtures. No storage funding is live yet: G5 still requires the `D33` human key ceremony and the upstream `D43` NIP/registry PR, and Nostr wire kinds freeze only at first publish after NIP registration. Nothing in this repository is legal or financial advice.
 
 ## What this is
 
@@ -127,8 +127,8 @@ Gate-based milestones (specification v3.0.5):
 - **W2 (`G2` — complete, `v0.0.1`):** `tf-manifest` standalone canonical bencode + BEP-52 hybrid packer (`openface pack` 3/3 byte-identical live conformance + PirateFace golden), `M14′` block-transposed Cauchy + full-dispersion tests across all 11 admissible `L ∈ [256 KiB, 256 MiB]`, `M11` 7-rule GGUF structural gate (9/9 fixtures + path sanitizer + 4 fuzz targets), and pure-`std` `tface` CLI (`pack`, `verify-gguf`, `parity-check`).
 - **W3 (`G3` — complete, PRs #21–#25; Issues #12 and #15 closed):** Single-piece (`len ≤ L`) possession proof extension (#12), deterministic `drand` Quicknet 40-challenge scheduling, standalone TCP `RETRY` + per-IP token bucket transport, live loopback 40-challenge round completing in ~10.25 ms (≤ 5 s) across multi-piece, single-piece, and `M14′` parity data, independent `kind:2032` transcript replay, deliberate-deletion `39/40` failure proof yielding `$0` payout, `kind:32031` BIP-340 claim verification and constrained payment building (#15), and `M21` `≤ 0.2 GB/archive-month` bandwidth guardrail.
 - **W4 (`tf-scanner` — complete):** Zero-copy `hf_xet`/Ollama `(dev, inode)` indexer (`redb` cache, streaming 256 KiB BEP-52 root verification), 4-tier Extinction Detector ladder, `M3` HTTP classifier, and hourly-purging `D11` HyperLogLog telemetry guard.
-- **W5 (`G4` — active):** `tf-lazarus` (`D44` cold vault) + `tf-rescue` (`BUD-07` + flat `blob_hashes`) implementation; `G4` `DEAD` reconstruction evidence remains pending.
-- **W6–W8 (`G5`–`G6` — pending):** quarterly 15-payee Monero settlement path, NIP kind registration, named maintainer lock, and first funded archive (`4–10 GB`).
+- **W5 (`G4` — complete, PRs #27, #31, #34, #42, #43; G4 PRs #44–#45):** `tf-lazarus` (`D44` encrypted cold vault, `LocalStore` cold custody, `ColdPiece` proofs, restore + `M12` wake/re-quorum) and `tf-rescue` (`BUD-07` 402 adapter + flat `blob_hashes`) are implemented. `crates/tf-lazarus/tests/g4_rescue.rs` passes the local deterministic G4 end-to-end rescue drill with byte-identical `btih`/`btmh`/per-file `pieces_root`; it is a local fixture proof, not live G5 custody or funding.
+- **W6–W8 (`G5`–`G6` — pending live blockers):** the quarterly 15-payee Monero settlement path and repo-side governance are implemented in fixtures/CI; G5 still requires the `D33` human key ceremony, the upstream `D43` NIP/registry PR, and the first funded archive (`4–10 GB` decimal) in quarterly arrears.
 - **W7 (product & narrative — active):** Charter, Voice Guide, and G0 docs ([`docs/SPONSOR-KIT.md`](docs/SPONSOR-KIT.md), [`docs/OPERATOR-FIELD-CARD.md`](docs/OPERATOR-FIELD-CARD.md), [`docs/LAZARUS-RUN.md`](docs/LAZARUS-RUN.md), [`docs/CENSUS-TEMPLATE.md`](docs/CENSUS-TEMPLATE.md)) complete; static Field Guide + `nsyte` site next.
 
 ## License
