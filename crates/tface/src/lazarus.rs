@@ -527,7 +527,7 @@ fn select_erased_pieces(plan: &StripePlan, count: usize) -> Result<Vec<usize>, C
 }
 
 fn replica_name(index: usize) -> &'static str {
-    if index % 2 == 0 { "a" } else { "b" }
+    if index.is_multiple_of(2) { "a" } else { "b" }
 }
 
 fn stripe_erased_count(slots: &[Option<usize>], erased: &[usize]) -> usize {
@@ -648,13 +648,15 @@ impl<'a> ColdBuilder<'a> {
     }
 }
 
+type ColdLayout = (Vec<u8>, Vec<[u8; 32]>, Vec<Option<SlotState>>);
+
 fn build_cold_layout(
     manifest: &PackedManifest,
     plan: &StripePlan,
     files: &[Vec<u8>],
     parities: &[Vec<Vec<u8>>],
     erased: &[usize],
-) -> Result<(Vec<u8>, Vec<[u8; 32]>, Vec<Option<SlotState>>), CliError> {
+) -> Result<ColdLayout, CliError> {
     let width = plan.k() + plan.m();
     let mut builder = ColdBuilder::new(manifest, plan, files, erased);
     for stripe in 0..plan.stripe_count() {
@@ -1988,7 +1990,7 @@ mod tests {
         let erased_two = [0_usize, 1_usize];
         let mut builder = ColdBuilder::new(&manifest, &plan, &files, &erased_one);
         builder.place_systematic(slots0, 0)?;
-        assert_eq!(builder.slots.get(0).map(|slot| slot.is_none()), Some(true));
+        assert_eq!(builder.slots.first().map(|slot| slot.is_none()), Some(true));
         assert_eq!(builder.slots.get(1).map(|slot| slot.is_some()), Some(true));
         builder.place_parity(parities0, 1, 0)?;
         assert_eq!(builder.slots.get(4).map(|slot| slot.is_some()), Some(true));
@@ -2200,7 +2202,7 @@ mod tests {
         );
         assert_eq!(
             outcomes
-                .get(0)
+                .first()
                 .and_then(|v| v.get("wake"))
                 .and_then(|v| v.as_str()),
             Some("Included")
