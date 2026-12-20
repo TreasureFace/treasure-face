@@ -443,8 +443,66 @@ describe("W7 constitutional and site integrity suite", () => {
       what_this_does_not_prove: unknown[];
       passing_replay: { synthetic: boolean };
       deliberate_deletion_replay: { synthetic: boolean };
+      g4_rescue_drill: {
+        synthetic: boolean;
+        test_command: string;
+        test_file: string;
+        summary: string;
+        archive_bytes: number;
+        cold_vault_bytes: number;
+        files: number;
+        file_paths: string[];
+        pieces: number;
+        parity_pieces: number;
+        erased: number;
+        surviving: number;
+        real_blob_hashes: number;
+        parity_blob_hashes: number;
+        btih: string;
+        btmh: string;
+        scanner_dead_gate: {
+          asn_count: number;
+          tier: string;
+          wake_allowed: boolean;
+          review_latches_blocked: boolean;
+          narrow_networks_blocked: boolean;
+          blocked_without_staging: boolean;
+          summary: string;
+        };
+        d44_cold_reconstruction: {
+          local_store_replicas: number;
+          distinct_providers: boolean;
+          distinct_asns: boolean;
+          paid_placement: boolean;
+          m14_prime_cauchy_parity: boolean;
+          cold_piece_proofs: boolean;
+          byte_identical_btih: boolean;
+          byte_identical_btmh: boolean;
+          byte_identical_pieces_root: boolean;
+          staging_mode: string;
+          summary: string;
+        };
+        m12_wake_sla: {
+          included_wakes: number;
+          fifth_wake_decline_requorum: boolean;
+          requorum_suspends_retainer: boolean;
+          no_clawback: boolean;
+          continuous_hold_days: number;
+          seven_day_hold_restores_idle: boolean;
+          excess_funded_wake_exercised: boolean;
+          summary: string;
+        };
+        bud07_paid_retries: {
+          offline_mock_http_402: boolean;
+          lightning_bolt11_preimage_retry: boolean;
+          cashu_nut24_token_retry: boolean;
+          flat_sha256_verified: boolean;
+          bep52_parity_root_verified: boolean;
+          summary: string;
+        };
+      };
     }>("data/lazarus-g3.json");
-    expect(lazarus.g4_status).toBe("Pending W5/G4");
+    expect(lazarus.g4_status).toBe("G4 PASSED (local fixture drill)");
     expect(Array.isArray(lazarus.what_this_does_not_prove)).toBe(true);
     expect(lazarus.what_this_does_not_prove.length).toBeGreaterThan(0);
     expect(
@@ -452,8 +510,91 @@ describe("W7 constitutional and site integrity suite", () => {
         (item) => typeof item === "string" && item.length > 0,
       ),
     ).toBe(true);
+    expect(
+      lazarus.what_this_does_not_prove.some(
+        (item) =>
+          typeof item === "string" &&
+          item.includes("D33") &&
+          item.includes("D43") &&
+          item.includes("G5"),
+      ),
+    ).toBe(true);
+    expect(
+      lazarus.what_this_does_not_prove.some(
+        (item) =>
+          typeof item === "string" &&
+          /no live relay/i.test(item) &&
+          /Monero spend/i.test(item),
+      ),
+    ).toBe(true);
     expect(lazarus.passing_replay.synthetic).toBe(true);
     expect(lazarus.deliberate_deletion_replay.synthetic).toBe(true);
+
+    const drill = lazarus.g4_rescue_drill;
+    expect(drill.synthetic).toBe(true);
+    expect(drill.test_command).toBe(
+      "cargo test -p tf-lazarus --test g4_rescue --locked -- --nocapture",
+    );
+    expect(drill.test_file).toBe("crates/tf-lazarus/tests/g4_rescue.rs");
+    expect(drill.summary.length).toBeGreaterThan(0);
+    expect(drill.archive_bytes).toBe(286214);
+    expect(drill.cold_vault_bytes).toBe(524358);
+    expect(drill.files).toBe(3);
+    expect(drill.file_paths).toEqual([
+      "model/weights.bin",
+      "tokenizer.json",
+      "README.md",
+    ]);
+    expect(drill.pieces).toBe(4);
+    expect(drill.parity_pieces).toBe(4);
+    expect(drill.erased).toBe(2);
+    expect(drill.surviving).toBe(2);
+    expect(drill.real_blob_hashes).toBe(4);
+    expect(drill.parity_blob_hashes).toBe(4);
+    expect(drill.btih).toBe("613164a24fc5d10a8eb7814115b3d82a8b4c8e37");
+    expect(drill.btmh).toBe(
+      "1220bce932127c981e7d1b055e65c9d626bc168b34c85e6bed0e7b74d8feac6195b8",
+    );
+
+    const scanner = drill.scanner_dead_gate;
+    expect(scanner.asn_count).toBe(3);
+    expect(scanner.tier).toBe("DEAD");
+    expect(scanner.wake_allowed).toBe(true);
+    expect(scanner.review_latches_blocked).toBe(true);
+    expect(scanner.narrow_networks_blocked).toBe(true);
+    expect(scanner.blocked_without_staging).toBe(true);
+    expect(scanner.summary.length).toBeGreaterThan(0);
+
+    const d44 = drill.d44_cold_reconstruction;
+    expect(d44.local_store_replicas).toBe(2);
+    expect(d44.distinct_providers).toBe(true);
+    expect(d44.distinct_asns).toBe(true);
+    expect(d44.paid_placement).toBe(true);
+    expect(d44.m14_prime_cauchy_parity).toBe(true);
+    expect(d44.cold_piece_proofs).toBe(true);
+    expect(d44.byte_identical_btih).toBe(true);
+    expect(d44.byte_identical_btmh).toBe(true);
+    expect(d44.byte_identical_pieces_root).toBe(true);
+    expect(d44.staging_mode).toBe("0o700");
+    expect(d44.summary.length).toBeGreaterThan(0);
+
+    const m12 = drill.m12_wake_sla;
+    expect(m12.included_wakes).toBe(4);
+    expect(m12.fifth_wake_decline_requorum).toBe(true);
+    expect(m12.requorum_suspends_retainer).toBe(true);
+    expect(m12.no_clawback).toBe(true);
+    expect(m12.continuous_hold_days).toBe(7);
+    expect(m12.seven_day_hold_restores_idle).toBe(true);
+    expect(m12.excess_funded_wake_exercised).toBe(true);
+    expect(m12.summary.length).toBeGreaterThan(0);
+
+    const bud07 = drill.bud07_paid_retries;
+    expect(bud07.offline_mock_http_402).toBe(true);
+    expect(bud07.lightning_bolt11_preimage_retry).toBe(true);
+    expect(bud07.cashu_nut24_token_retry).toBe(true);
+    expect(bud07.flat_sha256_verified).toBe(true);
+    expect(bud07.bep52_parity_root_verified).toBe(true);
+    expect(bud07.summary.length).toBeGreaterThan(0);
 
     const nsyte = readSiteJson<{
       schema: string;

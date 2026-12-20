@@ -682,13 +682,75 @@ function renderLazarusDrand(data) {
     scheduleSummary.textContent =
       `${schedule.standard_archive.challenge_count ?? 40} challenges · ${schedule.standard_archive.sweep_challenges} sweep + ${schedule.standard_archive.spot_challenges} spot · piece length ${formatInteger(schedule.piece_length)} B · source ${data.probe_schedule_round_100000.source_vector}`;
   }
-  const g4 = optionalById("g4-status-chip");
-  if (g4) {
-    g4.textContent = data.g4_status;
-  }
   const fixtureNote = optionalById("lazarus-fixture-note");
   if (fixtureNote) {
     fixtureNote.textContent = data.fixture_note;
+  }
+  const notProveList = optionalById("not-prove-list");
+  if (notProveList && Array.isArray(data.what_this_does_not_prove)) {
+    notProveList.replaceChildren();
+    for (const item of data.what_this_does_not_prove) {
+      if (typeof item === "string" && item.length > 0) {
+        notProveList.append(createElement("li", { text: item }));
+      }
+    }
+  }
+  renderLazarusG4(data);
+}
+
+function renderLazarusG4(data) {
+  const drill = data.g4_rescue_drill;
+  if (!drill || typeof drill !== "object") {
+    return;
+  }
+  const statusChip = optionalById("g4-status-chip");
+  if (statusChip) {
+    statusChip.textContent = data.g4_status;
+  }
+  const heading = optionalById("g4-heading");
+  if (heading) {
+    heading.textContent = `G4 End-to-End Rescue — ${data.g4_status}`;
+  }
+  const mapping = {
+    "g4-summary": `Status: ${data.g4_status}. ${drill.summary}`,
+    "g4-test-command": drill.test_command,
+    "g4-archive-bytes": formatInteger(drill.archive_bytes),
+    "g4-cold-vault-bytes": formatInteger(drill.cold_vault_bytes),
+    "g4-file-count": String(drill.files),
+    "g4-piece-count": String(drill.pieces),
+    "g4-parity-piece-count": String(drill.parity_pieces),
+    "g4-file-paths": (drill.file_paths || []).join(" · "),
+    "g4-erased-count": String(drill.erased),
+    "g4-surviving-count": String(drill.surviving),
+    "g4-real-blob-hashes": String(drill.real_blob_hashes),
+    "g4-parity-blob-hashes": String(drill.parity_blob_hashes),
+    "g4-btih": drill.btih,
+    "g4-btmh": drill.btmh,
+  };
+  for (const [id, text] of Object.entries(mapping)) {
+    const node = optionalById(id);
+    if (node) {
+      node.textContent = text;
+    }
+  }
+  const findings = optionalById("g4-findings");
+  if (findings) {
+    findings.replaceChildren();
+    const sections = [
+      ["3-ASN DEAD gate", drill.scanner_dead_gate?.summary],
+      ["D44 cold reconstruction", drill.d44_cold_reconstruction?.summary],
+      ["M12 wake SLA", drill.m12_wake_sla?.summary],
+      ["BUD-07 paid retries", drill.bud07_paid_retries?.summary],
+    ];
+    for (const [label, summary] of sections) {
+      if (typeof summary !== "string" || summary.length === 0) {
+        continue;
+      }
+      const item = createElement("li");
+      appendText(item, "strong", "", `${label}: `);
+      appendText(item, "span", "", summary);
+      findings.append(item);
+    }
   }
 }
 
@@ -792,7 +854,7 @@ function initLazarus() {
       renderLazarusReplay("pass");
       setStatus(
         "lazarus-status",
-        "Loaded real drand round 100000 vector and pinned 40-challenge schedule; the replay views below are synthetic local fixtures.",
+        "Loaded real drand round 100000 vector, pinned 40-challenge schedule, and G4 PASSED local deterministic rescue drill; all replay and rescue views are synthetic local fixtures.",
       );
     })
     .catch((error) => setStatus("lazarus-status", error.message, "danger"));

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="TreasureFace Lazarus Run — G3 drand round 100000 real input, synthetic local 40/40 passing replay and 39/40 deliberate-deletion proof, with G4 cold reconstruction pending W5/G4.">
+  <meta name="description" content="TreasureFace Lazarus Run — G3 drand round 100000 real input, synthetic local 40/40 passing replay and 39/40 deliberate-deletion proof, plus G4 PASSED local deterministic rescue drill.">
   <title>Lazarus Run &amp; G3 Replay · TreasureFace</title>
   <link rel="icon" href="./assets/treasure-face.jpg">
   <link rel="stylesheet" href="./styles.css">
@@ -29,18 +29,18 @@
 
   <main id="main">
     <section class="page-intro">
-      <p class="eyebrow">TreasureFace Lazarus Run · W3 G3 proof replay</p>
-      <h1>Lazarus Run &amp; G3 Replay</h1>
-      <p class="lead">A run-of-show view of the W3 G3 probe proof: one real <code>drand</code> Quicknet round 100000 input drives 40 deterministic challenges over a standalone loopback TCP server with stateless <code>RETRY</code> and a per-IP token bucket. The local archive, proofs, signing keys, and pass/deletion replay views are synthetic test fixtures; they are separated from the real public drand input below.</p>
+      <p class="eyebrow">TreasureFace Lazarus Run · W3 G3 proof + W5 G4 local rescue drill</p>
+      <h1>Lazarus Run · G3 Replay &amp; G4 Local Drill</h1>
+      <p class="lead">A run-of-show view of the W3 G3 probe proof and the G4 local deterministic rescue drill. One real <code>drand</code> Quicknet round 100000 input drives 40 deterministic challenges over a standalone loopback TCP server with stateless <code>RETRY</code> and a per-IP token bucket, while Beat 6 seals a three-file fixture into encrypted <code>D44</code> <code>LocalStore</code> replicas and rebuilds two erased pieces from surviving systematic plus <code>M14′</code> Cauchy parity pieces. The local archive, proofs, signing keys, cold-vault replicas, mock Blossom challenges, and pass/deletion replay views are synthetic test fixtures; they are separated from the real public drand input below.</p>
     </section>
 
     <aside class="callout warn" id="not-prove" aria-labelledby="not-prove-heading" role="note">
       <h2 id="not-prove-heading">What this does not prove</h2>
-      <ul>
-        <li>The drand round 100000 beacon and pinned 40-challenge schedule are real public inputs; the archive bytes, blocks, proofs, loopback TCP server, and operator signing keys are synthetic local test fixtures.</li>
-        <li>No live relay publish and no live storage custody occurred yet; no public CLAIM or wire event was broadcast and no live operator retention was proven.</li>
+      <ul id="not-prove-list">
+        <li>The drand round 100000 beacon and pinned 40-challenge schedule are real public inputs; the G3 archive bytes, blocks, proofs, loopback TCP server, operator signing keys, and G4 rescue fixture are synthetic local test fixtures.</li>
+        <li>No live relay publish and no live Monero spend occurred; no public CLAIM or wire event was broadcast and no live operator retention was proven.</li>
+        <li>G4 PASSED is a local deterministic fixture drill only, not live G5 custody or a funded archive; G5 still requires the D33 human key ceremony, the upstream D43 NIP/registry PR, and a first live funded archive.</li>
         <li>The payment builder produced an offline payment instruction only; no Monero or Lightning transaction was settled or broadcast.</li>
-        <li>G4 DEAD reconstruction is pending W5/G4: <code>tf-lazarus</code> and <code>tf-rescue</code> are stubs on this branch and no cold-vault restore or re-quorum run occurred.</li>
         <li>Nothing here is legal or financial advice.</li>
       </ul>
     </aside>
@@ -139,12 +139,47 @@
     <section class="section" aria-labelledby="g4-heading">
       <div class="callout brass" id="g4">
         <div class="tag-row">
-          <span class="tag brass" id="g4-status-chip">Pending W5/G4</span>
-          <span class="tag">G4 DEAD reconstruction</span>
+          <span class="tag brass" id="g4-status-chip">G4 PASSED (local fixture drill)</span>
+          <span class="tag">local deterministic fixture</span>
+          <span class="tag">synthetic: true</span>
         </div>
-        <h2 id="g4-heading">G4 DEAD Reconstruction — Pending W5/G4</h2>
-        <p><strong>Status: Pending W5/G4.</strong> <code>tf-lazarus</code> (<code>D44</code> cloud-agnostic encrypted cold vault, restore, re-quorum) and <code>tf-rescue</code> (<code>BUD-07</code> adapter) are crate stubs on this branch and the W5 implementation is active. No cold-vault restore, staging-SSD reconstruction, <code>M12</code> wake-up SLA run, or re-quorum result is shown or claimed today.</p>
-        <p class="small muted">When W5 lands, this beat will show a <code>DEAD</code> fixture reconstructing from cold storage, verifying against <code>pieces_root</code>, exercising the 4 wake-up per slab-year SLA counter, and re-entering quorum.</p>
+        <h2 id="g4-heading">G4 End-to-End Rescue — PASSED (local fixture drill)</h2>
+        <p id="g4-summary"><strong>Status: G4 PASSED (local fixture drill).</strong> Local deterministic fixture drill: 3-ASN DEAD gate with blocked review latches and narrow networks, encrypted D44 LocalStore cold-vault reconstruction from surviving systematic plus M14′ Cauchy parity pieces into 0o700 staging, byte-identical btih/btmh/pieces_root, M12 four-wake allowance + fifth-decline Requorum + 7-day hold + Funded excess wake, and offline BUD-07 402 dual-verified Lightning/Cashu retries.</p>
+        <p class="small"><strong>Drill command:</strong> <code id="g4-test-command">cargo test -p tf-lazarus --test g4_rescue --locked -- --nocapture</code></p>
+        <div class="grid grid-4">
+          <div class="card">
+            <span class="tier-label">Archive bytes</span>
+            <p class="tier-count" id="g4-archive-bytes">286,214</p>
+            <p class="small"><span id="g4-file-count">3</span> files · <span id="g4-piece-count">4</span> pieces · <span id="g4-parity-piece-count">4</span> parity pieces</p>
+            <p class="small mono" id="g4-file-paths">model/weights.bin · tokenizer.json · README.md</p>
+          </div>
+          <div class="card">
+            <span class="tier-label">Cold vault bytes</span>
+            <p class="tier-count" id="g4-cold-vault-bytes">524,358</p>
+            <p class="small">erased <span id="g4-erased-count">2</span> · surviving <span id="g4-surviving-count">2</span></p>
+            <p class="small">real blob hashes <span id="g4-real-blob-hashes">4</span> · parity blob hashes <span id="g4-parity-blob-hashes">4</span></p>
+          </div>
+          <div class="card">
+            <span class="tier-label">btih</span>
+            <p class="small mono" id="g4-btih">613164a24fc5d10a8eb7814115b3d82a8b4c8e37</p>
+            <p class="small">byte-identical rebuilt identity</p>
+          </div>
+          <div class="card">
+            <span class="tier-label">btmh</span>
+            <p class="small mono" id="g4-btmh">1220bce932127c981e7d1b055e65c9d626bc168b34c85e6bed0e7b74d8feac6195b8</p>
+            <p class="small">per-file pieces_root match</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>What the deterministic drill proved</h3>
+          <ul id="g4-findings">
+            <li><strong>3-ASN DEAD gate:</strong> 3-ASN 404/410 DEAD transition allows automatic wake; 401/403/451 review latches and under-3-ASN decisions return Wake::Blocked without invoking staging.</li>
+            <li><strong>D44 cold reconstruction:</strong> Two encrypted D44 LocalStore replicas on distinct providers/ASNs hold ColdPiece proofs; restore reconstructs erased pieces from surviving systematic pieces plus M14′ Cauchy parity into 0o700 staging, and pack_directory matches btih, btmh, canonical info, and per-file pieces_root byte-for-byte.</li>
+            <li><strong>M12 wake SLA:</strong> M12 WakeSla consumes four included wakes; the fifth wake under Excess::Decline returns Wake::Requorum with retainer_suspended() true and no clawback, a 7-day continuous hold restores Window::Idle, and an Excess::Funded excess wake is exercised.</li>
+            <li><strong>BUD-07 paid retries:</strong> tf_rescue::download::fetch completes offline mock Blossom BUD-07 HTTP 402 challenges for both X-Lightning BOLT-11 preimage retry and X-Cashu NUT-24 token retry, with dual flat SHA-256 and BEP-52/parity root verification.</li>
+          </ul>
+        </div>
+        <p class="small muted">G4 PASSED is a synthetic local fixture drill only; live G5 custody and funding remain blocked on the D33 human key ceremony, the upstream D43 NIP/registry PR, and a first live funded archive.</p>
       </div>
     </section>
 
