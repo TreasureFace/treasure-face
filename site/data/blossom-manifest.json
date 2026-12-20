@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "app.js",
-      "bytes": 28183,
-      "sha256": "491edd9ed4ea762719709eee7004c8c2e8e7a4a09b6e64173f8f5b7e9aca72db"
+      "bytes": 30492,
+      "sha256": "0dcdd640424df9ad39069a29140e221bb2505bb0db4b81308d4e6d0d4ef50735"
     },
     {
       "path": "assets/treasure-banner.jpg",
@@ -30,8 +30,8 @@
     },
     {
       "path": "data/lazarus-g3.json",
-      "bytes": 18379,
-      "sha256": "e0891e498bb615b564437d3d41ff8e4f26902f271b67b463aaab644ded884097"
+      "bytes": 21680,
+      "sha256": "abd31dfa8c84d99365e149af9decacfe811e28852a8c5b0c562757b7ac014e8b"
     },
     {
       "path": "data/lenses.json",
@@ -135,8 +135,8 @@
     },
     {
       "path": "lazarus.html",
-      "bytes": 10076,
-      "sha256": "93d68d91a6279ed50f2360bd265d081d8264aaf435ed6841cdf95ed6cc2838e0"
+      "bytes": 13589,
+      "sha256": "26ec4da62319ab4f6ce3a7a1417e9dcab0e56386a9bb4ccd0419672b48553bf7"
     },
     {
       "path": "lenses.html",

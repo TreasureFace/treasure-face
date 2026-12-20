@@ -684,12 +684,74 @@
     "payout_usd": "0.00",
     "payment_transactions": 0
   },
-  "g4_status": "Pending W5/G4",
+  "g4_status": "G4 PASSED (local fixture drill)",
+  "g4_rescue_drill": {
+    "synthetic": true,
+    "test_command": "cargo test -p tf-lazarus --test g4_rescue --locked -- --nocapture",
+    "test_file": "crates/tf-lazarus/tests/g4_rescue.rs",
+    "summary": "Local deterministic fixture drill: 3-ASN DEAD gate with blocked review latches and narrow networks, encrypted D44 LocalStore cold-vault reconstruction from surviving systematic plus M14′ Cauchy parity pieces into 0o700 staging, byte-identical btih/btmh/pieces_root, M12 four-wake allowance + fifth-decline Requorum + 7-day hold + Funded excess wake, and offline BUD-07 402 dual-verified Lightning/Cashu retries.",
+    "archive_bytes": 286214,
+    "cold_vault_bytes": 524358,
+    "files": 3,
+    "file_paths": [
+      "model/weights.bin",
+      "tokenizer.json",
+      "README.md"
+    ],
+    "pieces": 4,
+    "parity_pieces": 4,
+    "erased": 2,
+    "surviving": 2,
+    "real_blob_hashes": 4,
+    "parity_blob_hashes": 4,
+    "btih": "613164a24fc5d10a8eb7814115b3d82a8b4c8e37",
+    "btmh": "1220bce932127c981e7d1b055e65c9d626bc168b34c85e6bed0e7b74d8feac6195b8",
+    "scanner_dead_gate": {
+      "asn_count": 3,
+      "tier": "DEAD",
+      "wake_allowed": true,
+      "review_latches_blocked": true,
+      "narrow_networks_blocked": true,
+      "blocked_without_staging": true,
+      "summary": "3-ASN 404/410 DEAD transition allows automatic wake; 401/403/451 review latches and under-3-ASN decisions return Wake::Blocked without invoking staging."
+    },
+    "d44_cold_reconstruction": {
+      "local_store_replicas": 2,
+      "distinct_providers": true,
+      "distinct_asns": true,
+      "paid_placement": true,
+      "m14_prime_cauchy_parity": true,
+      "cold_piece_proofs": true,
+      "byte_identical_btih": true,
+      "byte_identical_btmh": true,
+      "byte_identical_pieces_root": true,
+      "staging_mode": "0o700",
+      "summary": "Two encrypted D44 LocalStore replicas on distinct providers/ASNs hold ColdPiece proofs; restore reconstructs erased pieces from surviving systematic pieces plus M14′ Cauchy parity into 0o700 staging, and pack_directory matches btih, btmh, canonical info, and per-file pieces_root byte-for-byte."
+    },
+    "m12_wake_sla": {
+      "included_wakes": 4,
+      "fifth_wake_decline_requorum": true,
+      "requorum_suspends_retainer": true,
+      "no_clawback": true,
+      "continuous_hold_days": 7,
+      "seven_day_hold_restores_idle": true,
+      "excess_funded_wake_exercised": true,
+      "summary": "M12 WakeSla consumes four included wakes; the fifth wake under Excess::Decline returns Wake::Requorum with retainer_suspended() true and no clawback, a 7-day continuous hold restores Window::Idle, and an Excess::Funded excess wake is exercised."
+    },
+    "bud07_paid_retries": {
+      "offline_mock_http_402": true,
+      "lightning_bolt11_preimage_retry": true,
+      "cashu_nut24_token_retry": true,
+      "flat_sha256_verified": true,
+      "bep52_parity_root_verified": true,
+      "summary": "tf_rescue::download::fetch completes offline mock Blossom BUD-07 HTTP 402 challenges for both X-Lightning BOLT-11 preimage retry and X-Cashu NUT-24 token retry, with dual flat SHA-256 and BEP-52/parity root verification."
+    }
+  },
   "what_this_does_not_prove": [
-    "The drand round 100000 beacon and pinned 40-challenge schedule are real public inputs; the archive bytes, blocks, proofs, loopback TCP server, and operator signing keys are synthetic local test fixtures.",
-    "No live relay publish and no live custody occurred yet; no public CLAIM or wire event was broadcast and no live operator retention was proven.",
+    "The drand round 100000 beacon and pinned 40-challenge schedule are real public inputs; the G3 archive bytes, blocks, proofs, loopback TCP server, operator signing keys, and G4 rescue fixture are synthetic local test fixtures.",
+    "No live relay publish and no live Monero spend occurred; no public CLAIM or wire event was broadcast and no live operator retention was proven.",
+    "G4 PASSED is a local deterministic fixture drill only, not live G5 custody or a funded archive; G5 still requires the D33 human key ceremony, the upstream D43 NIP/registry PR, and a first live funded archive.",
     "The payment builder produced an offline payment instruction only; no Monero or Lightning transaction was settled or broadcast.",
-    "G4 DEAD reconstruction is pending W5/G4: tf-lazarus and tf-rescue are stubs on this branch and no cold-vault restore or re-quorum run occurred.",
     "Nothing here is legal or financial advice."
   ]
 }
