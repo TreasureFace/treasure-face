@@ -3,7 +3,8 @@
 //! Subcommands cover canonical hybrid packing (`pack`), the `M11` GGUF
 //! structural gate (`verify-gguf`), `M14′`/`D45` parity checks
 //! (`parity-check`), local scanning/classification (`scan`), probe schedule
-//! and transcript verification (`probe`), and dry-run settlement (`pay`).
+//! and transcript verification (`probe`), dry-run settlement (`pay`), and
+//! local cold-custody/rescue rehearsal (`lazarus`, `rescue`).
 //! Argument parsing is hand-rolled in pure standard Rust.
 
 use serde::Serialize;
@@ -21,8 +22,10 @@ use tf_manifest::{
     verify_full_dispersion_geometry,
 };
 
+mod lazarus;
 mod pay;
 mod probe;
+mod rescue;
 mod scan;
 
 const DEFAULT_PIECE_LENGTH: u64 = 16 * 1024 * 1024;
@@ -41,6 +44,11 @@ Usage:
   tface probe verify-claim <json>
   tface probe verify-attestation <json>
   tface pay --claims <json> --facts <json> --policy <json> --xmr-rate-usd <decimal> [--network stagenet|testnet|mainnet] [--maintainers <json>] [--rpc <host:port>] [--dry-run]
+  tface lazarus seal <dir> --name <name> --replica-a <dir> --replica-b <dir> --key-file <path> --state <json> [--erase-count <n>]
+  tface lazarus restore --state <json> --source-dir <dir> --replica-a <dir> --replica-b <dir> --key-file <path> --staging-parent <dir>
+  tface lazarus sla-check --events <json>
+  tface rescue blob-hashes <dir> [--name <name>]
+  tface rescue fetch-402 --manifest-dir <dir> [--name <name>] --file-index <n> --piece-index <n> --authority <host> --now <secs> --dry-run --loopback-http <127.0.0.1:port> (--lightning-preimage <hex> | --cashu-token <str>) --out <path>
 
 Commands:
   pack          Pack a directory into a canonical hybrid v1+v2 manifest
@@ -49,6 +57,8 @@ Commands:
   scan          Scan a local directory and optionally classify observations
   probe         Derive schedules or verify signed claims/attestations
   pay           Build a dry-run Monero batch (requires --dry-run)
+  lazarus       Seal/restore D44 cold custody or replay M12 SLA events
+  rescue        Compute flat Blossom blob hashes or rehearse BUD-07 fetch-402
 
 Options:
   -h, --help     Print this help
@@ -119,11 +129,26 @@ fn dispatch_command(command: &str, args: &[String]) -> Result<String, CliError> 
     }
 }
 
-fn dispatch_extension(command: &str, args: &[String]) -> Result<String, CliError> {
+fn dispatch_core(command: &str, args: &[String]) -> Option<Result<String, CliError>> {
     match command {
-        "scan" => scan::scan_command(args),
-        "probe" => probe::probe_command(args),
-        "pay" => pay::pay_command(args),
+        "scan" => Some(scan::scan_command(args)),
+        "probe" => Some(probe::probe_command(args)),
+        "pay" => Some(pay::pay_command(args)),
+        _ => None,
+    }
+}
+
+fn dispatch_extension(command: &str, args: &[String]) -> Result<String, CliError> {
+    if let Some(result) = dispatch_core(command, args) {
+        return result;
+    }
+    dispatch_extension_tail(command, args)
+}
+
+fn dispatch_extension_tail(command: &str, args: &[String]) -> Result<String, CliError> {
+    match command {
+        "lazarus" => lazarus::lazarus_command(args),
+        "rescue" => rescue::rescue_command(args),
         _ => dispatch_global(command),
     }
 }
@@ -209,7 +234,7 @@ fn parse_usize(value: &str, name: &str) -> Result<usize, CliError> {
         .map_err(|_| CliError::usage(format!("invalid --{name}: {value}")))
 }
 
-fn default_archive_name(dir: &str) -> String {
+pub(crate) fn default_archive_name(dir: &str) -> String {
     if let Some(name) = Path::new(dir).file_name().and_then(|name| name.to_str())
         && !name.is_empty()
     {
@@ -1244,9 +1269,13 @@ mod tests {
         assert!(help.contains("tface scan <dir>"));
         assert!(help.contains("tface probe schedule"));
         assert!(help.contains("tface pay --claims"));
+        assert!(help.contains("tface lazarus seal"));
+        assert!(help.contains("tface rescue blob-hashes"));
         assert!(err(dispatch(&strings(&["scan"]))).contains("missing <dir>"));
         assert!(err(dispatch(&strings(&["probe"]))).contains("missing subcommand"));
         assert!(err(dispatch(&strings(&["pay"]))).contains("pay requires --dry-run"));
+        assert!(err(dispatch(&strings(&["lazarus"]))).contains("missing subcommand"));
+        assert!(err(dispatch(&strings(&["rescue"]))).contains("missing subcommand"));
         assert!(err(dispatch(&strings(&["unknown"]))).contains("unknown argument"));
     }
 
