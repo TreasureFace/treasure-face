@@ -17,6 +17,7 @@
         <span>TreasureFace<small>Field Guide</small></span>
       </a>
       <nav class="nav" aria-label="Field Guide pages">
+        <a href="./guide.html">Start Here</a>
         <a href="./index.html" aria-current="page">Board</a>
         <a href="./lenses.html">Lenses</a>
         <a href="./sponsor.html">Sponsor Kit</a>
@@ -34,6 +35,17 @@
       <p class="lead">A dated, pre-G5 census board of open-weight AI archives. The board is published in strict ascending <code>btmh</code> order only — an arbitrary, stable hash order uncorrelated with popularity, size, seeders, recency, or maintainer preference. Filters remove rows; they never reorder them.</p>
       <img class="banner" src="./assets/treasure-banner.jpg" alt="TreasureFace banner" width="960" height="540">
     </section>
+
+    <aside class="start-box" aria-labelledby="start-box-heading">
+      <span class="tier-label">New here?</span>
+      <h2 id="start-box-heading">Start in 30 seconds</h2>
+      <p>Open-weight AI models can vanish when one central host stops serving them; TreasureFace lets sponsors pay independent hosts about 25 cents per archive-month to keep verified backups alive, with no token, no middleman, and no central company holding the money. There is no promise of forever — funded redundancy targets are met, or the funding stops.</p>
+      <div class="cta-row">
+        <a class="btn" href="./guide.html">Read the 3-Min Walkthrough</a>
+        <a class="btn secondary" href="./sponsor.html">Fund a Model</a>
+        <a class="btn secondary" href="./operators.html">Get Paid to Host</a>
+      </div>
+    </aside>
 
     <section aria-labelledby="baseline-heading">
       <div class="section-head">
@@ -62,6 +74,7 @@
         <h2 id="tier-heading">Four-tier operational status</h2>
         <p>Each tier is tied to a dated operational criterion. IMMORTAL is a thresholded status label only, never a literal promise of future availability.</p>
       </div>
+      <p class="plain-note"><strong>In plain English:</strong> these four labels describe how many independent copies are reachable today — <code>IMMORTAL</code> is only a threshold label, never a literal promise of forever.</p>
       <div class="grid grid-4">
         <article class="card tier-card" data-tier="DEAD_proxy">
           <span class="tier-label">DEAD · proxy</span>
@@ -95,6 +108,7 @@
         <h2 id="board-heading">btmh-only board</h2>
         <p>Prefix tabs load one deterministic shard on demand from <code>./data/shards/</code>. The 16 hex shards cover 2,295 btmh records; the 25 v1-only records have no btmh and are ordered by btih ascending.</p>
       </div>
+      <p class="plain-note"><strong>In plain English:</strong> the Board sorts only by each archive's own <code>btmh</code> fingerprint — a fixed hash that no one can rearrange by popularity, payment, or preference, so use the search box and filters to find a specific model.</p>
 
       <div id="prefix-tabs" class="tabs" role="tablist" aria-label="btmh prefix shards">
         <button class="tab" type="button" role="tab" data-shard="0" aria-selected="true" tabindex="0">0</button>
@@ -168,6 +182,7 @@
           </div>
 
           <h3>13-slot quorum gap</h3>
+          <p class="plain-note"><strong>In plain English:</strong> a full mid-tier replica is 10 puzzle pieces of the archive plus 3 math backup pieces, spread across independent hosts; empty slots show where backup coverage is still missing.</p>
           <p class="small muted"><strong>0 / 13 funded slots</strong> · pre-G5 census fixture · 0 open CLAIMs. Slots are shown as open gap illustrations, not active operators.</p>
           <ol id="quorum-slots" class="quorum-grid" aria-label="13 open quorum slots: 10 systematic and 3 parity, all unfunded in the pre-G5 census fixture">
             <li class="quorum-slot"><span class="dot" aria-hidden="true"></span><span>Sys 1</span><strong>open</strong></li>

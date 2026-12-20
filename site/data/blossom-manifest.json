@@ -25,8 +25,8 @@
     },
     {
       "path": "charter.html",
-      "bytes": 11201,
-      "sha256": "91546494d36f63c2c058634b4b6e81e8f72574a28377ee21029565b8e7c59588"
+      "bytes": 11578,
+      "sha256": "7c82febe6024ce88a9a697e2899f0d28ac6029c856fc59d885e37cb7d95c0c43"
     },
     {
       "path": "data/lazarus-g3.json",
@@ -129,19 +129,24 @@
       "sha256": "1e646fb2ef6be909b378cb919c4e0faaa831663eb9a6c60f802d88071f8fa22e"
     },
     {
+      "path": "guide.html",
+      "bytes": 17326,
+      "sha256": "16ee217828b817aa01d163763db017e27f185c5f79fdf21871d099fa272a1b44"
+    },
+    {
       "path": "index.html",
-      "bytes": 15042,
-      "sha256": "1d58f64b7deeaea47efd1ee4acbdd5e678337690439cfb24cc9d3c9bb27b9cfe"
+      "bytes": 16664,
+      "sha256": "a3666e58f224f5b6bcaed0d4468eb33c0db031d126d770b00a9df951d7a04c9a"
     },
     {
       "path": "lazarus.html",
-      "bytes": 13589,
-      "sha256": "26ec4da62319ab4f6ce3a7a1417e9dcab0e56386a9bb4ccd0419672b48553bf7"
+      "bytes": 14106,
+      "sha256": "b8773688b0d2808c9159e53f7fc129809316d597a6f48daa06ae8d4b3b857c7d"
     },
     {
       "path": "lenses.html",
-      "bytes": 4543,
-      "sha256": "8b4a77d96ea25ecf3806c757e229a61bcb828924acfccda69353cb08d0be7a25"
+      "bytes": 4934,
+      "sha256": "036fed3b8a4435956dfcd56b88b9a2347fe8e11d2b8f73f09f2fc7679dd86241"
     },
     {
       "path": "nsyte.json",
@@ -150,18 +155,18 @@
     },
     {
       "path": "operators.html",
-      "bytes": 12295,
-      "sha256": "ad136f5090574ba9118e9440842716ab9cc01f3178fd2af4d55884959338e94d"
+      "bytes": 12758,
+      "sha256": "ade2f8aab555359a5fca0e532bd14116f23e571fecc3a69667be7e339f8206ae"
     },
     {
       "path": "sponsor.html",
-      "bytes": 15061,
-      "sha256": "df6f15cf8df86e5ca24f08020bf72392797a991cf8f1d050aad0acdcfe5b531b"
+      "bytes": 15515,
+      "sha256": "db4f858971f117443e345051b04a9cdc6aff6854cba06460bd9d45810893eba8"
     },
     {
       "path": "styles.css",
-      "bytes": 15305,
-      "sha256": "9be06ab017fa76af4f29be09a19705a34e7fbaeaadc22e32a9243af1a895aa27"
+      "bytes": 20982,
+      "sha256": "e13dacdb29cae3a86f563a22a0ee0b1cc00c749d28f1ab5780529fb9436fe473"
     }
   ]
 }
