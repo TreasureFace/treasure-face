@@ -1,7 +1,7 @@
 {
   "schema": "treasureface.maintainers.v1",
   "status": "active",
-  "publish_ready": false,
+  "publish_ready": true,
   "maintainers": [
     {
       "legal_or_public_name": "Evan Eugene Pincham",
@@ -12,7 +12,7 @@
       "effective_date": "2026-12-20"
     }
   ],
-  "d43_nip_pr_url": null,
+  "d43_nip_pr_url": "https://github.com/nostr-protocol/nips/pull/2587",
   "protocol_fee_bps": 0,
   "hard_gate_rule_3": {
     "requires_named_maintainer": true,

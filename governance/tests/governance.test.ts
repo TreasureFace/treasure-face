@@ -203,12 +203,12 @@ describe("BIP-173 Bech32 npub decoding and binding", () => {
 });
 
 describe("MAINTAINERS manifest and Hard Gate Rule 3", () => {
-  test("accepts the live post-ceremony active manifest and validates the named maintainer", () => {
+  test("accepts the live post-ceremony active publish-ready manifest and validates the named maintainer", () => {
     const manifest = currentManifest();
     expect(manifest).toEqual({
       schema: "treasureface.maintainers.v1",
       status: "active",
-      publish_ready: false,
+      publish_ready: true,
       maintainers: [
         {
           legal_or_public_name: "Evan Eugene Pincham",
@@ -219,7 +219,7 @@ describe("MAINTAINERS manifest and Hard Gate Rule 3", () => {
           effective_date: "2026-12-20",
         },
       ],
-      d43_nip_pr_url: null,
+      d43_nip_pr_url: "https://github.com/nostr-protocol/nips/pull/2587",
       protocol_fee_bps: 0,
       hard_gate_rule_3: {
         requires_named_maintainer: true,
@@ -227,8 +227,8 @@ describe("MAINTAINERS manifest and Hard Gate Rule 3", () => {
       },
     });
     expect(manifest.status).toBe("active");
-    expect(manifest.publish_ready).toBe(false);
-    expect(manifest.d43_nip_pr_url).toBeNull();
+    expect(manifest.publish_ready).toBe(true);
+    expect(manifest.d43_nip_pr_url).toBe("https://github.com/nostr-protocol/nips/pull/2587");
     expect(manifest.maintainers.length).toBeGreaterThanOrEqual(1);
     for (const entry of manifest.maintainers) {
       expect(verifyNpubMatchesPubkey(entry.npub, entry.pubkey_hex)).toBe(true);
