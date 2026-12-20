@@ -321,20 +321,37 @@ fn parse_sub_minimum_policy(value: Option<&str>) -> Result<SubMinimumPolicy, Cli
     }
 }
 
+fn maintainer_key(item: &Value, index: usize) -> Result<String, CliError> {
+    if let Some(key) = item.as_str() {
+        return Ok(key.to_owned());
+    }
+    let Some(object) = item.as_object() else {
+        return Err(CliError::runtime(format!(
+            "maintainers[{index}] must be a string or an object with pubkey_hex"
+        )));
+    };
+    let value = object
+        .get("pubkey_hex")
+        .ok_or_else(|| CliError::runtime(format!("maintainers[{index}].pubkey_hex is required")))?;
+    value.as_str().map(str::to_owned).ok_or_else(|| {
+        CliError::runtime(format!("maintainers[{index}].pubkey_hex must be a string"))
+    })
+}
+
 fn load_maintainers(path: Option<&str>) -> Result<MaintainerRegistry, CliError> {
     let Some(path) = path else {
         return Ok(MaintainerRegistry::default());
     };
     let value = read_json_file(path, "maintainers")?;
     let array = extract_maintainers(&value)?;
-    let keys: Vec<String> = array
-        .iter()
-        .map(|item| {
-            item.as_str()
-                .map(str::to_owned)
-                .ok_or_else(|| CliError::runtime("maintainer key must be a string"))
-        })
-        .collect::<Result<_, _>>()?;
+    let mut keys = Vec::with_capacity(array.len());
+    for (index, item) in array.iter().enumerate() {
+        let key = maintainer_key(item, index)?;
+        MaintainerRegistry::new([key.as_str()]).map_err(|error| {
+            CliError::runtime(format!("invalid maintainers[{index}].pubkey_hex: {error}"))
+        })?;
+        keys.push(key);
+    }
     MaintainerRegistry::new(keys)
         .map_err(|error| CliError::runtime(format!("invalid maintainers: {error}")))
 }
@@ -855,6 +872,39 @@ mod tests {
             &format!(r#"{{"pubkeys":["{PUBKEY_TWO}"]}}"#),
         );
         assert!(load_maintainers(Some(&pubkeys)).test().contains(PUBKEY_TWO));
+        let schema = write_text(
+            &temp,
+            "maint-schema.json",
+            &serde_json::json!({
+                "schema": "treasureface.maintainers.v1",
+                "maintainers": [{"pubkey_hex": PUBKEY_TWO, "legal_or_public_name": "Example"}]
+            })
+            .to_string(),
+        );
+        assert!(load_maintainers(Some(&schema)).test().contains(PUBKEY_TWO));
+        let missing_pubkey = write_text(&temp, "maint-missing.json", r#"{"maintainers":[{}]}"#);
+        assert!(
+            error(load_maintainers(Some(&missing_pubkey)).map(|_| String::new()))
+                .contains("maintainers[0].pubkey_hex is required")
+        );
+        let non_string_pubkey = write_text(
+            &temp,
+            "maint-nonstring-entry.json",
+            r#"{"maintainers":[{"pubkey_hex":1}]}"#,
+        );
+        assert!(
+            error(load_maintainers(Some(&non_string_pubkey)).map(|_| String::new()))
+                .contains("maintainers[0].pubkey_hex must be a string")
+        );
+        let malformed_pubkey = write_text(
+            &temp,
+            "maint-malformed-entry.json",
+            r#"{"maintainers":[{"pubkey_hex":"BAD"}]}"#,
+        );
+        assert!(
+            error(load_maintainers(Some(&malformed_pubkey)).map(|_| String::new()))
+                .contains("invalid maintainers[0].pubkey_hex")
+        );
         let bad_shape = write_text(&temp, "maint-shape.json", r#"{"other":[]}"#);
         assert!(
             error(load_maintainers(Some(&bad_shape)).map(|_| String::new()))

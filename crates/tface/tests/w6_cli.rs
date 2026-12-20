@@ -165,6 +165,32 @@ fn write_policy(
     write_text(dir, name, &serde_json::to_string(&policy)?)
 }
 
+fn maintainer_entry(pubkey_hex: &str, npub: &str) -> Value {
+    json!({
+        "legal_or_public_name": "Synthetic Maintainer",
+        "github_handle": "synthetic-maintainer",
+        "pubkey_hex": pubkey_hex,
+        "npub": npub,
+        "contact": "synthetic@example.invalid",
+        "effective_date": "2026-12-20"
+    })
+}
+
+fn active_maintainers(entries: Value) -> Value {
+    json!({
+        "schema": "treasureface.maintainers.v1",
+        "status": "active",
+        "publish_ready": true,
+        "maintainers": entries,
+        "d43_nip_pr_url": "https://example.invalid/nips/pr/1",
+        "protocol_fee_bps": 0,
+        "hard_gate_rule_3": {
+            "requires_named_maintainer": true,
+            "requires_d43_nip_pr": true
+        }
+    })
+}
+
 fn observation(observer: u64, asn: u32, count: u64, webseed: &str, independent: bool) -> Value {
     json!({
         "observer": observer,
@@ -668,6 +694,130 @@ fn pay_m20_rejects_maintainer_custody_and_preflight_warns_below_floor() -> TestR
             .as_str()
             .is_some_and(|text| text.contains("shortfall"))
     }));
+    Ok(())
+}
+
+#[test]
+fn pay_accepts_governance_schema_maintainers_and_rejects_collision_or_malformed_entries()
+-> TestResult {
+    let temp = TempDir::new("maint-schema")?;
+    let (claims_path, claims) = write_claims(&temp, "claims.json", 1)?;
+    let facts_path = write_facts(&temp, "facts.json", 1, 4_000_000_000)?;
+    let policy_path = write_policy(&temp, "policy.json", &claims, 1_000_000)?;
+    let claim = claims.first().ok_or("claim missing")?;
+    let claim_pubkey = claim
+        .get("pubkey")
+        .and_then(Value::as_str)
+        .ok_or("pubkey missing")?;
+    let disjoint_pubkey = "90999dbbf43034bffb1dd53eac1eb4c33a4ea1c4f48ba585cfde3830840f0555";
+    let disjoint_npub = "npub1jzvemwl5xq6tl7ca65l2c845cvayagwy7j96tpw0mcurppq0q42swqhm8w";
+    let disjoint = write_text(
+        &temp,
+        "maintainers-active.json",
+        &active_maintainers(json!([maintainer_entry(disjoint_pubkey, disjoint_npub)])).to_string(),
+    )?;
+    let output = run_ok(&[
+        "pay",
+        "--claims",
+        &claims_path,
+        "--facts",
+        &facts_path,
+        "--policy",
+        &policy_path,
+        "--xmr-rate-usd",
+        "340",
+        "--maintainers",
+        &disjoint,
+        "--dry-run",
+    ])?;
+    let parsed: Value = serde_json::from_str(&output)?;
+    assert_eq!(
+        parsed.get("schema").and_then(Value::as_str),
+        Some("treasureface.pay.v1")
+    );
+    assert_eq!(parsed.get("dry_run").and_then(Value::as_bool), Some(true));
+    assert_eq!(
+        parsed.get("protocol_fee_bps").and_then(Value::as_u64),
+        Some(0)
+    );
+    assert_eq!(
+        parsed.get("total_micro_usd").and_then(Value::as_u64),
+        Some(24_000)
+    );
+    assert_eq!(
+        parsed
+            .get("requests")
+            .and_then(Value::as_array)
+            .map(Vec::len),
+        Some(1)
+    );
+    assert!(parsed.get("responses").is_none());
+
+    let colliding_npub = "npub1dyc0gmwsk9kcvm2e6yz54f3jnze4wjvu6xrzaut08a2lrjhuawpqt5jdch";
+    let colliding = write_text(
+        &temp,
+        "maintainers-colliding.json",
+        &active_maintainers(json!([maintainer_entry(claim_pubkey, colliding_npub)])).to_string(),
+    )?;
+    let (code, stdout, stderr) = run_err(&[
+        "pay",
+        "--claims",
+        &claims_path,
+        "--facts",
+        &facts_path,
+        "--policy",
+        &policy_path,
+        "--xmr-rate-usd",
+        "340",
+        "--maintainers",
+        &colliding,
+        "--dry-run",
+    ])?;
+    assert_eq!(code, Some(2));
+    assert!(stdout.is_empty());
+    assert!(stderr.contains("MaintainerCustodyForbidden"));
+
+    let malformed_cases = [
+        (
+            json!([{"pubkey_hex": 123}]),
+            "maintainers[0].pubkey_hex must be a string",
+        ),
+        (
+            json!([{"legal_or_public_name": "Synthetic Maintainer"}]),
+            "maintainers[0].pubkey_hex is required",
+        ),
+        (
+            json!([{"pubkey_hex": "BAD"}]),
+            "invalid maintainers[0].pubkey_hex",
+        ),
+    ];
+    for (index, (entries, expected)) in malformed_cases.into_iter().enumerate() {
+        let path = write_text(
+            &temp,
+            &format!("maintainers-malformed-{index}.json"),
+            &active_maintainers(entries).to_string(),
+        )?;
+        let (code, stdout, stderr) = run_err(&[
+            "pay",
+            "--claims",
+            &claims_path,
+            "--facts",
+            &facts_path,
+            "--policy",
+            &policy_path,
+            "--xmr-rate-usd",
+            "340",
+            "--maintainers",
+            &path,
+            "--dry-run",
+        ])?;
+        assert_eq!(code, Some(2), "malformed case {index}");
+        assert!(stdout.is_empty(), "malformed stdout {index}: {stdout}");
+        assert!(
+            stderr.contains(expected),
+            "malformed stderr {index}: {stderr}"
+        );
+    }
     Ok(())
 }
 
