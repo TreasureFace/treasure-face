@@ -247,7 +247,10 @@ fn g4_end_to_end_rescue_drill() -> Test {
         let missing = (piece.file_path == "model/weights.bin" && piece.file_offset == 0)
             || piece.file_path == "tokenizer.json";
         if missing {
-            parity_offsets[index] = Some(u64::try_from(cold.len())?);
+            let slot = parity_offsets
+                .get_mut(index)
+                .ok_or_else(|| io::Error::other("missing parity offset slot"))?;
+            *slot = Some(u64::try_from(cold.len())?);
             cold.extend_from_slice(&parity);
         } else {
             let start = usize::try_from(piece.file_offset)?;
@@ -258,7 +261,10 @@ fn g4_end_to_end_rescue_drill() -> Test {
             let bytes = file_data
                 .get(start..end)
                 .ok_or_else(|| io::Error::other("piece outside fixture file"))?;
-            systematic_offsets[index] = Some(u64::try_from(cold.len())?);
+            let slot = systematic_offsets
+                .get_mut(index)
+                .ok_or_else(|| io::Error::other("missing systematic offset slot"))?;
+            *slot = Some(u64::try_from(cold.len())?);
             cold.extend_from_slice(bytes);
         }
         parities.push(parity);
@@ -381,7 +387,10 @@ fn g4_end_to_end_rescue_drill() -> Test {
         .iter()
         .position(|piece| piece.file_path == "model/weights.bin" && piece.file_offset == L)
         .ok_or_else(|| io::Error::other("missing weights tail piece"))?;
-    let tail_offset = systematic_offsets[tail_index]
+    let tail_offset = systematic_offsets
+        .get(tail_index)
+        .copied()
+        .flatten()
         .ok_or_else(|| io::Error::other("weights tail was erased"))?;
     let tail_proof = prove_file_block(&weights, L, 1, 0)?;
     let tail_block = ColdPiece::new(&archive, &store_a, &KEY, tail_offset).read_file_block(
@@ -399,15 +408,22 @@ fn g4_end_to_end_rescue_drill() -> Test {
         .iter()
         .position(Option::is_some)
         .ok_or_else(|| io::Error::other("no erased piece"))?;
-    let parity_offset = parity_offsets[erased_index]
+    let parity_offset = parity_offsets
+        .get(erased_index)
+        .copied()
+        .flatten()
         .ok_or_else(|| io::Error::other("missing erased parity offset"))?;
     let parity_bytes = parities
         .get(erased_index)
         .ok_or_else(|| io::Error::other("missing erased parity bytes"))?;
     let parity_block_proof = prove_file_block(parity_bytes, L, 0, 15)?;
+    let erased_root = roots
+        .get(erased_index)
+        .copied()
+        .ok_or_else(|| io::Error::other("missing erased parity root"))?;
     let parity_block = ColdPiece::new(&archive, &store_b, &KEY, parity_offset).read_parity_block(
         L,
-        roots[erased_index],
+        erased_root,
         15,
         &parity_block_proof,
     )?;
@@ -421,13 +437,16 @@ fn g4_end_to_end_rescue_drill() -> Test {
 
     // Reconstruct the two erased systematic pieces from surviving systematic
     // pieces plus M14' parity pieces, split across the two cold replicas.
-    let mut sources: Vec<Option<ColdPiece<'_>>> = Vec::with_capacity(plan.pieces().len() * 2);
-    for index in 0..plan.pieces().len() {
-        let systematic = systematic_offsets[index].map(|offset| {
+    let mut sources: Vec<Option<ColdPiece<'_>>> =
+        Vec::with_capacity(systematic_offsets.len().saturating_mul(2));
+    for (index, (&systematic_offset, &parity_offset)) in
+        systematic_offsets.iter().zip(&parity_offsets).enumerate()
+    {
+        let systematic = systematic_offset.map(|offset| {
             let store: &dyn ColdStore = if index % 2 == 0 { &store_a } else { &store_b };
             ColdPiece::new(&archive, store, &KEY, offset)
         });
-        let parity = parity_offsets[index].map(|offset| {
+        let parity = parity_offset.map(|offset| {
             let store: &dyn ColdStore = if index % 2 == 0 { &store_b } else { &store_a };
             ColdPiece::new(&archive, store, &KEY, offset)
         });
