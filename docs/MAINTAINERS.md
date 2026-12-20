@@ -7,14 +7,18 @@ identity, public key, and public gate results make the `M20` assertions checkabl
 anyone. This document is the operating runbook for the key ceremony, the three-clause
 `M20` verification guide, and the exact `G5` pre-publish flip.
 
-The **`D33` human key ceremony is complete (effective 2026-12-20)**. The repository
-ships in the **post-ceremony active, fail-closed-until-`D43` posture**:
+Both the **`D33` human key ceremony (effective 2026-12-20)** and the **upstream `D43`
+NIP/registry PRs are complete** and live for upstream review
+([`nostr-protocol/nips#2587`](https://github.com/nostr-protocol/nips/pull/2587),
+[`nostr-protocol/registry-of-kinds#26`](https://github.com/nostr-protocol/registry-of-kinds/pull/26)).
+The repository ships in the **active publish-ready posture**:
 
 - `governance/MAINTAINERS.json`: `schema: "treasureface.maintainers.v1"`,
-  `status: "active"`, `publish_ready: false`, one named maintainer entry recorded with
+  `status: "active"`, `publish_ready: true`, one named maintainer entry recorded with
   `effective_date: "2026-12-20"` (`legal_or_public_name: "Evan Eugene Pincham"`,
   `github_handle: "VirtualMachinist"`, public BIP-340 `pubkey_hex`, matching BIP-173
-  `npub`, public `contact`), `d43_nip_pr_url: null`, `protocol_fee_bps: 0`, and
+  `npub`, public `contact`), `d43_nip_pr_url:
+  "https://github.com/nostr-protocol/nips/pull/2587"`, `protocol_fee_bps: 0`, and
   `hard_gate_rule_3: { requires_named_maintainer: true, requires_d43_nip_pr: true }`.
 - `governance/relay-manifest.json`: `admin_override_keys: []`,
   `supports_claim_mutation: false`, `global_exclusion_list: false`,
@@ -22,8 +26,9 @@ ships in the **post-ceremony active, fail-closed-until-`D43` posture**:
   `supported_kinds: [1985, 2032, 30004, 32030, 32031]`.
 
 The ceremony entry records only public identity and public key material; no private key
-material is stored in this repository. The manifest stays fail-closed (`publish_ready:
-false`, `d43_nip_pr_url: null`) pending the upstream `D43` NIP/registry PR.
+material is stored in this repository. `M20` Clauses 1–3 are green against the live
+manifest, and `docs/NIP-TREASUREFACE-DRAFT.md` remains honestly marked **DRAFT — not yet
+registered** while the upstream PRs remain open for review.
 
 ## 1. `D33` posture
 
@@ -166,15 +171,20 @@ semantics, and sorts by `btmh` only. Operators choose their own local
 
 ## 4. Exact `G5` pre-publish flip steps
 
-The `D33` human key ceremony is complete (2026-12-20) and the named maintainer entry is
-recorded in the active manifest; `publish_ready` remains false and `d43_nip_pr_url`
-remains null pending the upstream `D43` NIP/registry PR. Before any first public
-`CLAIM` / wire publish or live Monero spend, execute the remaining steps in order:
+The `D33` human key ceremony and upstream `D43` NIP/registry PRs are complete and live
+for review (`nips#2587`, `registry-of-kinds#26`); `governance/MAINTAINERS.json` is
+`status: "active"`, `publish_ready: true`, with
+`d43_nip_pr_url: "https://github.com/nostr-protocol/nips/pull/2587"` and `M20` Clauses
+1–3 green. Before any first public `CLAIM` / wire publish or live Monero spend, observe
+these steps:
 
 1. **Open the upstream `D43` NIP pull request** against `nostr-protocol/nips` (with the
-   matching `registry-of-kinds` rows) and copy its URL into `d43_nip_pr_url`. The draft
-   NIP at `docs/NIP-TREASUREFACE-DRAFT.md` remains marked **DRAFT — not yet registered**
-   until upstream registration completes.
+   matching `registry-of-kinds` rows) and copy its URL into `d43_nip_pr_url`.
+   *(Completed: [`nips#2587`](https://github.com/nostr-protocol/nips/pull/2587) and
+   [`registry-of-kinds#26`](https://github.com/nostr-protocol/registry-of-kinds/pull/26)
+   are live for review and `d43_nip_pr_url` is set. The draft NIP at
+   `docs/NIP-TREASUREFACE-DRAFT.md` remains marked **DRAFT — not yet registered** until
+   upstream merge.)*
 2. **Complete the key ceremony** for every named maintainer and populate `maintainers`
    with real entries containing `legal_or_public_name`, `github_handle`, `pubkey_hex`,
    `npub`, `contact`, and `effective_date` (minimum one entry). *(Completed for the
@@ -184,31 +194,39 @@ remains null pending the upstream `D43` NIP/registry PR. Before any first public
    verification.)*
 4. **Keep `protocol_fee_bps: 0`** and the `hard_gate_rule_3` flags `true`; keep the
    relay manifest at zero admin override keys and the exact Clause 3 values above.
+   *(Completed: protocol fee is `0 bps` and the relay manifest Clause 3 values are
+   green.)*
 5. **Set `publish_ready` to `true`** only after steps 1–4 pass. The schema is
    fail-closed: `publish_ready: true` requires `status: "active"`, `maintainers` with
    `minItems: 1`, and a non-null `d43_nip_pr_url`. Never set `publish_ready: true` with
-   an empty registry or without the NIP PR URL.
+   an empty registry or without the NIP PR URL. *(Completed 2026-12-20: the manifest is
+   `active` with `publish_ready: true` after steps 1–4.)*
 6. **Run the full governance gate and CI**: validate `MAINTAINERS.json` against
    `maintainers.schema.json`, run the `M20` three-clause verifier and `npub` decoder,
    run the Rule 5/`D39` voice scan and site constitution tests, and require all CI
    checks green at the exact head.
-7. **Observe the remaining hard gates before first public publish:** upstream
-   `D43` NIP/registry registration merged, all `G5` blockers closed, and the live
-   sponsorship preflight satisfied. A `publish_ready: true` manifest is an internal
-   readiness lock, not permission to publish before those gates clear.
+7. **Observe the remaining G5 execution gates before first public publish:** upstream
+   `D43` PRs merged, Field Guide deployment (GitHub Pages + Blossom `nsyte`), and the
+   first live funded permissive archive (`4–10 GB` decimal) with the live sponsorship
+   preflight satisfied. A `publish_ready: true` manifest records that the `D33`/`D43`
+   preconditions are satisfied; the upstream review merge and G5 execution remain ahead.
 
 ## 5. Current audit status
 
 - `D33`: the human key ceremony is complete (2026-12-20); `governance/MAINTAINERS.json`
   records the named maintainer with a public BIP-340 x-only `pubkey_hex` and matching
-  BIP-173 `npub` binding under `status: "active"`.
-- `M20` Clause 1: live against the single named maintainer public key in
-  `governance/MAINTAINERS.json`; the disjointness gate passes against paid claim
-  public keys.
-- `M20` Clause 2: `protocol_fee_bps: 0` and the `PROTOCOL_FEE_BPS` source assertion
-  are locked.
-- `M20` Clause 3: relay manifest declares zero admin override keys, no claim mutation,
-  no global list, no ranking, `btmh-asc` order, zero fee, and the five supported kinds.
-- `Hard Gate Rule 3`: `publish_ready: false` and `d43_nip_pr_url: null` remain
-  fail-closed pending the upstream `D43` NIP/registry PR; the NIP draft stays marked
-  **DRAFT — not yet registered**. G5 also still requires the first live funded archive.
+  BIP-173 `npub` binding under `status: "active"` and `publish_ready: true`.
+- `D43`: upstream NIP/registry PRs are complete and live for review at
+  [`nips#2587`](https://github.com/nostr-protocol/nips/pull/2587) and
+  [`registry-of-kinds#26`](https://github.com/nostr-protocol/registry-of-kinds/pull/26);
+  `d43_nip_pr_url` is set to the NIP PR URL and the NIP draft remains honestly marked
+  **DRAFT — not yet registered** until upstream merge.
+- `M20` Clauses 1–3: green against the live manifest and repository — Clause 1
+  maintainer/paid-`CLAIM` disjointness is live against the single named maintainer key,
+  Clause 2 locks `protocol_fee_bps: 0` and zero `relay_tx`, and Clause 3 relay manifest
+  declares zero admin override keys, no claim mutation, no global list, no ranking,
+  `btmh-asc` order, zero fee, and the five supported kinds.
+- `Hard Gate Rule 3`: preconditions are satisfied — `status: "active"`,
+  `publish_ready: true`, named maintainer recorded, and non-null https
+  `d43_nip_pr_url`. Active G5 execution is Field Guide deployment (GitHub Pages +
+  Blossom `nsyte`) and the first live funded permissive archive (`4–10 GB` decimal).

@@ -1,11 +1,13 @@
 # NIP-TF: TreasureFace Storage Claims, Attestations, and Parity Sidecars
 
 **Status: DRAFT — not yet registered.** This document is an upstream-ready draft for
-`nostr-protocol/nips` and `nostr-protocol/registry-of-kinds`. Kind numbers below are
-candidate assignments checked for collisions on 2026-12-15; they are **not registered**
-and MUST NOT be published to public relays as TreasureFace events until the upstream NIP
-pull request and kind-registry update are merged. The vocabulary freezes at first public
-publish, not at first commit.
+`nostr-protocol/nips` and `nostr-protocol/registry-of-kinds`, currently open for upstream
+review in [`nostr-protocol/nips#2587`](https://github.com/nostr-protocol/nips/pull/2587)
+and [`nostr-protocol/registry-of-kinds#26`](https://github.com/nostr-protocol/registry-of-kinds/pull/26).
+Kind numbers below are candidate assignments checked for collisions on 2026-12-15; they
+are **not registered** and MUST NOT be published to public relays as TreasureFace events
+until the upstream NIP pull request and kind-registry update are merged. The vocabulary
+freezes at first public publish, not at first commit.
 
 ## Abstract
 
@@ -261,4 +263,7 @@ change archive identity or settlement eligibility.
 
 Before first public publish, upstream maintainers must merge this NIP (or an equivalent
 accepted NIP) and add the new `32030`, `32031`, and `2032` rows to the kind registry.
-Until then this document remains a **DRAFT — not yet registered**.
+The open upstream PRs are
+[`nostr-protocol/nips#2587`](https://github.com/nostr-protocol/nips/pull/2587) and
+[`nostr-protocol/registry-of-kinds#26`](https://github.com/nostr-protocol/registry-of-kinds/pull/26).
+Until both are merged this document remains a **DRAFT — not yet registered**.
