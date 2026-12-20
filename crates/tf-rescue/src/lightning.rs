@@ -66,9 +66,20 @@ fn tags(mut data: &[Fe32]) -> Option<Fields<'_>> {
     Some(fields)
 }
 
+fn integer(words: &[Fe32]) -> Option<u64> {
+    words.iter().try_fold(0u64, |n, v| {
+        n.checked_mul(32)?.checked_add(v.to_u8().into())
+    })
+}
+
+fn minimal(words: &[Fe32]) -> Option<()> {
+    (words.first() != Some(&Fe32::Q)).then_some(())
+}
+
 // Optional bits are odd. Keep the required invoice feature set narrow:
 // variable onion, payment secret, basic MPP, route blinding, payment metadata.
 fn required_features(words: &[Fe32]) -> Option<()> {
+    minimal(words)?;
     let bits = words
         .iter()
         .rev()
@@ -79,14 +90,11 @@ fn required_features(words: &[Fe32]) -> Option<()> {
         .then_some(())
 }
 
-fn integer(words: &[Fe32]) -> Option<u64> {
-    words.iter().try_fold(0u64, |n, v| {
-        n.checked_mul(32)?.checked_add(v.to_u8().into())
-    })
-}
-
 fn expiry(fields: &Fields<'_>) -> Option<u64> {
-    fields.get(&'x').map_or(Some(3600), |x| integer(x))
+    fields.get(&'x').map_or(Some(3600), |x| {
+        minimal(x)?;
+        integer(x)
+    })
 }
 
 fn description(fields: &Fields<'_>) -> Option<()> {
@@ -218,6 +226,40 @@ mod tests {
                 );
             }
         }
+        Ok(())
+    }
+
+    #[test]
+    fn nonempty_x_and_9_reject_leading_zero_words() -> Result<(), Box<dyn std::error::Error>> {
+        let one = [Fe32::P];
+        let optional = [Fe32::try_from(2_u8)?];
+        let nonminimal_one = [Fe32::Q, Fe32::P];
+        assert_eq!(minimal(&[]), Some(()), "empty field rejected");
+        assert_eq!(minimal(&one), Some(()), "minimal field rejected");
+        assert_eq!(
+            minimal(&nonminimal_one),
+            None,
+            "leading zero field accepted"
+        );
+        assert_eq!(required_features(&[]), Some(()), "empty features rejected");
+        assert_eq!(
+            required_features(&optional),
+            Some(()),
+            "optional feature bit rejected"
+        );
+        assert_eq!(
+            required_features(&nonminimal_one),
+            None,
+            "leading zero features accepted"
+        );
+        let mut fields = Fields::new();
+        assert_eq!(expiry(&fields), Some(3600), "missing expiry changed");
+        fields.insert('x', &[]);
+        assert_eq!(expiry(&fields), Some(0), "empty expiry rejected");
+        fields.insert('x', &one);
+        assert_eq!(expiry(&fields), Some(1), "minimal expiry changed");
+        fields.insert('x', &nonminimal_one);
+        assert_eq!(expiry(&fields), None, "leading zero expiry accepted");
         Ok(())
     }
 }

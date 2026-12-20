@@ -3,9 +3,10 @@ use base64::{
     Engine,
     engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD},
 };
-use bech32::{Bech32m, Hrp};
+use bech32::{Bech32, Bech32m, ByteIterExt, Fe32, Fe32IterExt, Hrp};
 use ciborium::{Value, cbor};
 use http::{Request, Response, StatusCode, uri::Authority};
+use k256::ecdsa::SigningKey;
 use proptest::prelude::*;
 use sha2::{Digest, Sha256};
 use std::{
@@ -141,6 +142,69 @@ fn creqb(fields: &[(u8, &[u8])]) -> Test<String> {
         bytes.extend(*v);
     }
     Ok(bech32::encode::<Bech32m>(Hrp::parse("creqb")?, &bytes)?)
+}
+
+fn words(bytes: &[u8]) -> Vec<Fe32> {
+    bytes.iter().copied().bytes_to_fes().collect()
+}
+
+fn number_words(mut value: u64) -> Test<Vec<Fe32>> {
+    let mut encoded = Vec::new();
+    while value != 0 {
+        encoded.push(Fe32::try_from(u8::try_from(value % 32)?)?);
+        value /= 32;
+    }
+    encoded.reverse();
+    Ok(encoded)
+}
+
+fn timestamp_words(seconds: u64) -> Test<[Fe32; 7]> {
+    let mut encoded = [Fe32::Q; 7];
+    let mut value = seconds;
+    for word in encoded.iter_mut().rev() {
+        *word = Fe32::try_from(u8::try_from(value & 31)?)?;
+        value >>= 5;
+    }
+    if value != 0 {
+        return Err("timestamp does not fit seven words".into());
+    }
+    Ok(encoded)
+}
+
+fn signed_invoice(timestamp: u64, fields: &[(char, &[Fe32])]) -> Test<String> {
+    let wallet = SigningKey::from_slice(&[7; 32])?;
+    let mut body = timestamp_words(timestamp)?.to_vec();
+    for (tag, field) in fields {
+        body.push(Fe32::from_char(*tag)?);
+        let count = u16::try_from(field.len())?;
+        body.push(Fe32::try_from(u8::try_from(count / 32)?)?);
+        body.push(Fe32::try_from(u8::try_from(count % 32)?)?);
+        body.extend_from_slice(field);
+    }
+    let padded: Vec<u8> = body
+        .iter()
+        .copied()
+        .chain([Fe32::Q; 2])
+        .fes_to_bytes()
+        .take((body.len() * 5).div_ceil(8))
+        .collect();
+    let digest = Sha256::new()
+        .chain_update(b"lntb100n")
+        .chain_update(&padded)
+        .finalize();
+    let (signature, recovery) = wallet.sign_prehash_recoverable(&digest);
+    body.extend(
+        signature
+            .to_bytes()
+            .into_iter()
+            .chain([recovery.to_byte()])
+            .bytes_to_fes(),
+    );
+    Ok(body
+        .into_iter()
+        .with_checksum::<Bech32>(&Hrp::parse("lntb100n")?)
+        .chars()
+        .collect())
 }
 
 #[test]
@@ -416,7 +480,6 @@ fn malformed_cashu_requests_and_unsupported_locks_never_prompt() -> Test {
         bech32::encode::<Bech32m>(Hrp::parse("other")?, &[0])?,
         bech32::encode::<Bech32m>(Hrp::parse("creqb")?, &[3, 0, 2, 1])?,
         {
-            use bech32::{ByteIterExt, Fe32, Fe32IterExt};
             let mut raw = Vec::new();
             for (tag, v) in [base[0], base[1], base[2], (6, b"x")] {
                 raw.push(tag);
@@ -560,7 +623,7 @@ fn credentials_stay_out_of_urls_and_streams_are_bounded() -> Test {
 
 #[test]
 fn checksums_alone_never_authorize_an_invoice() -> Test {
-    use bech32::{Bech32, Fe32, Fe32IterExt, primitives::decode::CheckedHrpstring};
+    use bech32::primitives::decode::CheckedHrpstring;
     let input = CheckedHrpstring::new::<Bech32>(INVOICE)?;
     let words: Vec<_> = input.fe32_iter::<std::iter::Empty<u8>>().collect();
     let reencode = |hrp: &str, words: &[Fe32]| -> Test<String> {
@@ -607,8 +670,6 @@ fn checksums_alone_never_authorize_an_invoice() -> Test {
     rejected(&[(LN, &reencode("lntb100n", &changed)?)], NOW)?;
     // Strip the payment secret `s` tag (re-signed with a valid key).
     {
-        use bech32::ByteIterExt;
-        use k256::ecdsa::SigningKey;
         let wallet = SigningKey::from_slice(&[7; 32])?;
         let mut body = words.get(..7).ok_or("timestamp")?.to_vec();
         let mut tail = words.get(7..split).ok_or("tags")?;
@@ -642,6 +703,77 @@ fn checksums_alone_never_authorize_an_invoice() -> Test {
         );
         rejected(&[(LN, &reencode("lntb100n", &body)?)], NOW)?;
     }
+    Ok(())
+}
+
+#[test]
+fn nonminimal_expiry_and_feature_fields_are_rejected() -> Test {
+    let timestamp = NOW.as_secs();
+    let expiry = number_words((NOW + Duration::from_hours(1)).as_secs())?;
+    let features = vec![Fe32::try_from(2_u8)?];
+    let description = words(b"g4");
+    let payment_hash: [u8; 32] = Sha256::digest([0xab; 32]).into();
+    let payment = words(&payment_hash);
+    let secret = words(&[0x22; 32]);
+    let valid = signed_invoice(
+        timestamp,
+        &[
+            ('d', &description),
+            ('p', &payment),
+            ('s', &secret),
+            ('x', &expiry),
+            ('9', &features),
+        ],
+    )?;
+    let (result, calls) = exchange(challenge(&[(LN, &valid)])?, delivered()?, NOW, |_| {
+        Some(Proof::Lightning([0xab; 32]))
+    })?;
+    assert_eq!(result?, DATA, "minimal expiry and features rejected");
+    assert_eq!(calls.len(), 2, "minimal invoice retry count");
+
+    let mut nonminimal_expiry = vec![Fe32::Q];
+    nonminimal_expiry.extend_from_slice(&expiry);
+    let bad_expiry = signed_invoice(
+        timestamp,
+        &[
+            ('d', &description),
+            ('p', &payment),
+            ('s', &secret),
+            ('x', &nonminimal_expiry),
+            ('9', &features),
+        ],
+    )?;
+    rejected(&[(LN, &bad_expiry)], NOW)?;
+
+    let mut nonminimal_features = vec![Fe32::Q];
+    nonminimal_features.extend_from_slice(&features);
+    let bad_features = signed_invoice(
+        timestamp,
+        &[
+            ('d', &description),
+            ('p', &payment),
+            ('s', &secret),
+            ('x', &expiry),
+            ('9', &nonminimal_features),
+        ],
+    )?;
+    rejected(&[(LN, &bad_features)], NOW)?;
+
+    let empty = signed_invoice(
+        timestamp + 60,
+        &[
+            ('d', &description),
+            ('p', &payment),
+            ('s', &secret),
+            ('x', &[]),
+            ('9', &[]),
+        ],
+    )?;
+    let (result, calls) = exchange(challenge(&[(LN, &empty)])?, delivered()?, NOW, |_| {
+        Some(Proof::Lightning([0xab; 32]))
+    })?;
+    assert_eq!(result?, DATA, "empty expiry and feature fields rejected");
+    assert_eq!(calls.len(), 2, "empty field invoice retry count");
     Ok(())
 }
 
@@ -822,7 +954,6 @@ fn invalid_header_encoding_preserves_a_safe_cause() -> Test {
 
 #[test]
 fn long_bech32m_request_and_cbor_metadata_preserve_in_band_terms() -> Test {
-    use bech32::{ByteIterExt, Fe32IterExt};
     let mut fields = vec![2, 0, 8];
     fields.extend(1u64.to_be_bytes());
     fields.extend([3, 0, 1, 0, 5, 0, u8::try_from(MINT.len())?]);
