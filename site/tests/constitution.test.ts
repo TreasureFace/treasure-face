@@ -358,6 +358,60 @@ describe("W7 constitutional and site integrity suite", () => {
     expect(urlViolations).toEqual([]);
   });
 
+  test("plain-English walkthrough, Start Here nav, and index guide CTAs are present", () => {
+    const guide = readSiteText("guide.html");
+    expect(guide).toContain('data-page="guide"');
+    expect(guide).toContain('id="thirty-seconds"');
+    expect(guide).toContain('href="./guide.html" aria-current="page"');
+    for (const entity of ["NostrFace", "OpenFace", "PirateFace", "TreasureFace", "Blossom"]) {
+      expect(guide).toContain(entity);
+    }
+    for (const label of [
+      "btmh",
+      "13-slot quorum",
+      "parity",
+      "CLAIM",
+      "drand",
+      "quarterly arrears",
+      "Blossom",
+      "Lazarus",
+      "DEAD",
+      "VULNERABLE",
+      "ENDANGERED",
+      "IMMORTAL",
+      "G5",
+    ]) {
+      expect(guide).toContain(`<dt>${label}</dt>`);
+    }
+    for (const target of [
+      "./index.html",
+      "./lenses.html",
+      "./sponsor.html",
+      "./lazarus.html",
+      "./operators.html",
+      "./charter.html",
+    ]) {
+      expect(guide).toContain(`href="${target}"`);
+    }
+    for (const page of ["index", "lenses", "sponsor", "lazarus", "charter", "operators"]) {
+      const html = readSiteText(`${page}.html`);
+      const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? "";
+      const guidePosition = nav.indexOf('href="./guide.html"');
+      const boardPosition = nav.indexOf('href="./index.html"');
+      expect(guidePosition).toBeGreaterThanOrEqual(0);
+      expect(guidePosition).toBeLessThan(boardPosition);
+    }
+    const index = readSiteText("index.html");
+    expect(index).toContain('id="start-box-heading"');
+    expect(index).toContain('href="./guide.html"');
+    expect(index).toContain('href="./sponsor.html"');
+    expect(index).toContain('href="./operators.html"');
+    expect(index).toContain("10 puzzle pieces of the archive plus 3 math backup pieces");
+    for (const page of ["lenses", "sponsor", "lazarus", "operators", "charter"]) {
+      expect(readSiteText(`${page}.html`)).toContain('class="callout tldr"');
+    }
+  });
+
   test("HTML links resolve relatively inside site, every file is under 100 KiB, package has zero deps", () => {
     const siteFiles = siteRelativeFiles();
     const oversize = siteFiles.filter(

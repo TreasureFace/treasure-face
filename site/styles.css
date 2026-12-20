@@ -948,3 +948,309 @@ code {
     scroll-behavior: auto;
   }
 }
+
+/* --------------------------------------------------------------------------
+ * Plain-English walkthrough, guide, TL;DR callouts, and tour cards
+ * ------------------------------------------------------------------------ */
+
+.tldr {
+  border-left-color: var(--brass);
+  background: linear-gradient(135deg, rgba(201, 137, 75, 0.12), rgba(16, 31, 51, 0.95));
+}
+
+.tldr p {
+  margin: 0;
+}
+
+.start-box {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  margin: 0 0 1.8rem;
+  background: linear-gradient(135deg, rgba(42, 181, 165, 0.13), rgba(16, 31, 51, 0.96));
+}
+
+.start-box h2 {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  margin-bottom: 0.45rem;
+}
+
+.start-box p {
+  color: var(--muted);
+  margin-bottom: 0.7rem;
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.cta-row .btn {
+  text-decoration: none;
+}
+
+.plain-note {
+  font-size: 0.86rem;
+  color: var(--ink);
+  background: rgba(42, 181, 165, 0.08);
+  border: 1px solid rgba(42, 181, 165, 0.28);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  margin: 0.35rem 0 1rem;
+}
+
+.plain-note strong {
+  color: var(--teal-bright);
+}
+
+.guide-hero .tag {
+  margin-bottom: 0.4rem;
+}
+
+.ecosystem-figure {
+  margin: 1rem 0 0;
+}
+
+.ecosystem-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) auto minmax(0, 1.25fr) auto minmax(0, 1.05fr) auto minmax(0, 0.95fr);
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.eco-node,
+.eco-packing {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: linear-gradient(180deg, rgba(21, 38, 61, 0.9), rgba(14, 26, 43, 0.92));
+}
+
+.eco-node h3 {
+  margin: 0.1rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.eco-node p {
+  margin: 0;
+}
+
+.eco-kicker {
+  font-size: 0.68rem;
+  color: var(--brass-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.eco-packing {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  border-color: rgba(201, 137, 75, 0.45);
+  background: linear-gradient(180deg, rgba(201, 137, 75, 0.08), rgba(14, 26, 43, 0.92));
+}
+
+.eco-packing .eco-node {
+  background: rgba(7, 16, 28, 0.55);
+}
+
+.eco-shared {
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  font-size: 0.76rem;
+  color: var(--brass-soft);
+  border: 1px dashed rgba(201, 137, 75, 0.55);
+  text-align: center;
+  background: rgba(201, 137, 75, 0.08);
+}
+
+.eco-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--teal-bright);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.ecosystem-figure figcaption {
+  display: block;
+  margin-top: 0.7rem;
+}
+
+.walkthrough-steps {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.step-card {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  border-radius: 12px;
+  padding: 1rem 0.9rem 0.9rem;
+  background: linear-gradient(180deg, rgba(21, 38, 61, 0.9), rgba(14, 26, 43, 0.92));
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.step-card h3 {
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.step-card p {
+  margin: 0;
+}
+
+.step-number {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--navy-950);
+  font-weight: 800;
+  font-family: var(--mono);
+}
+
+.dual-track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.track-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.15rem;
+  background: linear-gradient(180deg, rgba(21, 38, 61, 0.9), rgba(14, 26, 43, 0.92));
+}
+
+.track-card.sponsor-track {
+  border-top: 3px solid var(--teal);
+}
+
+.track-card.operator-track {
+  border-top: 3px solid var(--brass);
+}
+
+.track-card h3 {
+  margin: 0.35rem 0 0.6rem;
+}
+
+.track-card ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.tour-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.tour-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: linear-gradient(180deg, rgba(21, 38, 61, 0.9), rgba(14, 26, 43, 0.92));
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tour-card:hover,
+.tour-card:focus-visible {
+  border-color: var(--teal);
+  color: var(--ink);
+}
+
+.tour-card h3 {
+  margin: 0.15rem 0 0;
+  color: var(--ink);
+}
+
+.tour-card p {
+  margin: 0;
+}
+
+.tour-link {
+  margin-top: auto;
+  padding-top: 0.55rem;
+  color: var(--teal-bright);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.glossary-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+  background: rgba(12, 25, 43, 0.85);
+}
+
+.glossary-item dt {
+  font-weight: 750;
+  color: var(--teal-bright);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+}
+
+.glossary-item dd {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+  .ecosystem-diagram {
+    grid-template-columns: 1fr;
+  }
+
+  .eco-arrow {
+    transform: rotate(90deg);
+    padding: 0.1rem 0;
+  }
+
+  .walkthrough-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dual-track {
+    grid-template-columns: 1fr;
+  }
+
+  .tour-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .walkthrough-steps,
+  .tour-grid,
+  .glossary-grid {
+    grid-template-columns: 1fr;
+  }
+}
