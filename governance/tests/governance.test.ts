@@ -203,9 +203,45 @@ describe("BIP-173 Bech32 npub decoding and binding", () => {
 });
 
 describe("MAINTAINERS manifest and Hard Gate Rule 3", () => {
-  test("accepts the live fail-closed pre-ceremony manifest", () => {
+  test("accepts the live post-ceremony active manifest and validates the named maintainer", () => {
     const manifest = currentManifest();
     expect(manifest).toEqual({
+      schema: "treasureface.maintainers.v1",
+      status: "active",
+      publish_ready: false,
+      maintainers: [
+        {
+          legal_or_public_name: "Evan Eugene Pincham",
+          github_handle: "VirtualMachinist",
+          pubkey_hex: "a3d3e8af512d13a0d5cc86aa151e0cdd804ffa6153629cebeea6ef5b5a7dde9e",
+          npub: "npub150f73t6395f6p4wvs64p28svmkqyl7np2d3fe6lw5mh4kknam60qve3kv2",
+          contact: "thevirtualmachinist@protonmail.com",
+          effective_date: "2026-12-20",
+        },
+      ],
+      d43_nip_pr_url: null,
+      protocol_fee_bps: 0,
+      hard_gate_rule_3: {
+        requires_named_maintainer: true,
+        requires_d43_nip_pr: true,
+      },
+    });
+    expect(manifest.status).toBe("active");
+    expect(manifest.publish_ready).toBe(false);
+    expect(manifest.d43_nip_pr_url).toBeNull();
+    expect(manifest.maintainers.length).toBeGreaterThanOrEqual(1);
+    for (const entry of manifest.maintainers) {
+      expect(verifyNpubMatchesPubkey(entry.npub, entry.pubkey_hex)).toBe(true);
+      expect(bytesToHex(decodeBech32Npub(entry.npub)!)).toBe(entry.pubkey_hex);
+    }
+    expect(validateMaintainersManifest(manifest)).toEqual([]);
+    expect(
+      validateHardGateRule3(manifest, readText("docs/NIP-TREASUREFACE-DRAFT.md")),
+    ).toEqual([]);
+  });
+
+  test("accepts an explicit fail-closed pending-key-ceremony fixture manifest", () => {
+    const pending = {
       schema: "treasureface.maintainers.v1",
       status: "pending-key-ceremony",
       publish_ready: false,
@@ -216,8 +252,14 @@ describe("MAINTAINERS manifest and Hard Gate Rule 3", () => {
         requires_named_maintainer: true,
         requires_d43_nip_pr: true,
       },
-    });
-    expect(validateMaintainersManifest(manifest)).toEqual([]);
+    };
+    expect(validateMaintainersManifest(pending)).toEqual([]);
+    expect(
+      validateHardGateRule3(pending, readText("docs/NIP-TREASUREFACE-DRAFT.md")),
+    ).toEqual([]);
+    expect(validateMaintainersManifest({ ...pending, publish_ready: true }).length).toBeGreaterThan(
+      0,
+    );
   });
 
   test("accepts a valid active ready manifest and rejects malformed entries", () => {

@@ -7,19 +7,23 @@ identity, public key, and public gate results make the `M20` assertions checkabl
 anyone. This document is the operating runbook for the key ceremony, the three-clause
 `M20` verification guide, and the exact `G5` pre-publish flip.
 
-The repository currently ships in the **fail-closed pre-ceremony posture**:
+The **`D33` human key ceremony is complete (effective 2026-12-20)**. The repository
+ships in the **post-ceremony active, fail-closed-until-`D43` posture**:
 
 - `governance/MAINTAINERS.json`: `schema: "treasureface.maintainers.v1"`,
-  `status: "pending-key-ceremony"`, `publish_ready: false`, `maintainers: []`,
-  `d43_nip_pr_url: null`, `protocol_fee_bps: 0`, and
+  `status: "active"`, `publish_ready: false`, one named maintainer entry recorded with
+  `effective_date: "2026-12-20"` (`legal_or_public_name: "Evan Eugene Pincham"`,
+  `github_handle: "VirtualMachinist"`, public BIP-340 `pubkey_hex`, matching BIP-173
+  `npub`, public `contact`), `d43_nip_pr_url: null`, `protocol_fee_bps: 0`, and
   `hard_gate_rule_3: { requires_named_maintainer: true, requires_d43_nip_pr: true }`.
 - `governance/relay-manifest.json`: `admin_override_keys: []`,
   `supports_claim_mutation: false`, `global_exclusion_list: false`,
   `ranking_enabled: false`, `sort_order: "btmh-asc"`, `protocol_fee_bps: 0`, and
   `supported_kinds: [1985, 2032, 30004, 32030, 32031]`.
 
-No maintainer name, public key, or key material is fabricated in this repository. The
-manifest no-fills until real people complete the human key ceremony below.
+The ceremony entry records only public identity and public key material; no private key
+material is stored in this repository. The manifest stays fail-closed (`publish_ready:
+false`, `d43_nip_pr_url: null`) pending the upstream `D43` NIP/registry PR.
 
 ## 1. `D33` posture
 
@@ -162,9 +166,10 @@ semantics, and sorts by `btmh` only. Operators choose their own local
 
 ## 4. Exact `G5` pre-publish flip steps
 
-Keep the manifest in its current `pending-key-ceremony` state until the human ceremony.
-Before any first public `CLAIM` / wire publish or live Monero spend, execute these steps
-in order:
+The `D33` human key ceremony is complete (2026-12-20) and the named maintainer entry is
+recorded in the active manifest; `publish_ready` remains false and `d43_nip_pr_url`
+remains null pending the upstream `D43` NIP/registry PR. Before any first public
+`CLAIM` / wire publish or live Monero spend, execute the remaining steps in order:
 
 1. **Open the upstream `D43` NIP pull request** against `nostr-protocol/nips` (with the
    matching `registry-of-kinds` rows) and copy its URL into `d43_nip_pr_url`. The draft
@@ -172,10 +177,11 @@ in order:
    until upstream registration completes.
 2. **Complete the key ceremony** for every named maintainer and populate `maintainers`
    with real entries containing `legal_or_public_name`, `github_handle`, `pubkey_hex`,
-   `npub`, `contact`, and `effective_date` (minimum one entry). No fabricated names,
-   public keys, `npub`s, or secret material.
+   `npub`, `contact`, and `effective_date` (minimum one entry). *(Completed for the
+   named maintainer on 2026-12-20; repeat for any future maintainer entry.)*
 3. **Set `status` to `"active"`** only after every maintainer entry passes the schema
-   and BIP-173 `npub` decode check.
+   and BIP-173 `npub` decode check. *(Completed 2026-12-20 after `npub` binding
+   verification.)*
 4. **Keep `protocol_fee_bps: 0`** and the `hard_gate_rule_3` flags `true`; keep the
    relay manifest at zero admin override keys and the exact Clause 3 values above.
 5. **Set `publish_ready` to `true`** only after steps 1–4 pass. The schema is
@@ -193,13 +199,16 @@ in order:
 
 ## 5. Current audit status
 
-- `D33`: named-and-boring runbook and fail-closed manifest format are in place; real
-  maintainer entries remain pending the human key ceremony.
-- `M20` Clause 1: disjointness gate is ready; active maintainer keys are currently
-  empty pending the ceremony.
+- `D33`: the human key ceremony is complete (2026-12-20); `governance/MAINTAINERS.json`
+  records the named maintainer with a public BIP-340 x-only `pubkey_hex` and matching
+  BIP-173 `npub` binding under `status: "active"`.
+- `M20` Clause 1: live against the single named maintainer public key in
+  `governance/MAINTAINERS.json`; the disjointness gate passes against paid claim
+  public keys.
 - `M20` Clause 2: `protocol_fee_bps: 0` and the `PROTOCOL_FEE_BPS` source assertion
   are locked.
 - `M20` Clause 3: relay manifest declares zero admin override keys, no claim mutation,
   no global list, no ranking, `btmh-asc` order, zero fee, and the five supported kinds.
-- `Hard Gate Rule 3`: `publish_ready: false`, `maintainers: []`, and
-  `d43_nip_pr_url: null` remain fail-closed until the G5 ceremony.
+- `Hard Gate Rule 3`: `publish_ready: false` and `d43_nip_pr_url: null` remain
+  fail-closed pending the upstream `D43` NIP/registry PR; the NIP draft stays marked
+  **DRAFT — not yet registered**. G5 also still requires the first live funded archive.
