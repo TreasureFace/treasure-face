@@ -13,7 +13,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="./index.html">
-        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <img src="./assets/treasure-face.jpg" alt="" width="40" height="40">
         <span>TreasureFace<small>Field Guide</small></span>
       </a>
       <nav class="nav" aria-label="Field Guide pages">
@@ -30,91 +30,127 @@
 
   <main id="main">
     <section class="page-intro">
-      <p class="eyebrow">TreasureFace Field Guide · start here</p>
+      <p class="eyebrow">TreasureFace Field Guide · Briefing 00 · Start Here</p>
       <h1>How TreasureFace Works in Plain English</h1>
-      <p class="lead">A quick tour for first-time visitors: what problem TreasureFace is trying to solve, who pays whom, how the ecosystem fits together, and where to click next.</p>
+      <p class="lead">Open-weight AI models weigh tens or hundreds of gigabytes, yet most live on a single server. Here is the plain-English briefing on how TreasureFace funds independent, checkable backup copies — who pays whom, how the ecosystem shares one fingerprint, and where to jump next.</p>
     </section>
 
     <aside class="callout brass guide-hero" id="thirty-seconds" aria-labelledby="thirty-seconds-heading">
-      <span class="tag brass">The 30-second version</span>
-      <h2 id="thirty-seconds-heading">Why open AI models vanish — and how everyday people can keep copies alive</h2>
-      <p>Open-weight AI models are huge files that usually live on one central host; when that host stops serving them, the model can disappear from the open web even though many people still want it. TreasureFace lets sponsors pay independent storage hosts about 25 cents per archive-month to keep verified backup copies alive and checkable.</p>
-      <p>There is no token, no central company holding the money, and no middleman: sponsors pay operators directly in quarterly arrears, and a share of the archive has to answer surprise math checks to get paid. <strong>There is no guarantee of forever:</strong> funded redundancy targets are met, or the funding stops.</p>
+      <span class="tag brass">The 30-second briefing</span>
+      <h2 id="thirty-seconds-heading">Why open AI models vanish — and how everyday people keep verified copies alive</h2>
+      <p>When a single central host pulls a model, hits a billing wall, or goes dark, weights that took months to train can disappear from the open web overnight. TreasureFace lets sponsors pay independent storage hosts about 25 cents per archive-month (25.375¢ reference average) to keep verified, Reed-Solomon-protected backup shards online and ready to prove they are still intact.</p>
+      <p>There is no token, no treasury, no company sitting on sponsor money, and no middleman taking a cut. Sponsors settle directly with operators after each quarter in Monero (default) or Lightning (opt-in) — only after surprise math checks confirm the bytes are actually there. <strong>There is no promise of forever:</strong> funded redundancy targets are met, or the funding stops.</p>
     </aside>
 
     <section class="section" aria-labelledby="ecosystem-heading">
       <div class="section-head">
         <h2 id="ecosystem-heading">The ecosystem, aligned</h2>
-        <p>Five open projects fit together like a relay team. Each one does one job, and they share fingerprints instead of fighting over the same bytes.</p>
+        <p>Five open projects run like a precision relay — one fingerprint shared end to end instead of splitting seeders across incompatible swarms.</p>
       </div>
       <figure class="ecosystem-figure">
-        <div class="ecosystem-diagram" role="group" aria-labelledby="ecosystem-caption">
+        <div class="eco-tier eco-tier-top" role="group" aria-labelledby="ecosystem-caption">
           <article class="eco-node eco-catalog">
-            <span class="eco-kicker">Catalog</span>
+            <div class="eco-meta">
+              <span class="eco-index">LAYER 01</span>
+              <span class="eco-kicker">Catalog</span>
+            </div>
             <h3>NostrFace</h3>
-            <p class="small">An open public catalog of model torrents published as Nostr <code>kind:2003</code> events. It is the map of what models exist, not a storage company.</p>
+            <p class="small">An open public index of model torrents published as Nostr <code>kind:2003</code> events. It maps what exists across the open web — it is a catalog, never a storage company.</p>
           </article>
-          <span class="eco-arrow" aria-hidden="true">→</span>
+          <div class="eco-connector" aria-hidden="true"><span>→</span></div>
           <div class="eco-packing">
-            <article class="eco-node eco-openface">
-              <span class="eco-kicker">Deterministic packer</span>
-              <h3>OpenFace</h3>
-              <p class="small">Packs a model folder deterministically with BEP-52 BitTorrent v2 and fingerprints the bundle with a <code>btmh</code>.</p>
-            </article>
-            <article class="eco-node eco-pirateface">
-              <span class="eco-kicker">Shared packing standard</span>
-              <h3>PirateFace</h3>
-              <p class="small">Uses the same Canonical Packing Standard v1.1, so identical files pack to a byte-identical <code>btmh</code>.</p>
-            </article>
-            <div class="eco-shared">One shared swarm · byte-identical <code>btmh</code> instead of splitting seeders</div>
+            <div class="eco-meta">
+              <span class="eco-index">LAYER 02</span>
+              <span class="eco-kicker">Canonical Packing Standard v1.1</span>
+            </div>
+            <div class="eco-packing-grid">
+              <article class="eco-node eco-openface">
+                <span class="eco-kicker">Deterministic packer</span>
+                <h3>OpenFace</h3>
+                <p class="small">Packs model folders into deterministic BEP-52 BitTorrent v2 bundles and fingerprints every archive with a stable <code>btmh</code> hash.</p>
+              </article>
+              <article class="eco-node eco-pirateface">
+                <span class="eco-kicker">Compatible packer</span>
+                <h3>PirateFace</h3>
+                <p class="small">Follows the exact same Canonical Packing Standard v1.1, so identical files produce the exact same bytes and <code>btmh</code>.</p>
+              </article>
+            </div>
+            <div class="eco-shared">One unified swarm · byte-identical <code>btmh</code> instead of splitting seeders</div>
           </div>
-          <span class="eco-arrow" aria-hidden="true">→</span>
+        </div>
+
+        <div class="eco-relay-spine" aria-hidden="true">
+          <span class="eco-relay-label">↓ Shared <code>btmh</code> fingerprint passes straight into retention &amp; serving</span>
+        </div>
+
+        <div class="eco-tier eco-tier-bottom" role="group" aria-label="Retention and serving layers">
           <article class="eco-node eco-treasure">
-            <span class="eco-kicker">Backup and rescue layer</span>
+            <div class="eco-meta">
+              <span class="eco-index">LAYER 03</span>
+              <span class="eco-kicker">Backup &amp; rescue layer</span>
+            </div>
             <h3>TreasureFace</h3>
-            <p class="small">Adds Reed-Solomon parity, surprise <code>drand</code> spot-checks, Extinction Detector monitoring, Lazarus cold rescue, and direct quarterly arrears payments.</p>
+            <p class="small">Adds Reed-Solomon parity shards, surprise <code>drand</code> proof checks, Extinction Detector reachability tracking, encrypted Lazarus cold rescue, and direct quarterly arrears payments with a 0% protocol fee.</p>
           </article>
-          <span class="eco-arrow" aria-hidden="true">→</span>
+          <div class="eco-connector" aria-hidden="true"><span>→</span></div>
           <article class="eco-node eco-blossom">
-            <span class="eco-kicker">Open file hosting</span>
+            <div class="eco-meta">
+              <span class="eco-index">LAYER 04</span>
+              <span class="eco-kicker">Open file hosting</span>
+            </div>
             <h3>Blossom</h3>
-            <p class="small">Serves piece mirrors over Nostr-native hosting, supports optional HTTP 402 pay-per-download in Lightning or Cashu, and hosts this static Field Guide.</p>
+            <p class="small">Nostr-native piece mirrors over <code>BUD-01</code>, optional pay-per-download via <code>BUD-07</code> HTTP 402 (Lightning or Cashu, operator-side), and decentralized hosting for this static Field Guide.</p>
           </article>
         </div>
-        <figcaption id="ecosystem-caption" class="small muted">OpenFace and PirateFace follow one Canonical Packing Standard v1.1, so OpenFace, PirateFace, and TreasureFace bundles of the same files share one swarm with byte-identical <code>btmh</code>. TreasureFace adds paid backup duty on top; Blossom adds optional serving and paid downloads.</figcaption>
+        <figcaption id="ecosystem-caption" class="small muted">Because OpenFace and PirateFace share Canonical Packing Standard v1.1, OpenFace, PirateFace, and TreasureFace bundles of the same files converge on a single swarm with a byte-identical <code>btmh</code>. TreasureFace layers paid retention and rescue on top; Blossom adds optional serving and paid egress alongside it.</figcaption>
       </figure>
     </section>
 
     <section class="section" aria-labelledby="lifecycle-heading">
       <div class="section-head">
         <h2 id="lifecycle-heading">The whole lifecycle in five plain steps</h2>
-        <p>From a folder of model weights to steady backup duty and payment.</p>
+        <p>From a folder of raw model weights to proven backup duty, quarterly settlement, and cold rescue.</p>
       </div>
       <ol class="walkthrough-steps">
         <li class="step-card">
-          <span class="step-number" aria-hidden="true">1</span>
-          <h3>Pack &amp; fingerprint + math backup pieces</h3>
-          <p class="small">The archive is packed deterministically into a BitTorrent v2 bundle, given a <code>btmh</code> fingerprint, and split into pieces plus Reed-Solomon parity pieces that can rebuild missing ones.</p>
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">01</span>
+            <span class="step-phase">Pack</span>
+          </div>
+          <h3>Pack, fingerprint &amp; add math backup pieces</h3>
+          <p class="small">The archive is packed deterministically into a BitTorrent v2 bundle with a stable <code>btmh</code> fingerprint, then split into systematic pieces plus Reed-Solomon parity pieces that can rebuild missing slices without calling the original uploader.</p>
         </li>
         <li class="step-card">
-          <span class="step-number" aria-hidden="true">2</span>
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">02</span>
+            <span class="step-phase">Offer</span>
+          </div>
           <h3>Host publishes a signed CLAIM offer</h3>
-          <p class="small">An independent storage host signs a <code>kind:32031</code> <strong>CLAIM</strong> saying which archive and shard it will hold, at what rate, and where it wants to be paid. It is a public offer, not a registration with a central company.</p>
+          <p class="small">An independent operator signs a <code>kind:32031</code> <strong>CLAIM</strong> naming the archive, shard, accepted rate, and payout address. It is an open public offer on Nostr — never a sign-up with a central company.</p>
         </li>
         <li class="step-card">
-          <span class="step-number" aria-hidden="true">3</span>
-          <h3>Surprise 40-slice drand math checks in 5 seconds</h3>
-          <p class="small">Public <code>drand</code> randomness picks 40 surprise slices of the archive. The host must return real data plus proofs within 5 seconds, all 40 must pass for the round to count, and probes stay within about 0.2 GB per archive-month.</p>
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">03</span>
+            <span class="step-phase">Verify</span>
+          </div>
+          <h3>40 surprise drand checks in 5 seconds</h3>
+          <p class="small">Public <code>drand</code> randomness picks 40 unpredictable slices of the archive. The host must return real bytes and proofs within 5 seconds; all 40 must pass for the round to count, while total probe traffic stays at or below 0.2 GB per archive-month.</p>
         </li>
         <li class="step-card">
-          <span class="step-number" aria-hidden="true">4</span>
-          <h3>Direct quarterly payment after a 90% proof floor</h3>
-          <p class="small">After the quarter, the sponsor checks whether the host passed at least 90% of rounds. If yes, the sponsor pays the host directly in Monero by default or opt-in Lightning, with a 0% protocol fee and a $0.02 minimum output; if not, the funding stops.</p>
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">04</span>
+            <span class="step-phase">Settle</span>
+          </div>
+          <h3>Direct quarterly arrears after a 90% proof floor</h3>
+          <p class="small">Once the quarter closes, the sponsor checks whether the host cleared at least 90% of rounds. If yes, the sponsor pays the host directly — Monero by default or Lightning opt-in — with a 0% protocol fee and a $0.02 minimum output (no dust, no carry-over IOUs). Below 90%, the payout is $0 and funding stops.</p>
         </li>
         <li class="step-card">
-          <span class="step-number" aria-hidden="true">5</span>
-          <h3>Automatic monitoring + Lazarus rescue + optional Blossom downloads</h3>
-          <p class="small">An Extinction Detector watches public reachability, while Lazarus cold backups can rebuild a <code>DEAD</code> archive when needed. Hosts may also sell extra piece downloads through Blossom <code>BUD-07</code> HTTP 402 in Lightning or Cashu.</p>
+          <div class="step-head">
+            <span class="step-number" aria-hidden="true">05</span>
+            <span class="step-phase">Preserve</span>
+          </div>
+          <h3>Continuous monitoring, Lazarus rescue &amp; optional Blossom egress</h3>
+          <p class="small">An Extinction Detector watches public swarm reachability across independent networks. If an archive goes <code>DEAD</code>, encrypted Lazarus cold vaults can rebuild it byte-for-byte (up to 4 wake-ups per slab-year, $0 rescue jackpot). Operators may separately sell extra downloads through Blossom <code>BUD-07</code> HTTP 402 in Lightning or Cashu.</p>
         </li>
       </ol>
     </section>
@@ -122,29 +158,29 @@
     <section class="section" aria-labelledby="two-sides-heading">
       <div class="section-head">
         <h2 id="two-sides-heading">Two sides of the same deal</h2>
-        <p>Sponsors pay for backup outcomes; operators get paid for keeping copies and answering proofs.</p>
+        <p>Sponsors buy verifiable backup coverage. Operators turn spare storage into direct quarterly retainers.</p>
       </div>
       <div class="dual-track">
         <article class="track-card sponsor-track">
           <span class="tag teal">For sponsors</span>
           <h3>How you pay</h3>
           <ul class="small">
-            <li><strong>Pick models you care about</strong> on the Board; it sorts by hash, not by popularity or editorial choice.</li>
-            <li><strong>Check the calculator</strong> to see the exact quarterly cost and whether a pilot clears the $0.02 minimum output.</li>
-            <li><strong>Run probes</strong> against the host's copies and require real proofs before paying.</li>
-            <li><strong>Pay operators directly</strong> in quarterly arrears: Monero by default, Lightning opt-in.</li>
-            <li><strong>No hidden cut:</strong> 0% protocol fee, $0.02 minimum output, no escrow, and no shared pool.</li>
+            <li><strong>Pick models you want preserved</strong> on the Board — ordered strictly by hash, never by popularity, size, or editorial nudge.</li>
+            <li><strong>Run the calculator first</strong> to inspect exact quarterly cost and confirm a pilot clears the $0.02 minimum output.</li>
+            <li><strong>Demand live proofs</strong> against the host's shards before a single cent leaves your wallet.</li>
+            <li><strong>Settle directly in quarterly arrears:</strong> Monero by default, Lightning opt-in — no middleman in the path.</li>
+            <li><strong>Zero skim, zero lock-in:</strong> 0% protocol fee, no shared balance, no central fund, and no hidden fourth object.</li>
           </ul>
         </article>
         <article class="track-card operator-track">
           <span class="tag brass">For operators</span>
           <h3>How you get paid</h3>
           <ul class="small">
-            <li><strong>Use what you have:</strong> a spare drive, home server, or optional encrypted cold-cloud insurance such as Google One, Dropbox, or a NAS.</li>
-            <li><strong>Publish a signed CLAIM</strong> for the archive shards you choose to store.</li>
-            <li><strong>Answer spot-checks:</strong> serve real data and proofs within 5 seconds, staying under 0.2 GB per archive-month.</li>
-            <li><strong>Collect quarterly retainers</strong> at your accepted rate, and/or optional Blossom <code>BUD-07</code> HTTP 402 Lightning/Cashu fees for extra downloads.</li>
-            <li><strong>Rescue duty is included:</strong> up to 4 wake-ups per slab-year, with a $0 rescue jackpot — waking a cold archive is normal work, not a bonus.</li>
+            <li><strong>Use storage you already own:</strong> a spare hard drive, home server, or optional encrypted cold-cloud insurance (Google One, Dropbox, a NAS, or S3-compatible storage).</li>
+            <li><strong>Publish a signed CLAIM</strong> naming only the archives and shards you choose to carry.</li>
+            <li><strong>Answer surprise spot-checks:</strong> return real bytes and proofs within 5 seconds, staying under 0.2 GB per archive-month.</li>
+            <li><strong>Collect direct quarterly retainers</strong> at your accepted rate — plus optional Blossom <code>BUD-07</code> HTTP 402 Lightning/Cashu fees for extra downloads.</li>
+            <li><strong>Rescue duty is built in:</strong> up to 4 cold wake-ups per slab-year with a $0 rescue jackpot — restoring an archive is routine maintenance, not a windfall.</li>
           </ul>
         </article>
       </div>
@@ -153,43 +189,43 @@
     <section class="section" aria-labelledby="tour-heading">
       <div class="section-head">
         <h2 id="tour-heading">Take the tour: every page in one place</h2>
-        <p>Start with the Board to browse, or jump straight to the page that matches your role.</p>
+        <p>Browse the dated census on the Board, or jump directly to the console built for your role.</p>
       </div>
       <div class="tour-grid">
         <a class="tour-card" href="./index.html">
           <span class="tier-label">Board</span>
           <h3>The Field Guide Board</h3>
-          <p class="small">Browse the dated census sorted only by <code>btmh</code>, see the four status tiers, and inspect open 13-slot quorum gaps.</p>
+          <p class="small">Browse 2,320 archives sorted only by <code>btmh</code>, inspect the four status tiers, and view open 13-slot quorum gaps.</p>
           <span class="tour-link">Open Board →</span>
         </a>
         <a class="tour-card" href="./lenses.html">
           <span class="tier-label">Lenses</span>
           <h3>Attributed Lenses</h3>
-          <p class="small">See how optional third-party <code>kind:30004</code> lists sit beside the neutral board without changing its hash order.</p>
+          <p class="small">See how optional third-party <code>kind:30004</code> lists sit beside the neutral Board without altering its hash order.</p>
           <span class="tour-link">Open Lenses →</span>
         </a>
         <a class="tour-card" href="./sponsor.html">
           <span class="tier-label">Sponsor Kit</span>
           <h3>Sponsor Kit &amp; Calculator</h3>
-          <p class="small">Test the exact quarterly cost with the BigInt calculator and read the four automatic payment safety rules.</p>
+          <p class="small">Model exact quarterly costs with the BigInt micro-USD calculator and review the four fail-closed payment guardrails.</p>
           <span class="tour-link">Open Sponsor Kit →</span>
         </a>
         <a class="tour-card" href="./lazarus.html">
           <span class="tier-label">Lazarus Run</span>
           <h3>Lazarus Run</h3>
-          <p class="small">Follow a real <code>drand</code> round and a local synthetic rescue drill that rebuilds an archive from cold backups.</p>
+          <p class="small">Inspect a real <code>drand</code> round and a synthetic local rescue drill rebuilding erased shards byte-for-byte.</p>
           <span class="tour-link">Open Lazarus Run →</span>
         </a>
         <a class="tour-card" href="./operators.html">
           <span class="tier-label">Operators</span>
           <h3>Operator Field Card</h3>
-          <p class="small">See retainer rates, the 90% payment floor, probe traffic limits, and how to publish a verified CLAIM.</p>
+          <p class="small">Check retainer rates, the 90% proof floor, 0.2 GB probe caps, and how to publish a verified <code>CLAIM</code>.</p>
           <span class="tour-link">Open Operators →</span>
         </a>
         <a class="tour-card" href="./charter.html">
           <span class="tier-label">Charter</span>
           <h3>The Six Rules</h3>
-          <p class="small">Read the plain-language constitutional boundaries: no central fund, no token, no global list, and no promises about removal outcomes.</p>
+          <p class="small">Read the testable constitutional limits: no central fund, no token, no global list, and no promises about removal outcomes.</p>
           <span class="tour-link">Open Charter →</span>
         </a>
       </div>
@@ -198,66 +234,66 @@
     <section class="section" aria-labelledby="glossary-heading">
       <div class="section-head">
         <h2 id="glossary-heading">Plain-English jargon translator</h2>
-        <p>Short definitions for the words you will see across the Field Guide.</p>
+        <p>Crisp definitions for every technical term you will encounter across the Field Guide.</p>
       </div>
       <dl class="glossary-grid">
         <div class="glossary-item">
           <dt>btmh</dt>
-          <dd>The BitTorrent Merkle hash — a deterministic fingerprint of an archive's file list. The Board sorts only by this hash, so no one can reorder the list by popularity or preference.</dd>
+          <dd>The BitTorrent Merkle hash — a deterministic fingerprint of an archive's exact file tree. The Board sorts only by this hash, so no one can push favorites to the top.</dd>
         </div>
         <div class="glossary-item">
           <dt>13-slot quorum</dt>
-          <dd>For a mid-tier archive, a full replica spread across independent hosts: 10 systematic puzzle pieces plus 3 parity backup pieces. The Board shows unfilled slots as open gaps.</dd>
+          <dd>A full mid-tier archive replica spread across independent hosts: 10 systematic puzzle pieces plus 3 parity backup pieces. Empty sockets mark missing coverage.</dd>
         </div>
         <div class="glossary-item">
           <dt>parity</dt>
-          <dd>Extra Reed-Solomon math pieces computed alongside the real pieces. If a host loses a piece, parity lets the archive be rebuilt without asking the original uploader for the missing bytes.</dd>
+          <dd>Extra Reed-Solomon math slices computed alongside the original pieces. When a host drops offline, parity rebuilds the missing bytes without needing the original uploader.</dd>
         </div>
         <div class="glossary-item">
           <dt>CLAIM</dt>
-          <dd>An operator-signed <code>kind:32031</code> offer naming the archive, shard, accepted rate, and payout address. A payment is built only from a signature-verified CLAIM.</dd>
+          <dd>An operator-signed <code>kind:32031</code> offer naming the archive, shard, accepted rate, and payout address. Payment builders accept only signature-verified CLAIMs.</dd>
         </div>
         <div class="glossary-item">
           <dt>drand</dt>
-          <dd>A public, unpredictable randomness beacon. Its round signature seeds the schedule for surprise probe challenges, so neither side can predict which slices will be checked.</dd>
+          <dd>A public, unpredictable randomness beacon. Its round signature seeds each 40-challenge schedule, so neither side can guess which slices will be checked.</dd>
         </div>
         <div class="glossary-item">
           <dt>quarterly arrears</dt>
-          <dd>Payment after the quarter has finished, not up front. The sponsor pays pro-rata for passing rounds only when the operator clears the 90% floor.</dd>
+          <dd>Paid after the quarter ends, never up front. The sponsor settles pro-rata for passing rounds only if the operator clears the exact 90% proof floor.</dd>
         </div>
         <div class="glossary-item">
           <dt>Blossom</dt>
-          <dd>An open Nostr file-hosting protocol for piece mirrors, optional HTTP 402 pay-per-download using Lightning or Cashu, and decentralized static hosting such as this Field Guide.</dd>
+          <dd>A Nostr-native file-hosting protocol for piece mirrors (<code>BUD-01</code>), optional HTTP 402 pay-per-download in Lightning or Cashu (<code>BUD-07</code>), and static hosting for this Field Guide.</dd>
         </div>
         <div class="glossary-item">
           <dt>Lazarus</dt>
-          <dd>The cold-backup rescue path. Encrypted vault replicas can rebuild a dead archive from surviving pieces plus parity, with up to 4 included wake-ups per slab-year.</dd>
+          <dd>The encrypted cold-backup rescue path. Cold vault replicas rebuild a <code>DEAD</code> archive from surviving pieces plus parity, with up to 4 included wake-ups per slab-year.</dd>
         </div>
         <div class="glossary-item">
           <dt>DEAD</dt>
-          <dd>Operational status: no reachable seeders across consecutive multi-ASN rounds and the webseed is gone. It triggers Lazarus restore duty; it is a measurement, not a moral judgment.</dd>
+          <dd>Operational status: zero reachable seeders across consecutive multi-ASN rounds and the webseed is gone. Triggers Lazarus restore duty — a measurement, not a judgment.</dd>
         </div>
         <div class="glossary-item">
           <dt>VULNERABLE</dt>
-          <dd>Operational status: no reachable peer seeders, but an upstream webseed is still alive. The archive depends on one central server continuing to serve it.</dd>
+          <dd>Operational status: zero peer seeders, while one upstream webseed still answers. The archive hinges on a single central host staying online.</dd>
         </div>
         <div class="glossary-item">
           <dt>ENDANGERED</dt>
-          <dd>Operational status: very few reachable seeders remain, below the durability threshold and declining. It is a warning label, not a guarantee about the future.</dd>
+          <dd>Operational status: only a handful of reachable seeders remain, below durability threshold and thinning. An early warning signal, not a forecast.</dd>
         </div>
         <div class="glossary-item">
           <dt>IMMORTAL</dt>
-          <dd>Operational threshold label: enough reachable seeders spread across independent hosts at measurement time. The name is flavor only, never a promise of forever.</dd>
+          <dd>Operational threshold label: enough independent seeders were reachable at measurement time. Flavor name only — never a promise of permanence.</dd>
         </div>
         <div class="glossary-item">
           <dt>G5</dt>
-          <dd>The gate for the first live funded permissive archive. The dated Board is a pre-G5 census fixture, and live sponsorship and first funded archive work remain ahead.</dd>
+          <dd>The milestone gate for the first live funded permissive archive. The dated Board today is a pre-G5 census fixture; live sponsorship remains ahead.</dd>
         </div>
       </dl>
     </section>
 
     <aside class="callout" aria-label="Plain-English reminder">
-      <p><strong>The one-sentence rule to remember:</strong> TreasureFace funds verifiable backup copies through direct sponsor-to-operator payments, and if the funded redundancy targets are not met, the funding stops.</p>
+      <p><strong>The one-sentence rule to remember:</strong> TreasureFace funds verifiable backup copies through direct sponsor-to-operator payments — funded redundancy targets are met, or the funding stops.</p>
     </aside>
   </main>
 
