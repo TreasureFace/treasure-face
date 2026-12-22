@@ -25,8 +25,8 @@
     },
     {
       "path": "charter.html",
-      "bytes": 11573,
-      "sha256": "e1d0b10d788041eab66b9dfb989ae89036d94dde44ff491a3d295cde704a330b"
+      "bytes": 11627,
+      "sha256": "5cafb8ae87b23c4039d24b2a75a2b41498d50f7817bfcaed11a1ab2dd32f6726"
     },
     {
       "path": "data/lazarus-g3.json",
@@ -130,23 +130,23 @@
     },
     {
       "path": "guide.html",
-      "bytes": 19542,
-      "sha256": "e0f8d7df8944830ab378e499caf773197b298fee54ea742ef1bc1097a4bd99d7"
+      "bytes": 29732,
+      "sha256": "c4d07942e0376f9e31b65965561a7ff761f65689c40f047fa8cb4de28c748cba"
     },
     {
       "path": "index.html",
-      "bytes": 17309,
-      "sha256": "21d5b32a241107286cd4bbd676b6eda1da64add729e020d8d0b208f4055d281f"
+      "bytes": 24188,
+      "sha256": "0d2a45bc3cc71a3ac791eaaeb788f482ec5f45397a53b22236b043dd27579084"
     },
     {
       "path": "lazarus.html",
-      "bytes": 14078,
-      "sha256": "53bcfd9fec934ecfb90ae634c174088d31eab7bdf3177317d5bacbb5c20c9ec5"
+      "bytes": 14132,
+      "sha256": "19b9940cf2455eaff675051163e190cf517d47df8ddd2c0ab8b44976639e1a1e"
     },
     {
       "path": "lenses.html",
-      "bytes": 4909,
-      "sha256": "09009efd20a694bd1a84da7eae5dead7fee5da8eef2d15f1dbac29ef033a5651"
+      "bytes": 4963,
+      "sha256": "93aa56df17dc3f258214a5aede53938c76ca84c5322dd29af01e35034cbf18b9"
     },
     {
       "path": "nsyte.json",
@@ -155,18 +155,23 @@
     },
     {
       "path": "operators.html",
-      "bytes": 12762,
-      "sha256": "cbe646bf031044b076661e28036cff0005a231823778b96987e9ab4c803a1b70"
+      "bytes": 12816,
+      "sha256": "744e6b103e21b4c05fe81500d94a56c030c2247707dc02382382bed98472dbbd"
     },
     {
       "path": "sponsor.html",
-      "bytes": 15458,
-      "sha256": "a6a1eb3ad6e94b8b184a69ba8418e3aa499dd1075f81ff7df1c82a2ddd8923ff"
+      "bytes": 15512,
+      "sha256": "a6307cc011e5e7fd4ec94116b3944cfca630407130d008183441d61862b1bcd5"
     },
     {
       "path": "styles.css",
-      "bytes": 55263,
-      "sha256": "67e7370a4fa0e841ed844eafcaf8af3ef880c84827ce57d045423b1ef06e8755"
+      "bytes": 70373,
+      "sha256": "d1eefcd2548d9e888219717ce32afb10aab9ee0fc8906fdd2779e6958a6630a5"
+    },
+    {
+      "path": "vault-fx.js",
+      "bytes": 11477,
+      "sha256": "d5b44f047a788cc86039432cd5438b67fbfaaff419fb7bc3a4a686f8b6f21f43"
     }
   ]
 }
