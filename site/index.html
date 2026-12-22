@@ -13,7 +13,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="./index.html">
-        <img src="./assets/treasure-face.jpg" alt="" width="42" height="42">
+        <img src="./assets/treasure-face.jpg" alt="" width="40" height="40">
         <span>TreasureFace<small>Field Guide</small></span>
       </a>
       <nav class="nav" aria-label="Field Guide pages">
@@ -33,13 +33,26 @@
       <p class="eyebrow">TreasureFace Field Guide · dated baseline measured 2026-12-15</p>
       <h1>The Field Guide Board</h1>
       <p class="lead">A dated, pre-G5 census board of open-weight AI archives. The board is published in strict ascending <code>btmh</code> order only — an arbitrary, stable hash order uncorrelated with popularity, size, seeders, recency, or maintainer preference. Filters remove rows; they never reorder them.</p>
-      <img class="banner" src="./assets/treasure-banner.jpg" alt="TreasureFace banner" width="960" height="540">
+      <figure class="banner-frame">
+        <div class="banner-viewport">
+          <img class="banner" src="./assets/treasure-banner.jpg" alt="TreasureFace banner" width="960" height="540">
+          <div class="banner-vignette" aria-hidden="true"></div>
+          <div class="banner-hud" aria-hidden="true">
+            <span class="banner-chip"><span class="pip pip-teal"></span>BASELINE · 2026-12-15</span>
+            <span class="banner-chip brass">PRE-G5 · BTMH-ORDERED</span>
+          </div>
+        </div>
+        <figcaption class="banner-caption">
+          <span class="mono">FIG. 01 · OBSIDIAN CENSUS PLATE</span>
+          <span>2,320 archives · 195.981 decimal TB · strict ascending <code>btmh</code></span>
+        </figcaption>
+      </figure>
     </section>
 
     <aside class="start-box" aria-labelledby="start-box-heading">
       <span class="tier-label">New here?</span>
       <h2 id="start-box-heading">Start in 30 seconds</h2>
-      <p>Open-weight AI models can vanish when one central host stops serving them; TreasureFace lets sponsors pay independent hosts about 25 cents per archive-month to keep verified backups alive, with no token, no middleman, and no central company holding the money. There is no promise of forever — funded redundancy targets are met, or the funding stops.</p>
+      <p>Open-weight AI models disappear the day their single host stops serving them. TreasureFace lets sponsors pay independent operators about 25 cents per archive-month to keep verified, Reed-Solomon-protected backups alive — no token, no middleman, no company holding sponsor money. There is no promise of forever: funded redundancy targets are met, or the funding stops.</p>
       <div class="cta-row">
         <a class="btn" href="./guide.html">Read the 3-Min Walkthrough</a>
         <a class="btn secondary" href="./sponsor.html">Fund a Model</a>
@@ -74,7 +87,7 @@
         <h2 id="tier-heading">Four-tier operational status</h2>
         <p>Each tier is tied to a dated operational criterion. IMMORTAL is a thresholded status label only, never a literal promise of future availability.</p>
       </div>
-      <p class="plain-note"><strong>In plain English:</strong> these four labels describe how many independent copies are reachable today — <code>IMMORTAL</code> is only a threshold label, never a literal promise of forever.</p>
+      <p class="plain-note"><strong>In plain English:</strong> each badge measures how many independent copies answered at snapshot time. Even <code>IMMORTAL</code> is strictly a threshold label — never a promise of forever.</p>
       <div class="grid grid-4">
         <article class="card tier-card" data-tier="DEAD_proxy">
           <span class="tier-label">DEAD · proxy</span>
@@ -108,7 +121,7 @@
         <h2 id="board-heading">btmh-only board</h2>
         <p>Prefix tabs load one deterministic shard on demand from <code>./data/shards/</code>. The 16 hex shards cover 2,295 btmh records; the 25 v1-only records have no btmh and are ordered by btih ascending.</p>
       </div>
-      <p class="plain-note"><strong>In plain English:</strong> the Board sorts only by each archive's own <code>btmh</code> fingerprint — a fixed hash that no one can rearrange by popularity, payment, or preference, so use the search box and filters to find a specific model.</p>
+      <p class="plain-note"><strong>In plain English:</strong> rows appear strictly in <code>btmh</code> fingerprint order — a fixed hash no one can game by popularity, payment, or preference. Search and filter narrow the view without shuffling it.</p>
 
       <div id="prefix-tabs" class="tabs" role="tablist" aria-label="btmh prefix shards">
         <button class="tab" type="button" role="tab" data-shard="0" aria-selected="true" tabindex="0">0</button>
