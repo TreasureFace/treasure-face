@@ -39,6 +39,12 @@
   --radius-hud: 5px;
   --radius-sm: 5px;
   --ease: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-enter: 520ms;
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --sans: "SF Pro Display", "SF Pro Text", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
@@ -1705,41 +1711,60 @@ pre code {
   box-shadow: var(--specular-strong), 0 0 32px rgba(42, 181, 165, 0.08), var(--shadow-sm);
 }
 
-/* Luminous horizontal connector rail */
+/* Luminous horizontal circuit trace connector */
 .eco-connector {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--teal-bright);
-  font-family: var(--mono);
-  font-size: 0.95rem;
-  font-weight: 700;
+  min-height: 28px;
 }
 
-.eco-connector::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(42, 181, 165, 0.3), var(--teal-bright), rgba(201, 137, 75, 0.6));
-  box-shadow: 0 0 10px rgba(92, 224, 208, 0.55);
+.eco-wire-svg {
+  width: 100%;
+  height: 28px;
+  overflow: visible;
+  display: block;
 }
 
-.eco-connector span {
-  position: relative;
-  z-index: 1;
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--obsidian-980);
-  border: 1px solid rgba(92, 224, 208, 0.5);
-  box-shadow: 0 0 14px rgba(42, 181, 165, 0.25);
+.eco-wire-base {
+  stroke: rgba(92, 140, 182, 0.42);
+  stroke-width: 1.5;
+}
+
+.eco-wire-pulse {
+  stroke: var(--teal-bright);
+  stroke-width: 1.9;
+  stroke-dasharray: 10 18;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(92, 224, 208, 0.72));
+  animation: tf-wire-flow 2.4s linear infinite;
+}
+
+.eco-wire-pulse.eco-wire-brass {
+  stroke: var(--brass-soft);
+  filter: drop-shadow(0 0 5px rgba(230, 186, 138, 0.72));
+}
+
+.eco-wire-node {
+  fill: var(--obsidian-980);
+  stroke: var(--teal-bright);
+  stroke-width: 1.6;
+}
+
+.eco-wire-node.brass {
+  stroke: var(--brass-soft);
+}
+
+.eco-wire-arrow {
+  stroke: var(--teal-bright);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eco-wire-arrow.brass {
+  stroke: var(--brass-soft);
 }
 
 /* Vertical relay spine between Row 1 and Row 2 */
@@ -1748,25 +1773,27 @@ pre code {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0.95rem 0;
-  padding: 0.35rem 0;
+  margin: 0.85rem 0;
+  padding: 0.42rem 0;
 }
 
-.eco-relay-spine::before {
-  content: "";
+.eco-spine-svg {
   position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(201, 137, 75, 0.38) 25%,
-    rgba(92, 224, 208, 0.55) 50%,
-    rgba(201, 137, 75, 0.38) 75%,
-    transparent
-  );
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.eco-spine-svg .eco-wire-base,
+.eco-spine-svg .eco-wire-pulse {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.eco-spine-svg .eco-wire-pulse {
+  stroke-dasharray: 22 44;
+  animation-duration: 3.4s;
 }
 
 .eco-relay-label {
@@ -2146,19 +2173,12 @@ pre code {
 
   .eco-connector {
     padding: 0.25rem 0;
+    min-height: 54px;
   }
 
-  .eco-connector::before {
-    left: 50%;
-    right: auto;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    height: auto;
-    background: linear-gradient(180deg, rgba(42, 181, 165, 0.3), var(--teal-bright), rgba(201, 137, 75, 0.6));
-  }
-
-  .eco-connector span {
+  .eco-wire-svg {
+    width: 64px;
+    height: 28px;
     transform: rotate(90deg);
   }
 
@@ -2302,5 +2322,637 @@ pre code {
   .tour-card:hover,
   .glossary-item:hover {
     transform: none;
+  }
+
+  .vault-ring-outer,
+  .vault-ring-inner,
+  .vault-seal-glow,
+  .eco-wire-pulse,
+  .tier-card .tier-label::before,
+  .vault-led,
+  .vault-cursor,
+  .btn:not(.secondary):hover::after,
+  .quorum-grid:hover .quorum-slot {
+    animation: none !important;
+  }
+
+  .vault-cursor {
+    opacity: 0.85;
+  }
+
+  [data-tf-reveal="pending"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Pass 3: Digital Treasure Chest — Vault Seal, Hedronite Sigils,
+ * Interactive CLI Terminal & LuminosiTS Tactile Motion
+ * ------------------------------------------------------------------------ */
+
+/* Primary button metallic glint sweep */
+.btn:not(.secondary) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn:not(.secondary)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(230, 186, 138, 0.28) 54%,
+    transparent 74%
+  );
+  transform: translateX(-125%);
+  pointer-events: none;
+}
+
+.btn:not(.secondary):hover::after {
+  animation: tf-btn-sweep 620ms var(--ease-enter) forwards;
+}
+
+/* Breathing telemetry pip on tier status cards */
+.tier-card .tier-label::before {
+  animation: tf-pip-pulse 2.4s ease-in-out infinite;
+}
+
+.tier-card[data-tier="VULNERABLE_proxy"] .tier-label::before {
+  animation-delay: 0.45s;
+}
+
+.tier-card[data-tier="ENDANGERED"] .tier-label::before {
+  animation-delay: 0.9s;
+}
+
+.tier-card[data-tier="IMMORTAL_threshold"] .tier-label::before {
+  animation-delay: 1.35s;
+}
+
+/* Cascading segmented telemetry shimmer on 13-slot quorum hover */
+.quorum-grid:hover .quorum-slot {
+  animation: tf-quorum-wave 900ms var(--ease-settle) both;
+}
+
+.quorum-grid:hover .quorum-slot:nth-child(2) { animation-delay: 28ms; }
+.quorum-grid:hover .quorum-slot:nth-child(3) { animation-delay: 56ms; }
+.quorum-grid:hover .quorum-slot:nth-child(4) { animation-delay: 84ms; }
+.quorum-grid:hover .quorum-slot:nth-child(5) { animation-delay: 112ms; }
+.quorum-grid:hover .quorum-slot:nth-child(6) { animation-delay: 140ms; }
+.quorum-grid:hover .quorum-slot:nth-child(7) { animation-delay: 168ms; }
+.quorum-grid:hover .quorum-slot:nth-child(8) { animation-delay: 196ms; }
+.quorum-grid:hover .quorum-slot:nth-child(9) { animation-delay: 224ms; }
+.quorum-grid:hover .quorum-slot:nth-child(10) { animation-delay: 252ms; }
+.quorum-grid:hover .quorum-slot:nth-child(11) { animation-delay: 285ms; }
+.quorum-grid:hover .quorum-slot:nth-child(12) { animation-delay: 320ms; }
+.quorum-grid:hover .quorum-slot:nth-child(13) { animation-delay: 355ms; }
+
+/* 2-column Hero Vault Grid & Cryptographic Vault Seal */
+.start-box-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(220px, 0.78fr);
+  gap: 1.35rem 1.8rem;
+  align-items: center;
+}
+
+.vault-seal {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.4rem 0.2rem;
+}
+
+.vault-seal-stage {
+  position: relative;
+  width: min(224px, 100%);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(16, 36, 56, 0.55) 0%, rgba(4, 8, 15, 0.1) 66%, transparent 72%);
+}
+
+.vault-seal-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.vault-ring-outer {
+  transform-origin: 110px 110px;
+  animation: tf-orbit-cw 36s linear infinite;
+}
+
+.vault-ring-inner {
+  transform-origin: 110px 110px;
+  animation: tf-orbit-ccw 24s linear infinite;
+}
+
+.vault-seal-glow {
+  animation: tf-seal-breathe 5.2s ease-in-out infinite;
+}
+
+.vault-poly {
+  filter: drop-shadow(0 0 14px rgba(92, 224, 208, 0.32)) drop-shadow(0 0 4px rgba(230, 186, 138, 0.35));
+}
+
+.vault-seal-caption {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 660;
+  letter-spacing: 0.13em;
+  color: var(--brass-soft);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Hedronite Polyhedra Sigils (guide.html) */
+.guide-hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.eco-node-head {
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  margin: 0.18rem 0 0.45rem;
+}
+
+.eco-node-head h3 {
+  margin: 0;
+}
+
+.eco-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hedron-sigil {
+  flex-shrink: 0;
+  display: block;
+  transition: transform var(--dur-base) var(--ease-enter), filter var(--dur-base) var(--ease-enter);
+}
+
+.hedron-teal {
+  color: var(--teal-bright);
+  filter: drop-shadow(0 0 8px rgba(92, 224, 208, 0.28));
+}
+
+.hedron-brass {
+  color: var(--brass-soft);
+  filter: drop-shadow(0 0 8px rgba(230, 186, 138, 0.28));
+}
+
+.hedron-hero {
+  color: var(--brass-soft);
+  filter: drop-shadow(0 0 12px rgba(230, 186, 138, 0.34));
+}
+
+.hedron-vault {
+  filter: drop-shadow(0 0 10px rgba(92, 224, 208, 0.3));
+}
+
+.eco-node:hover .hedron-sigil,
+.eco-packing:hover .hedron-sigil {
+  transform: scale(1.08);
+}
+
+/* Vault CLI Strip (index.html) & Vault Rehearsal Console (guide.html) */
+.vault-strip,
+.vault-console {
+  position: relative;
+  border: 1px solid rgba(92, 140, 182, 0.48);
+  border-radius: var(--radius-hud);
+  background:
+    linear-gradient(var(--teal-bright), var(--teal-bright)) left top / 10px 1px no-repeat,
+    linear-gradient(var(--teal-bright), var(--teal-bright)) left top / 1px 10px no-repeat,
+    linear-gradient(var(--brass-soft), var(--brass-soft)) right bottom / 10px 1px no-repeat,
+    linear-gradient(var(--brass-soft), var(--brass-soft)) right bottom / 1px 10px no-repeat,
+    linear-gradient(180deg, rgba(6, 13, 24, 0.94), rgba(3, 7, 14, 0.98));
+  box-shadow: var(--specular), inset 0 1px 14px rgba(0, 0, 0, 0.55), var(--shadow-md);
+}
+
+.vault-strip {
+  margin: -1rem 0 2.1rem;
+  padding: 0.78rem 1rem 0.72rem;
+}
+
+.vault-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.vault-strip-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  color: var(--brass-soft);
+}
+
+.vault-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: tf-pip-pulse 2.4s ease-in-out infinite;
+}
+
+.vault-led-teal {
+  background: var(--teal-bright);
+  box-shadow: 0 0 9px rgba(92, 224, 208, 0.9);
+}
+
+.vault-mode-tabs,
+.vault-console-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+}
+
+.vault-mode-tab,
+.vault-console-tab {
+  appearance: none;
+  background: rgba(11, 22, 38, 0.78);
+  color: var(--muted);
+  border: 1px solid rgba(71, 108, 145, 0.42);
+  border-radius: 4px;
+  padding: 0.28rem 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-settle), border-color var(--dur-fast) var(--ease-settle), background-color var(--dur-fast) var(--ease-settle), box-shadow var(--dur-fast) var(--ease-settle);
+}
+
+.vault-mode-tab:hover,
+.vault-console-tab:hover {
+  color: var(--ink-bright);
+  border-color: rgba(92, 224, 208, 0.56);
+}
+
+.vault-mode-tab[aria-selected="true"],
+.vault-console-tab[aria-selected="true"] {
+  color: var(--teal-bright);
+  border-color: var(--teal-bright);
+  background: rgba(42, 181, 165, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 14px rgba(42, 181, 165, 0.2);
+}
+
+.vault-cmd-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.52rem 0.62rem 0.52rem 0.78rem;
+  border: 1px solid rgba(42, 181, 165, 0.28);
+  border-radius: 4px;
+  background: rgba(2, 6, 12, 0.9);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.vault-prompt {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 760;
+  color: var(--brass-soft);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.vault-cmd-text {
+  font-family: var(--mono);
+  font-size: 0.77rem;
+  color: var(--teal-bright);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vault-cursor {
+  width: 0.46rem;
+  height: 0.96rem;
+  background: var(--teal-bright);
+  box-shadow: 0 0 8px rgba(92, 224, 208, 0.8);
+  flex-shrink: 0;
+  animation: tf-cursor-blink 1.05s steps(2, start) infinite;
+}
+
+.vault-copy-btn {
+  appearance: none;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 0.28rem 0.66rem;
+  border-radius: 4px;
+  border: 1px solid rgba(201, 137, 75, 0.56);
+  background: rgba(201, 137, 75, 0.14);
+  color: var(--brass-soft);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-settle), border-color var(--dur-fast) var(--ease-settle), background-color var(--dur-fast) var(--ease-settle);
+}
+
+.vault-copy-btn:hover {
+  border-color: var(--brass-soft);
+  background: rgba(201, 137, 75, 0.24);
+  color: var(--ink-bright);
+}
+
+.vault-copy-btn.is-copied {
+  border-color: var(--teal-bright);
+  color: #031015;
+  background: var(--teal-bright);
+  animation: tf-copy-flash 360ms steps(3, end) 1;
+}
+
+.vault-copy-btn.is-copy-failed {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.vault-strip-note {
+  margin: 0.46rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  color: var(--muted-dim);
+  letter-spacing: 0.03em;
+}
+
+/* Dedicated Guide Vault Console */
+.vault-console {
+  overflow: hidden;
+}
+
+.vault-console-bezel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 0.68rem 1rem;
+  border-bottom: 1px solid rgba(71, 108, 145, 0.34);
+  background: linear-gradient(180deg, rgba(16, 30, 48, 0.92), rgba(8, 16, 28, 0.96));
+}
+
+.vault-console-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.vault-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.vault-dot-brass {
+  background: var(--brass-soft);
+  box-shadow: 0 0 8px rgba(230, 186, 138, 0.55);
+}
+
+.vault-dot-teal {
+  background: var(--teal-bright);
+  box-shadow: 0 0 8px rgba(92, 224, 208, 0.6);
+}
+
+.vault-dot-slate {
+  background: rgba(121, 142, 163, 0.55);
+}
+
+.vault-console-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-bright);
+}
+
+.vault-console-badge {
+  margin-left: auto;
+  padding: 0.18rem 0.52rem;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 137, 75, 0.5);
+  background: rgba(201, 137, 75, 0.12);
+  color: var(--brass-soft);
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.vault-console-tabs {
+  padding: 0.72rem 1rem 0.6rem;
+  border-bottom: 1px solid rgba(71, 108, 145, 0.24);
+  background: rgba(5, 11, 20, 0.74);
+}
+
+.vault-console-tab {
+  padding: 0.38rem 0.76rem;
+  font-size: 0.72rem;
+}
+
+.vault-console-cmd {
+  margin: 0.85rem 1rem 0;
+}
+
+.vault-console-body {
+  padding: 0.82rem 1rem 1rem;
+}
+
+.vault-console-sub {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--muted-dim);
+  margin-bottom: 0.52rem;
+}
+
+.vault-out {
+  display: grid;
+  gap: 0.32rem;
+  padding: 0.75rem 0.88rem;
+  border-radius: 4px;
+  border: 1px solid rgba(71, 108, 145, 0.28);
+  background: rgba(2, 6, 12, 0.82);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.vault-out-line {
+  display: grid;
+  grid-template-columns: 5.4rem auto minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: baseline;
+}
+
+.vault-out.is-stepping .vault-out-line {
+  animation: tf-line-in 260ms var(--ease-enter) both;
+  animation-delay: calc(var(--line-i, 0) * 48ms);
+}
+
+.vault-out-key {
+  font-weight: 720;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.vault-out-sep {
+  color: rgba(121, 142, 163, 0.55);
+  user-select: none;
+}
+
+.vault-out-val {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.vault-out-teal .vault-out-key,
+.vault-out-teal .vault-out-val {
+  color: var(--teal-bright);
+}
+
+.vault-out-brass .vault-out-key,
+.vault-out-brass .vault-out-val {
+  color: var(--brass-soft);
+}
+
+.vault-out-ok .vault-out-key,
+.vault-out-ok .vault-out-val {
+  color: var(--ok);
+}
+
+/* Progressive One-Shot Scroll Reveals (JS-guarded) */
+.tf-reveal-ready [data-tf-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+}
+
+[data-tf-reveal="shown"] {
+  transition:
+    opacity var(--dur-enter) var(--ease-enter) var(--tf-delay, 0ms),
+    transform var(--dur-enter) var(--ease-enter) var(--tf-delay, 0ms);
+}
+
+/* Pause ambient motion cleanly when browser tab is hidden */
+html[data-page-hidden="true"] .vault-ring-outer,
+html[data-page-hidden="true"] .vault-ring-inner,
+html[data-page-hidden="true"] .vault-seal-glow,
+html[data-page-hidden="true"] .eco-wire-pulse,
+html[data-page-hidden="true"] .tier-card .tier-label::before,
+html[data-page-hidden="true"] .vault-led,
+html[data-page-hidden="true"] .vault-cursor {
+  animation-play-state: paused !important;
+}
+
+/* Keyframes (zero elastic bounce; crisp deceleration & horological cadence) */
+@keyframes tf-orbit-cw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tf-orbit-ccw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes tf-seal-breathe {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes tf-wire-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -56; }
+}
+
+@keyframes tf-cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes tf-copy-flash {
+  0% { box-shadow: 0 0 0 0 rgba(92, 224, 208, 0.75); }
+  50% { box-shadow: 0 0 0 4px rgba(230, 186, 138, 0.35); }
+  100% { box-shadow: 0 0 14px rgba(92, 224, 208, 0.38); }
+}
+
+@keyframes tf-btn-sweep {
+  from { transform: translateX(-125%); }
+  to { transform: translateX(125%); }
+}
+
+@keyframes tf-pip-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.56; transform: scale(0.88); }
+}
+
+@keyframes tf-quorum-wave {
+  0% { border-color: rgba(92, 140, 178, 0.48); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45); }
+  45% { border-color: var(--teal-bright); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 12px rgba(92, 224, 208, 0.34); }
+  100% { border-color: rgba(92, 140, 178, 0.54); box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45); }
+}
+
+@keyframes tf-line-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 900px) {
+  .start-box-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vault-seal {
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(71, 108, 145, 0.28);
+  }
+}
+
+@media (max-width: 640px) {
+  .vault-console-badge {
+    margin-left: 0;
+  }
+
+  .vault-out-line {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .vault-out-sep {
+    display: none;
+  }
+
+  .vault-seal-caption {
+    white-space: normal;
   }
 }
