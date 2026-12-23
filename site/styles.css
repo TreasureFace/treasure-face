@@ -2630,8 +2630,7 @@ pre code {
   border-radius: 4px;
   background: rgba(2, 6, 12, 0.9);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
-  overflow-x: auto;
-  scrollbar-width: thin;
+  overflow: hidden;
 }
 
 .vault-prompt {
@@ -2644,6 +2643,7 @@ pre code {
 }
 
 .vault-cmd-text {
+  display: block;
   font-family: var(--mono);
   font-size: 0.77rem;
   color: var(--teal-bright);
@@ -2651,8 +2651,16 @@ pre code {
   border: 0;
   padding: 0;
   white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.vault-cmd-text::-webkit-scrollbar {
+  display: none;
 }
 
 .vault-cursor {
@@ -2667,11 +2675,12 @@ pre code {
 .vault-copy-btn {
   appearance: none;
   flex-shrink: 0;
-  margin-left: auto;
+  position: relative;
+  z-index: 1;
   padding: 0.28rem 0.66rem;
   border-radius: 4px;
   border: 1px solid rgba(201, 137, 75, 0.56);
-  background: rgba(201, 137, 75, 0.14);
+  background: linear-gradient(180deg, rgba(44, 30, 18, 0.96), rgba(28, 19, 12, 0.98));
   color: var(--brass-soft);
   font-family: var(--mono);
   font-size: 0.68rem;
@@ -2684,7 +2693,7 @@ pre code {
 
 .vault-copy-btn:hover {
   border-color: var(--brass-soft);
-  background: rgba(201, 137, 75, 0.24);
+  background: linear-gradient(180deg, rgba(68, 46, 26, 0.98), rgba(38, 25, 15, 0.99));
   color: var(--ink-bright);
 }
 
@@ -2939,6 +2948,11 @@ html[data-page-hidden="true"] .vault-cursor {
 }
 
 @media (max-width: 640px) {
+  .vault-cmd-bar {
+    padding: 0.48rem 0.52rem 0.48rem 0.65rem;
+    gap: 0.42rem;
+  }
+
   .vault-console-badge {
     margin-left: 0;
   }
